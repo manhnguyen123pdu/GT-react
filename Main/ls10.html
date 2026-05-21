@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BÀI 14: REDUX THUNK </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 5px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 80vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: "Consolas", "Monaco", monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: "Consolas", "Monaco", monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-redux"></i> BÀI 14: REDUX THUNK</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#part1" class="nav-link active"><i class="fas fa-info-circle"></i> Tổng quan</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part2" class="nav-link"><i class="fas fa-cube"></i> Giới thiệu</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part3" class="nav-link"><i class="fas fa-download"></i> Cài đặt</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part4" class="nav-link"><i class="fas fa-code"></i> Redux thuần</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part5" class="nav-link"><i class="fas fa-rocket"></i> CreateAsyncThunk</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part6" class="nav-link"><i class="fas fa-params"></i> Tham số</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part7" class="nav-link"><i class="fas fa-shopping-cart"></i> Ví dụ CRUD</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part8" class="nav-link"><i class="fas fa-balance-scale"></i> So sánh</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part9" class="nav-link"><i class="fas fa-exclamation-triangle"></i> Lỗi thường gặp</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part10" class="nav-link"><i class="fas fa-check-double"></i> Tổng kết</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: TỔNG QUAN VỀ BẤT ĐỒNG BỘ TRONG REDUX -->
+                <section id="part1" class="section active">
+                    <h2>
+                        <i class="fas fa-info-circle"></i> PHẦN 1: TỔNG QUAN VỀ BẤT ĐỒNG
+                        BỘ TRONG REDUX
+                    </h2>
+
+                    <h3>1.1 VẤN ĐỀ VỚI REDUX THUẦN</h3>
+                    <p><strong>Redux thuần chỉ xử lý đồng bộ:</strong></p>
+                    <p>
+                        Trong Redux cơ bản, mọi action đều phải là plain JavaScript object
+                        và phải được dispatch một cách đồng bộ .
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>sync-vs-async.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Action đồng bộ - OK</span><br />
+                        <span class="keyword">const</span> incrementAction = { type:
+                        <span class="string">'INCREMENT'</span>, payload: 1 };<br />
+                        store.dispatch(incrementAction);<br />
+                        <br />
+                        <span class="comment">// Action bất đồng bộ - ❌ LỖI!</span><br />
+                        <span class="keyword">const</span> fetchUserAction =
+                        <span class="keyword">async</span> () => {<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> response =
+                        <span class="keyword">await</span> fetch(<span class="string">'/api/user'</span>);<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> data =
+                        <span class="keyword">await</span> response.json();<br />
+                        &nbsp;&nbsp;<span class="keyword">return</span> { type:
+                        <span class="string">'FETCH_USER'</span>, payload: data };<br />
+                        };<br />
+                        <span class="comment">// Error: Actions must be plain objects. Use custom middleware
+                            for async actions.</span>
+                    </div>
+
+                    <p><strong>Lỗi gặp phải khi xử lý bất đồng bộ:</strong></p>
+                    <div class="warning-box">
+                        <code>Error: Actions must be plain objects. Use custom middleware for
+                async actions.</code>
+                        <p style="margin-top: 10px">
+                            Đây là lỗi phổ biến khi bạn cố gắng dispatch một function thay
+                            vì một plain object .
+                        </p>
+                    </div>
+
+                    <h3>1.2 TẠI SAO CẦN XỬ LÝ BẤT ĐỒNG BỘ?</h3>
+                    <p>
+                        Trong ứng dụng thực tế, chúng ta thường xuyên gặp các tác vụ bất
+                        đồng bộ:
+                    </p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tác vụ</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Gọi API</strong></td>
+                                    <td>Lấy dữ liệu từ server, gửi form, cập nhật dữ liệu</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Timeout/Interval</strong></td>
+                                    <td>setTimeout, setInterval cho các tác vụ trì hoãn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Xử lý file</strong></td>
+                                    <td>Đọc/ghi file, upload hình ảnh</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>WebSocket</strong></td>
+                                    <td>Kết nối real-time với server</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>1.3 VỊ TRÍ XỬ LÝ BẤT ĐỒNG BỘ TRONG REDUX</h3>
+                    <p>
+                        <strong>Câu hỏi đặt ra: Nên xử lý bất đồng bộ ở đâu trong
+                            Redux?</strong>
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>location.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ KHÔNG thể trong action - vì action phải là plain
+                            object</span><br />
+                        <span class="keyword">const</span> action =
+                        <span class="keyword">async</span> () => { ... }
+                        <span class="comment">// Không hợp lệ</span><br />
+                        <br />
+                        <span class="comment">// ❌ KHÔNG nên trong reducer - reducer phải là pure
+                            function</span><br />
+                        <span class="keyword">function</span>
+                        <span class="class-name">reducer</span>(state, action) {<br />
+                        &nbsp;&nbsp;<span class="comment">// Không được gọi API ở đây!</span><br />
+                        &nbsp;&nbsp;fetch(...)
+                        <span class="comment">// SAI - reducer không được có side effects</span><br />
+                        }<br />
+                        <br />
+                        <span class="comment">// ✅ NÊN xử lý trong middleware - như Redux Thunk</span>
+                    </div>
+
+                    <p>
+                        Vậy nên, chúng ta cần một giải pháp cho phép xử lý bất đồng bộ
+                        trước khi action đến được reducer. Đó là lúc middleware ra đời .
+                    </p>
+                </section>
+
+                <!-- PHẦN 2: GIỚI THIỆU REDUX THUNK -->
+                <section id="part2" class="section">
+                    <h2><i class="fas fa-cube"></i> PHẦN 2: GIỚI THIỆU REDUX THUNK</h2>
+
+                    <h3>2.1 THUNK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>
+                        "Thunk" là một thuật ngữ trong lập trình, chỉ một hàm được trả về
+                        từ một hàm khác để trì hoãn việc thực thi một tác vụ .
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>thunk-example.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Ví dụ về thunk đơn giản</span><br />
+                        <span class="keyword">function</span>
+                        <span class="class-name">createThunk</span>() {<br />
+                        &nbsp;&nbsp;<span class="keyword">return</span>
+                        <span class="keyword">function</span>
+                        <span class="class-name">thunk</span>() {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Tôi sẽ chạy sau!'</span>);<br />
+                        &nbsp;&nbsp;};<br />
+                        }<br />
+                        <br />
+                        <span class="keyword">const</span> myThunk = createThunk();<br />
+                        <span class="comment">// ... sau này mới chạy</span><br />
+                        myThunk(); <span class="comment">// 'Tôi sẽ chạy sau!'</span>
+                    </div>
+
+                    <h3>2.2 REDUX THUNK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>
+                        Redux Thunk là một middleware cho Redux, cho phép bạn viết các
+                        action trả về một function thay vì một plain object .
+                    </p>
+
+                    <p><strong>Công dụng:</strong></p>
+                    <ul>
+                        <li>Cho phép xử lý logic bất đồng bộ phức tạp</li>
+                        <li>Có thể truy cập dispatch và getState bên trong action</li>
+                        <li>
+                            Trì hoãn việc dispatch action cho đến khi tác vụ bất đồng bộ
+                            hoàn tất
+                        </li>
+                    </ul>
+
+                    <h3>2.3 NGUYÊN LÝ HOẠT ĐỘNG</h3>
+                    <div class="flow-diagram">
+                        ┌─────────────┐<br />
+                        │ Component │<br />
+                        └──────┬──────┘<br />
+                        │ dispatch(function)<br />
+                        ▼<br />
+                        ┌─────────────┐<br />
+                        │ Redux │<br />
+                        │ Thunk │ ←── Middleware<br />
+                        │ Middleware │<br />
+                        └──────┬──────┘<br />
+                        │ Kiểm tra:<br />
+                        │ - Nếu action là function → gọi function đó<br />
+                        │ - Nếu là object → chuyển tiếp<br />
+                        ▼<br />
+                        ┌─────────────┐<br />
+                        │ Reducer │<br />
+                        └─────────────┘
+                    </div>
+
+                    <p><strong>Cơ chế hoạt động:</strong></p>
+                    <ol>
+                        <li>Component gọi dispatch với một function thay vì object</li>
+                        <li>Redux Thunk middleware nhận được action này</li>
+                        <li>
+                            Nó phát hiện action là function → gọi function đó với dispatch
+                            và getState
+                        </li>
+                        <li>
+                            Bên trong function, bạn có thể thực hiện các tác vụ bất đồng bộ
+                        </li>
+                        <li>
+                            Khi xong, gọi dispatch với action object để gửi đến reducer
+                        </li>
+                    </ol>
+
+                    <h3>2.4 CODE NGUỒN CỦA REDUX THUNK</h3>
+                    <p>
+                        <strong>Redux Thunk thực sự rất nhỏ gọn. Đây là toàn bộ code của
+                            nó:</strong>
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>redux-thunk-source.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Redux-thunk source code (đã đơn giản hóa)</span><br />
+                        <span class="keyword">function</span>
+                        <span class="class-name">createThunkMiddleware</span>(extraArgument) {<br />
+                        &nbsp;&nbsp;<span class="keyword">return</span> ({ dispatch,
+                        getState }) => next => action => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (<span class="keyword">typeof</span>
+                        action === <span class="string">'function'</span>) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        action(dispatch, getState, extraArgument);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        next(action);<br />
+                        &nbsp;&nbsp;};<br />
+                        }<br />
+                        <br />
+                        <span class="keyword">const</span> thunk =
+                        createThunkMiddleware();<br />
+                        <span class="keyword">export default</span> thunk;
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>Nếu action là function, gọi nó với dispatch và getState</li>
+                        <li>
+                            Nếu action là object, chuyển tiếp cho middleware tiếp theo
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 3: CÀI ĐẶT REDUX THUNK -->
+                <section id="part3" class="section">
+                    <h2><i class="fas fa-download"></i> PHẦN 3: CÀI ĐẶT REDUX THUNK</h2>
+
+                    <h3>3.1 CÀI ĐẶT VỚI REDUX CỔ ĐIỂN</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>terminal</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm install redux-thunk<br />
+                        <span class="comment"># hoặc</span><br />
+                        yarn add redux-thunk
+                    </div>
+
+                    <p><strong>Cấu hình store với Redux thuần:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>store.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createStore,
+                        applyMiddleware, combineReducers }
+                        <span class="keyword">from</span>
+                        <span class="string">'redux'</span>;<br />
+                        <span class="keyword">import</span> thunk
+                        <span class="keyword">from</span>
+                        <span class="string">'redux-thunk'</span>;<br />
+                        <span class="keyword">import</span> rootReducer
+                        <span class="keyword">from</span>
+                        <span class="string">'./reducers'</span>;<br />
+                        <br />
+                        <span class="comment">// Tạo store với middleware thunk</span><br />
+                        <span class="keyword">const</span> store = createStore(<br />
+                        &nbsp;&nbsp;rootReducer,<br />
+                        &nbsp;&nbsp;applyMiddleware(thunk)
+                        <span class="comment">// Thêm thunk middleware</span><br />
+                        );<br />
+                        <br />
+                        <span class="keyword">export default</span> store;
+                    </div>
+
+                    <p><strong>Kết hợp với Redux DevTools:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>store.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createStore,
+                        applyMiddleware, compose } <span class="keyword">from</span>
+                        <span class="string">'redux'</span>;<br />
+                        <span class="keyword">import</span> thunk
+                        <span class="keyword">from</span>
+                        <span class="string">'redux-thunk'</span>;<br />
+                        <span class="keyword">import</span> rootReducer
+                        <span class="keyword">from</span>
+                        <span class="string">'./reducers'</span>;<br />
+                        <br />
+                        <span class="keyword">const</span> composeEnhancers =
+                        window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;<br />
+                        <br />
+                        <span class="keyword">const</span> store = createStore(<br />
+                        &nbsp;&nbsp;rootReducer,<br />
+                        &nbsp;&nbsp;composeEnhancers(applyMiddleware(thunk))<br />
+                        );<br />
+                        <br />
+                        <span class="keyword">export default</span> store;
+                    </div>
+
+                    <h3>3.2 CÀI ĐẶT VỚI REDUX TOOLKIT (KHUYẾN NGHỊ)</h3>
+                    <p>
+                        <strong>Tin vui: Redux Toolkit đã tích hợp sẵn Redux Thunk! Bạn không
+                            cần cài đặt thêm .</strong>
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>app/store.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { configureStore }
+                        <span class="keyword">from</span>
+                        <span class="string">'@reduxjs/toolkit'</span>;<br />
+                        <span class="keyword">import</span> counterReducer
+                        <span class="keyword">from</span>
+                        <span class="string">'../features/counter/counterSlice'</span>;<br />
+                        <br />
+                        <span class="keyword">export const</span> store =
+                        configureStore({<br />
+                        &nbsp;&nbsp;reducer: {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;counter: counterReducer,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Thunk đã được tự động thêm vào
+                            middleware</span><br />
+                        &nbsp;&nbsp;},<br />
+                        });<br />
+                        <br />
+                        <span class="comment">// configureStore tự động thêm:</span><br />
+                        <span class="comment">// - redux-thunk</span><br />
+                        <span class="comment">// - redux devtools</span><br />
+                        <span class="comment">// - kiểm tra tính bất biến</span>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: VIẾT THUNK HANDLER VỚI REDUX THUẦN -->
+                <section id="part4" class="section">
+                    <h2>
+                        <i class="fas fa-code"></i> PHẦN 4: VIẾT THUNK HANDLER VỚI REDUX
+                        THUẦN
+                    </h2>
+
+                    <h3>4.1 ACTION CREATOR TRẢ VỀ FUNCTION</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>actions/userActions.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> api
+                        <span class="keyword">from</span>
+                        <span class="string">'../api'</span>;<br />
+                        <br />
+                        <span class="comment">// Action creator thông thường (đồng bộ)</span><br />
+                        <span class="keyword">export const</span> fetchUserStart = () =>
+                        ({<br />
+                        &nbsp;&nbsp;type: <span class="string">'FETCH_USER_START'</span><br />
+                        });<br />
+                        <br />
+                        <span class="keyword">export const</span> fetchUserSuccess =
+                        (user) => ({<br />
+                        &nbsp;&nbsp;type:
+                        <span class="string">'FETCH_USER_SUCCESS'</span>,<br />
+                        &nbsp;&nbsp;payload: user<br />
+                        });<br />
+                        <br />
+                        <span class="keyword">export const</span> fetchUserFailure =
+                        (error) => ({<br />
+                        &nbsp;&nbsp;type:
+                        <span class="string">'FETCH_USER_FAILURE'</span>,<br />
+                        &nbsp;&nbsp;payload: error<br />
+                        });<br />
+                        <br />
+                        <span class="comment">// Action creator bất đồng bộ với thunk</span><br />
+                        <span class="keyword">export const</span> fetchUser = (userId) =>
+                        {<br />
+                        &nbsp;&nbsp;<span class="keyword">return async</span> (dispatch,
+                        getState) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch action bắt đầu
+                            loading</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchUserStart());<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Gọi API</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span>
+                        api.get(`/users/${userId}`);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        userData = response.data;<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch action thành
+                            công</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchUserSuccess(userData));<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch action thất
+                            bại</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchUserFailure(error.message));<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;};<br />
+                        };
+                    </div>
+
+                    <h3>4.2 REDUCER XỬ LÝ CÁC ACTION</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>reducers/userReducer.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> initialState = {<br />
+                        &nbsp;&nbsp;data: <span class="keyword">null</span>,<br />
+                        &nbsp;&nbsp;loading: <span class="keyword">false</span>,<br />
+                        &nbsp;&nbsp;error: <span class="keyword">null</span><br />
+                        };<br />
+                        <br />
+                        <span class="keyword">const</span> userReducer = (state =
+                        initialState, action) => {<br />
+                        &nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span>
+                        <span class="string">'FETCH_USER_START'</span>:<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loading:
+                        <span class="keyword">true</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;error:
+                        <span class="keyword">null</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span>
+                        <span class="string">'FETCH_USER_SUCCESS'</span>:<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loading:
+                        <span class="keyword">false</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data:
+                        action.payload,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;error:
+                        <span class="keyword">null</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span>
+                        <span class="string">'FETCH_USER_FAILURE'</span>:<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loading:
+                        <span class="keyword">false</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;error:
+                        action.payload<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        state;<br />
+                        &nbsp;&nbsp;}<br />
+                        };
+                    </div>
+
+                    <h3>4.3 SỬ DỤNG TRONG COMPONENT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>components/UserProfile.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React, { useEffect }
+                        <span class="keyword">from</span>
+                        <span class="string">'react'</span>;<br />
+                        <span class="keyword">import</span> { useDispatch, useSelector }
+                        <span class="keyword">from</span>
+                        <span class="string">'react-redux'</span>;<br />
+                        <span class="keyword">import</span> { fetchUser }
+                        <span class="keyword">from</span>
+                        <span class="string">'../actions/userActions'</span>;<br />
+                        <br />
+                        <span class="keyword">const</span> UserProfile = ({ userId }) =>
+                        {<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> dispatch =
+                        useDispatch();<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> { data: user,
+                        loading, error } = useSelector(state => state.user);<br />
+                        <br />
+                        &nbsp;&nbsp;useEffect(() => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch thunk action</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchUser(userId));<br />
+                        &nbsp;&nbsp;}, [dispatch, userId]);<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (loading)
+                        <span class="keyword">return</span>
+                        <span class="string">&lt;div&gt;Đang tải...&lt;/div&gt;</span>;<br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (error)
+                        <span class="keyword">return</span>
+                        <span class="string">&lt;div&gt;Lỗi: {error}&lt;/div&gt;</span>;<br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (!user)
+                        <span class="keyword">return</span>
+                        <span class="keyword">null</span>;<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;h2&gt;{user.name}&lt;/h2&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Email:
+                            {user.email}&lt;/p&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br />
+                        &nbsp;&nbsp;);<br />
+                        };
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: CREATEASYNCTHUNK TRONG REDUX TOOLKIT -->
+                <section id="part5" class="section">
+                    <h2>
+                        <i class="fas fa-rocket"></i> PHẦN 5: CREATEASYNCTHUNK TRONG REDUX
+                        TOOLKIT
+                    </h2>
+
+                    <h3>5.1 CREATEASYNCTHUNK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>
+                        createAsyncThunk là một hàm tiện ích của Redux Toolkit, tự động
+                        tạo ra các action creators và xử lý các trạng thái pending,
+                        fulfilled, rejected cho các tác vụ bất đồng bộ .
+                    </p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>createAsyncThunk.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createAsyncThunk }
+                        <span class="keyword">from</span>
+                        <span class="string">'@reduxjs/toolkit'</span>;<br />
+                        <br />
+                        <span class="keyword">export const</span> fetchUser =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'users/fetchUser'</span>,
+                        <span class="comment">// action type prefix</span><br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (userId, thunkAPI)
+                        => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// callback bất đồng bộ</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span>
+                        api.get(`/users/${userId}`);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data;
+                        <span class="comment">// sẽ trở thành payload của action fulfilled</span><br />
+                        &nbsp;&nbsp;}<br />
+                        );
+                    </div>
+
+                    <h3>5.2 CÁC ACTION ĐƯỢC SINH RA</h3>
+                    <p>
+                        <strong>createAsyncThunk tự động sinh ra 3 action creators:</strong>
+                    </p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>Khi nào xảy ra</th>
+                                    <th>Payload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>fetchUser.pending</strong></td>
+                                    <td>Khi bắt đầu gọi API</td>
+                                    <td>undefined</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>fetchUser.fulfilled</strong></td>
+                                    <td>Khi API thành công</td>
+                                    <td>Dữ liệu trả về từ callback</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>fetchUser.rejected</strong></td>
+                                    <td>Khi API thất bại</td>
+                                    <td>Error message</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>5.3 VÍ DỤ ĐẦY ĐỦ VỚI CREATEASYNCTHUNK</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>features/users/userSlice.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createSlice,
+                        createAsyncThunk } <span class="keyword">from</span>
+                        <span class="string">'@reduxjs/toolkit'</span>;<br />
+                        <span class="keyword">import</span> api
+                        <span class="keyword">from</span>
+                        <span class="string">'../../api'</span>;<br />
+                        <br />
+                        <span class="comment">// 1. Tạo async thunk</span><br />
+                        <span class="keyword">export const</span> fetchUser =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'users/fetchUser'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (userId, {
+                        rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span>
+                        api.get(`/users/${userId}`);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data; <span class="comment">// success</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue(error.response.data);
+                        <span class="comment">// error</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="comment">// 2. Tạo slice với extraReducers</span><br />
+                        <span class="keyword">const</span> userSlice = createSlice({<br />
+                        &nbsp;&nbsp;name: <span class="string">'users'</span>,<br />
+                        &nbsp;&nbsp;initialState: {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;data:
+                        <span class="keyword">null</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;loading:
+                        <span class="keyword">false</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;error: <span class="keyword">null</span><br />
+                        &nbsp;&nbsp;},<br />
+                        &nbsp;&nbsp;reducers: {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// các action đồng bộ thông thường</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;clearUser: (state) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.data =
+                        <span class="keyword">null</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;},<br />
+                        &nbsp;&nbsp;extraReducers: (builder) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;builder<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Khi bắt đầu gọi API</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchUser.pending,
+                        (state) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">true</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.error =
+                        <span class="keyword">null</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Khi API thành công</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchUser.fulfilled,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">false</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.data =
+                        action.payload;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Khi API thất bại</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchUser.rejected,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">false</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.error =
+                        action.payload ||
+                        <span class="string">'Có lỗi xảy ra'</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br />
+                        &nbsp;&nbsp;}<br />
+                        });<br />
+                        <br />
+                        <span class="keyword">export const</span> { clearUser } =
+                        userSlice.actions;<br />
+                        <span class="keyword">export default</span> userSlice.reducer;
+                    </div>
+
+                    <h3>5.4 SỬ DỤNG TRONG COMPONENT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>components/UserProfile.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React, { useEffect }
+                        <span class="keyword">from</span>
+                        <span class="string">'react'</span>;<br />
+                        <span class="keyword">import</span> { useDispatch, useSelector }
+                        <span class="keyword">from</span>
+                        <span class="string">'react-redux'</span>;<br />
+                        <span class="keyword">import</span> { fetchUser, clearUser }
+                        <span class="keyword">from</span>
+                        <span class="string">'../features/users/userSlice'</span>;<br />
+                        <br />
+                        <span class="keyword">const</span> UserProfile = ({ userId }) =>
+                        {<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> dispatch =
+                        useDispatch();<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> { data: user,
+                        loading, error } = useSelector(state => state.users);<br />
+                        <br />
+                        &nbsp;&nbsp;useEffect(() => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch async thunk</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchUser(userId));<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cleanup khi unmount</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () =>
+                        {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(clearUser());<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br />
+                        &nbsp;&nbsp;}, [dispatch, userId]);<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (loading)
+                        <span class="keyword">return</span>
+                        <span class="string">&lt;div className="loader"&gt;Đang tải...&lt;/div&gt;</span>;<br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (error)
+                        <span class="keyword">return</span>
+                        <span class="string">&lt;div className="error"&gt;Lỗi: {error}&lt;/div&gt;</span>;<br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (!user)
+                        <span class="keyword">return</span>
+                        <span class="keyword">null</span>;<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div className="user-card"&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;h2&gt;{user.name}&lt;/h2&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Email:
+                            {user.email}&lt;/p&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Phone:
+                            {user.phone}&lt;/p&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br />
+                        &nbsp;&nbsp;);<br />
+                        };
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: CÁC THAM SỐ CỦA CREATEASYNCTHUNK -->
+                <section id="part6" class="section">
+                    <h2>
+                        <i class="fas fa-params"></i> PHẦN 6: CÁC THAM SỐ CỦA
+                        CREATEASYNCTHUNK
+                    </h2>
+
+                    <h3>6.1 THAM SỐ THỨ NHẤT: ACTION TYPE PREFIX</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>action-type.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export const</span> fetchUser =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'users/fetchUser'</span>,
+                        <span class="comment">// Prefix cho các action types</span><br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (userId) => { ...
+                        }<br />
+                        );<br />
+                        <br />
+                        <span class="comment">// Các action được sinh ra:</span><br />
+                        <span class="comment">// users/fetchUser/pending</span><br />
+                        <span class="comment">// users/fetchUser/fulfilled</span><br />
+                        <span class="comment">// users/fetchUser/rejected</span>
+                    </div>
+
+                    <h3>6.2 THAM SỐ THỨ HAI: PAYLOAD CREATOR</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>payload-creator.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export const</span> fetchUser =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'users/fetchUser'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (userId, thunkAPI)
+                        => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// userId: tham số truyền vào khi gọi</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// thunkAPI: object chứa các tiện ích</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span>
+                        api.get(`/users/${userId}`);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data; <span class="comment">// → action.payload</span><br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="comment">// Sử dụng:</span><br />
+                        dispatch(fetchUser(123));
+                        <span class="comment">// userId = 123</span>
+                    </div>
+
+                    <h3>6.3 THUNKAPI OBJECT</h3>
+                    <p><strong>thunkAPI cung cấp nhiều tiện ích quan trọng:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thuộc tính</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>dispatch</strong></td>
+                                    <td>Dispatch các action khác</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>getState</strong></td>
+                                    <td>Lấy state hiện tại của store</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>rejectWithValue</strong></td>
+                                    <td>Tạo error payload</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>fulfillWithValue</strong></td>
+                                    <td>Tạo success payload (ít dùng)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p><strong>Ví dụ sử dụng thunkAPI:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>thunkAPI-example.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export const</span> updateUser =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'users/updateUser'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (userData, {
+                        dispatch, getState, rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lấy state hiện tại</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        state = getState();<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Current user:'</span>,
+                        state.users.data);<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Dispatch action khác</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(setLoading(<span
+                            class="keyword">true</span>));<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Gọi API</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span>
+                        api.put(`/users/${userData.id}`, userData);<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Trả về lỗi có cấu trúc</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue({<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;message:
+                        error.message,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;status:
+                        error.response?.status<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: VÍ DỤ THỰC TẾ - CRUD VỚI API -->
+                <section id="part7" class="section">
+                    <h2>
+                        <i class="fas fa-shopping-cart"></i> PHẦN 7: VÍ DỤ THỰC TẾ - CRUD
+                        VỚI API
+                    </h2>
+
+                    <h3>7.1 PRODUCT SLICE HOÀN CHỈNH</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>features/products/productSlice.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createSlice,
+                        createAsyncThunk } <span class="keyword">from</span>
+                        <span class="string">'@reduxjs/toolkit'</span>;<br />
+                        <span class="keyword">import</span> axios
+                        <span class="keyword">from</span>
+                        <span class="string">'axios'</span>;<br />
+                        <br />
+                        <span class="keyword">const</span> API_URL =
+                        <span class="string">'https://jsonplaceholder.typicode.com/products'</span>;<br />
+                        <br />
+                        <span class="comment">// Async Thunks</span><br />
+                        <span class="keyword">export const</span> fetchProducts =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'products/fetchProducts'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (_, {
+                        rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span> axios.get(API_URL);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue(error.message);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="keyword">export const</span> addProduct =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'products/addProduct'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (product, {
+                        rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response = <span class="keyword">await</span> axios.post(API_URL,
+                        product);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue(error.message);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="keyword">export const</span> updateProduct =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'products/updateProduct'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> ({ id, ...product
+                        }, { rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        response =
+                        <span class="keyword">await</span> axios.put(`${API_URL}/${id}`,
+                        product);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        response.data;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue(error.message);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="keyword">export const</span> deleteProduct =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'products/deleteProduct'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> (id, {
+                        rejectWithValue }) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">await</span>
+                        axios.delete(`${API_URL}/${id}`);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        id; <span class="comment">// Trả về id để xóa trong reducer</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        rejectWithValue(error.message);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;}<br />
+                        );<br />
+                        <br />
+                        <span class="comment">// Slice</span><br />
+                        <span class="keyword">const</span> productSlice = createSlice({<br />
+                        &nbsp;&nbsp;name: <span class="string">'products'</span>,<br />
+                        &nbsp;&nbsp;initialState: {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;items: [],<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;loading:
+                        <span class="keyword">false</span>,<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;error: <span class="keyword">null</span><br />
+                        &nbsp;&nbsp;},<br />
+                        &nbsp;&nbsp;reducers: {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;clearError: (state) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.error =
+                        <span class="keyword">null</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;},<br />
+                        &nbsp;&nbsp;extraReducers: (builder) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;builder<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Fetch Products</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchProducts.pending,
+                        (state) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">true</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.error =
+                        <span class="keyword">null</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchProducts.fulfilled,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">false</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.items =
+                        action.payload;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchProducts.rejected,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.loading =
+                        <span class="keyword">false</span>;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.error =
+                        action.payload;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Add Product</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(addProduct.fulfilled,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.items.push(action.payload);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Update Product</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(updateProduct.fulfilled,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                        index = state.items.findIndex(p => p.id === action.payload.id);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                        (index !== -1) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.items[index]
+                        = action.payload;<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Delete Product</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.addCase(deleteProduct.fulfilled,
+                        (state, action) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.items =
+                        state.items.filter(p => p.id !== action.payload);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br />
+                        &nbsp;&nbsp;}<br />
+                        });<br />
+                        <br />
+                        <span class="keyword">export const</span> { clearError } =
+                        productSlice.actions;<br />
+                        <span class="keyword">export default</span> productSlice.reducer;
+                    </div>
+
+                    <h3>7.2 COMPONENT SỬ DỤNG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>features/products/ProductList.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React, { useEffect, useState }
+                        <span class="keyword">from</span>
+                        <span class="string">'react'</span>;<br />
+                        <span class="keyword">import</span> { useDispatch, useSelector }
+                        <span class="keyword">from</span>
+                        <span class="string">'react-redux'</span>;<br />
+                        <span class="keyword">import</span> {<br />
+                        &nbsp;&nbsp;fetchProducts,<br />
+                        &nbsp;&nbsp;addProduct,<br />
+                        &nbsp;&nbsp;updateProduct,<br />
+                        &nbsp;&nbsp;deleteProduct,<br />
+                        &nbsp;&nbsp;clearError<br />
+                        } <span class="keyword">from</span>
+                        <span class="string">'./productSlice'</span>;<br />
+                        <br />
+                        <span class="keyword">const</span> ProductList = () => {<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> dispatch =
+                        useDispatch();<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> { items, loading,
+                        error } = useSelector(state => state.products);<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> [newProduct,
+                        setNewProduct] = useState({ name: <span class="string">''</span>,
+                        price: <span class="string">''</span> });<br />
+                        <br />
+                        &nbsp;&nbsp;useEffect(() => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(fetchProducts());<br />
+                        &nbsp;&nbsp;}, [dispatch]);<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleAddProduct =
+                        (e) => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(addProduct(newProduct));<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;setNewProduct({ name:
+                        <span class="string">''</span>, price:
+                        <span class="string">''</span> });<br />
+                        &nbsp;&nbsp;};<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleDelete = (id)
+                        => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                        (window.confirm(<span class="string">'Bạn có chắc muốn xóa?'</span>)) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch(deleteProduct(id));<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br />
+                        &nbsp;&nbsp;};<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">if</span> (loading)
+                        <span class="keyword">return</span>
+                        <span class="string">&lt;div&gt;Đang tải sản phẩm...&lt;/div&gt;</span>;<br />
+                        <br />
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Danh sách sản
+                            phẩm&lt;/h2&gt;</span><br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{error && (<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div
+                            className="error"&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Lỗi:
+                        {error}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button
+                            onClick={() =&gt;
+                            dispatch(clearError())}&gt;Đóng&lt;/button&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form
+                            onSubmit={handleAddProduct}&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span
+                            class="string">"text"</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                            class="string">"Tên sản phẩm"</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={newProduct.name}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                        =&gt; setNewProduct({ ...newProduct, name: e.target.value })}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;required<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span
+                            class="string">"number"</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                            class="string">"Giá"</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={newProduct.price}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                        =&gt; setNewProduct({ ...newProduct, price: e.target.value })}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;required<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button
+                            type="submit"&gt;Thêm sản phẩm&lt;/button&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br />
+                        <br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;ul&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(product
+                        => (<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;li
+                            key={product.id}&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{product.name}
+                        - ${product.price}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;button onClick={() =&gt;
+                            handleDelete(product.id)}&gt;Xóa&lt;/button&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/li&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/ul&gt;</span><br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br />
+                        &nbsp;&nbsp;);<br />
+                        };
+                    </div>
+                </section>
+
+                <!-- PHẦN 8: SO SÁNH CÁC PHƯƠNG PHÁP -->
+                <section id="part8" class="section">
+                    <h2>
+                        <i class="fas fa-balance-scale"></i> PHẦN 8: SO SÁNH CÁC PHƯƠNG
+                        PHÁP
+                    </h2>
+
+                    <h3>8.1 REDUX THUẦN VS REDUX TOOLKIT</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Redux thuần + Thunk</th>
+                                    <th>Redux Toolkit + createAsyncThunk</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Boilerplate</strong></td>
+                                    <td>Nhiều (phải tự viết action types, action creators)</td>
+                                    <td>Ít (tự động sinh)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Xử lý loading/error</strong></td>
+                                    <td>Tự làm</td>
+                                    <td>Tự động với pending/fulfilled/rejected</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Code length</strong></td>
+                                    <td>Dài</td>
+                                    <td>Ngắn gọn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Dễ đọc</strong></td>
+                                    <td>Khó theo dõi</td>
+                                    <td>Rõ ràng, dễ hiểu</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>8.2 CÁC MIDDLEWARE KHÁC</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Middleware</th>
+                                    <th>Ưu điểm</th>
+                                    <th>Nhược điểm</th>
+                                    <th>Khi nào dùng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Redux Thunk</strong></td>
+                                    <td>Đơn giản, dễ học, nhẹ</td>
+                                    <td>Khó quản lý logic phức tạp</td>
+                                    <td>Dự án nhỏ, logic đơn giản</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Redux Saga</strong></td>
+                                    <td>Mạnh mẽ, xử lý phức tạp tốt</td>
+                                    <td>Phức tạp, khó học</td>
+                                    <td>Dự án lớn, logic phức tạp</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Redux Observable</strong></td>
+                                    <td>Reactive với RxJS</td>
+                                    <td>Rất phức tạp</td>
+                                    <td>Dự án đã dùng RxJS</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>8.3 KHI NÀO DÙNG REDUX THUNK?</h3>
+                    <p><strong>Nên dùng khi:</strong></p>
+                    <ul>
+                        <li>Ứng dụng có kích thước nhỏ đến trung bình</li>
+                        <li>Logic bất đồng bộ đơn giản (chủ yếu là call API)</li>
+                        <li>Team mới làm quen với Redux</li>
+                        <li>Cần phát triển nhanh, ít boilerplate</li>
+                    </ul>
+
+                    <p><strong>Không nên dùng khi:</strong></p>
+                    <ul>
+                        <li>Có nhiều side effect phức tạp, phụ thuộc lẫn nhau</li>
+                        <li>Cần các tính năng như debounce, throttle, retry</li>
+                        <li>Cần cancel các request đang pending</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 9: CÁC LỖI THƯỜNG GẶP -->
+                <section id="part9" class="section">
+                    <h2>
+                        <i class="fas fa-exclamation-triangle"></i> PHẦN 9: CÁC LỖI THƯỜNG
+                        GẶP
+                    </h2>
+
+                    <h3>9.1 LỖI 1: QUÊN CÀI ĐẶT MIDDLEWARE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>error1.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Không thêm middleware</span><br />
+                        <span class="keyword">const</span> store =
+                        createStore(rootReducer);<br />
+                        <span class="comment">// Khi dispatch function → lỗi</span><br />
+                        <br />
+                        <span class="comment">// ✅ ĐÚNG - Thêm thunk middleware</span><br />
+                        <span class="keyword">import</span> thunk
+                        <span class="keyword">from</span>
+                        <span class="string">'redux-thunk'</span>;<br />
+                        <span class="keyword">const</span> store =
+                        createStore(rootReducer, applyMiddleware(thunk));<br />
+                        <br />
+                        <span class="comment">// Với Redux Toolkit: ✅ tự động có</span><br />
+                        <span class="keyword">const</span> store = configureStore({
+                        reducer: rootReducer });
+                    </div>
+
+                    <h3>9.2 LỖI 2: RETURN THAY VÌ DISPATCH</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>error2.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Return action thay vì dispatch</span><br />
+                        <span class="keyword">export const</span> fetchUser = (id) => {<br />
+                        &nbsp;&nbsp;<span class="keyword">return async</span> (dispatch)
+                        => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> data =
+                        <span class="keyword">await</span> api.getUser(id);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> {
+                        type: <span class="string">'FETCH_USER'</span>, payload: data };
+                        <span class="comment">// SAI!</span><br />
+                        &nbsp;&nbsp;};<br />
+                        };<br />
+                        <br />
+                        <span class="comment">// ✅ ĐÚNG - Dispatch action</span><br />
+                        <span class="keyword">export const</span> fetchUser = (id) => {<br />
+                        &nbsp;&nbsp;<span class="keyword">return async</span> (dispatch)
+                        => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> data =
+                        <span class="keyword">await</span> api.getUser(id);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch({ type:
+                        <span class="string">'FETCH_USER'</span>, payload: data });
+                        <span class="comment">// ĐÚNG</span><br />
+                        &nbsp;&nbsp;};<br />
+                        };
+                    </div>
+
+                    <h3>9.3 LỖI 3: KHÔNG XỬ LÝ ERROR</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>error3.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Không bắt lỗi</span><br />
+                        <span class="keyword">export const</span> fetchUser = (id) =>
+                        <span class="keyword">async</span> (dispatch) => {<br />
+                        &nbsp;&nbsp;<span class="keyword">const</span> data =
+                        <span class="keyword">await</span> api.getUser(id);
+                        <span class="comment">// Nếu lỗi thì crash</span><br />
+                        &nbsp;&nbsp;dispatch(setUser(data));<br />
+                        };<br />
+                        <br />
+                        <span class="comment">// ✅ ĐÚNG - Có try/catch</span><br />
+                        <span class="keyword">export const</span> fetchUser = (id) =>
+                        <span class="keyword">async</span> (dispatch) => {<br />
+                        &nbsp;&nbsp;<span class="keyword">try</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(setLoading(<span class="keyword">true</span>));<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> data =
+                        <span class="keyword">await</span> api.getUser(id);<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(setUser(data));<br />
+                        &nbsp;&nbsp;} <span class="keyword">catch</span> (error) {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(setError(error.message));<br />
+                        &nbsp;&nbsp;} <span class="keyword">finally</span> {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;dispatch(setLoading(<span class="keyword">false</span>));<br />
+                        &nbsp;&nbsp;}<br />
+                        };
+                    </div>
+
+                    <h3>9.4 LỖI 4: KHÔNG KIỂM TRA DEPENDENCIES TRONG USEEFFECT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>error4.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Thiếu dependencies</span><br />
+                        useEffect(() => {<br />
+                        &nbsp;&nbsp;dispatch(fetchUser(userId));<br />
+                        }, []);
+                        <span class="comment">// Chạy 1 lần, dù userId thay đổi</span><br />
+                        <br />
+                        <span class="comment">// ✅ ĐÚNG - Đủ dependencies</span><br />
+                        useEffect(() => {<br />
+                        &nbsp;&nbsp;dispatch(fetchUser(userId));<br />
+                        }, [dispatch, userId]);
+                        <span class="comment">// Chạy lại khi userId thay đổi</span>
+                    </div>
+                </section>
+
+                <!-- PHẦN 10: TỔNG KẾT LÝ THUYẾT -->
+                <section id="part10" class="section">
+                    <h2>
+                        <i class="fas fa-check-double"></i> PHẦN 10: TỔNG KẾT LÝ THUYẾT
+                    </h2>
+
+                    <h3>10.1 TÓM TẮT KIẾN THỨC</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Khái niệm</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Redux Thunk</strong></td>
+                                    <td>
+                                        Middleware cho phép action trả về function thay vì object
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thunk</strong></td>
+                                    <td>Function trả về function khác, trì hoãn thực thi</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>createAsyncThunk</strong></td>
+                                    <td>
+                                        Helper của Redux Toolkit, tự động tạo
+                                        pending/fulfilled/rejected actions
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>thunkAPI</strong></td>
+                                    <td>
+                                        Object chứa dispatch, getState, rejectWithValue trong
+                                        createAsyncThunk
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>10.2 QUY TRÌNH 5 BƯỚC SỬ DỤNG REDUX THUNK</h3>
+                    <p><strong>Bước 1: Cài đặt</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>terminal</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm install redux-thunk<br />
+                        <span class="comment"># Với Redux Toolkit: đã có sẵn</span>
+                    </div>
+
+                    <p><strong>Bước 2: Cấu hình store</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>store.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> store = configureStore({<br />
+                        &nbsp;&nbsp;reducer: rootReducer<br />
+                        }); <span class="comment">// Thunk đã tự động thêm</span>
+                    </div>
+
+                    <p><strong>Bước 3: Tạo async thunk action</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>slice.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export const</span> fetchData =
+                        createAsyncThunk(<br />
+                        &nbsp;&nbsp;<span class="string">'slice/fetchData'</span>,<br />
+                        &nbsp;&nbsp;<span class="keyword">async</span> () => {<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> res =
+                        <span class="keyword">await</span> api.get();<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        res.data;<br />
+                        &nbsp;&nbsp;}<br />
+                        );
+                    </div>
+
+                    <p><strong>Bước 4: Xử lý trong extraReducers</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>slice.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        extraReducers: (builder) => {<br />
+                        &nbsp;&nbsp;builder<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchData.pending, ...)<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchData.fulfilled, ...)<br />
+                        &nbsp;&nbsp;&nbsp;&nbsp;.addCase(fetchData.rejected, ...);<br />
+                        }
+                    </div>
+
+                    <p><strong>Bước 5: Dispatch trong component</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Component.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        dispatch(fetchData());
+                    </div>
+
+                    <h3>10.3 CHECKLIST KHI DÙNG REDUX THUNK</h3>
+                    <div class="success-box">
+                        <ul>
+                            <li>✅ Đã cài đặt redux-thunk (hoặc dùng Redux Toolkit)?</li>
+                            <li>✅ Đã thêm middleware vào store?</li>
+                            <li>✅ Action creator có trả về function không?</li>
+                            <li>✅ Đã dùng dispatch bên trong thunk để gửi action?</li>
+                            <li>✅ Đã xử lý try/catch cho lỗi?</li>
+                            <li>
+                                ✅ Với createAsyncThunk: đã xử lý cả 3 trạng thái
+                                pending/fulfilled/rejected?
+                            </li>
+                            <li>✅ Trong component: đã dispatch đúng cách?</li>
+                            <li>✅ useEffect có đủ dependencies chưa?</li>
+                        </ul>
+                    </div>
+
+                    <div class="summary-box">
+                        <h4><i class="fas fa-gem"></i> Tổng kết:</h4>
+                        <p>
+                            Redux Thunk là giải pháp đơn giản và hiệu quả để xử lý bất đồng
+                            bộ trong Redux. Với Redux Toolkit, việc sử dụng createAsyncThunk
+                            càng trở nên dễ dàng hơn, tự động xử lý các trạng thái pending,
+                            fulfilled, rejected.
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Bài 14: Redux Thunk &copy; GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener("DOMContentLoaded", function () {
+            const navLinks = document.querySelectorAll(".nav-link");
+            const sections = document.querySelectorAll(".section");
+
+            navLinks.forEach((link) => {
+                link.addEventListener("click", function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach((item) => item.classList.remove("active"));
+                    sections.forEach((section) => section.classList.remove("active"));
+
+                    // Thêm class active cho link được click
+                    this.classList.add("active");
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute("href").substring(1);
+                    document.getElementById(targetId).classList.add("active");
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = "Đã copy!";
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

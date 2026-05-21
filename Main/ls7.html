@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 9:OTHER REACT HOOKS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-react"></i> BÀI 9: REACT HOOKS</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#phan1" class="nav-link active">
+                            <i class="fas fa-info-circle"></i> Giới thiệu về hook
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan4" class="nav-link">
+                            <i class="fas fa-sync-alt"></i> UseEffect hook
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan5" class="nav-link">
+                            <i class="fas fa-random"></i> UseReducer hook
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan6" class="nav-link">
+                            <i class="fas fa-rocket"></i> Hook tối ưu hiệu năng
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: GIỚI THIỆU VỀ REACT HOOK -->
+                <section id="phan1" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> PHẦN 1: GIỚI THIỆU VỀ REACT HOOK</h2>
+
+                    <div id="phan1-1">
+                        <h3>1.1 HOOK LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> React Hook là các hàm đặc biệt do React cung cấp, cho phép bạn
+                            "kết nối" (hook into) các tính năng của React như state, lifecycle methods, context vào các
+                            component dạng hàm (function components).</p>
+
+                        <h4>Bản chất của Hook:</h4>
+                        <ul>
+                            <li>Là các hàm JavaScript thông thường</li>
+                            <li>Được React quản lý đặc biệt</li>
+                            <li>Cho phép function component có những tính năng trước đây chỉ có ở class component</li>
+                            <li>Tên bắt đầu bằng "use" (useState, useEffect, useReducer,...)</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan1-2">
+                        <h3>1.2 TẠI SAO CẦN HOOK?</h3>
+
+                        <h4>Trước khi có Hook (trước React 16.8):</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Vấn đề</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Function component đơn giản</strong></td>
+                                        <td>Chỉ nhận props và return JSX, không có state, không có lifecycle</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phải dùng Class component</strong></td>
+                                        <td>Muốn có state, lifecycle phải viết class component</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Class component phức tạp</strong></td>
+                                        <td>Dài dòng, khó hiểu, dễ gây lỗi với this binding</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Khó tái sử dụng logic</strong></td>
+                                        <td>Logic state khó chia sẻ giữa các component</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Class component - Dài dòng, phức tạp</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">class</span> <span class="class-name">Counter</span> <span
+                                class="keyword">extends</span> React.Component {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;constructor(props) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">super</span>(props);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">this</span>.state = {
+                            count: 0 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;componentDidMount() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                class="string">'Mounted'</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;componentDidUpdate() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                class="string">'Updated'</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;render() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; this.setState({ count: this.state.count + 1
+                                })}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Count:
+                            {<span class="keyword">this</span>.state.count}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }
+                        </div>
+
+                        <h4>Sau khi có Hook (từ React 16.8):</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Lợi ích</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Code ngắn gọn</strong></td>
+                                        <td>Function component + Hook giúp code ngắn hơn, dễ đọc hơn</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Có state và lifecycle</strong></td>
+                                        <td>Function component có đầy đủ tính năng như class</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tái sử dụng logic</strong></td>
+                                        <td>Custom hooks cho phép tái sử dụng logic state</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tổ chức code theo chức năng</strong></td>
+                                        <td>Gom logic liên quan vào một chỗ thay vì chia theo lifecycle</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Function component với Hook - Ngắn gọn, dễ hiểu</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] =
+                            useState(0);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Mounted
+                                hoặc Updated'</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={()
+                                =&gt; setCount(count + 1)}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Count: {count}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan1-3">
+                        <h3>1.3 KHI NÀO SỬ DỤNG HOOK?</h3>
+
+                        <h4>Các trường hợp sử dụng Hook:</h4>
+                        <ul>
+                            <li><strong>Khi bạn làm việc với function components</strong>
+                                <ul>
+                                    <li>Function component là chuẩn mới của React</li>
+                                    <li>Hook giúp function component có đầy đủ tính năng</li>
+                                </ul>
+                            </li>
+                            <li><strong>Khi muốn thêm state vào component</strong>
+                                <ul>
+                                    <li>Dùng useState cho state đơn giản</li>
+                                    <li>Dùng useReducer cho state phức tạp</li>
+                                </ul>
+                            </li>
+                            <li><strong>Khi cần thực hiện side effects</strong>
+                                <ul>
+                                    <li>Fetch dữ liệu từ API</li>
+                                    <li>Đăng ký/ hủy đăng ký sự kiện</li>
+                                    <li>Thao tác với DOM</li>
+                                    <li>Dùng useEffect</li>
+                                </ul>
+                            </li>
+                            <li><strong>Khi muốn tái sử dụng logic state</strong>
+                                <ul>
+                                    <li>Tạo custom hooks để dùng lại logic giữa các component</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="phan1-4">
+                        <h3>1.4 NGUYÊN TẮC SỬ DỤNG HOOK</h3>
+
+                        <h4>Ba nguyên tắc bắt buộc:</h4>
+                        <ol>
+                            <li>
+                                <strong>Chỉ gọi Hook ở cấp độ cao nhất</strong>
+                                <ul>
+                                    <li>Không gọi trong vòng lặp, điều kiện, hoặc hàm lồng nhau</li>
+                                    <li>Luôn gọi ở đầu component, trước bất kỳ return nào</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Chỉ gọi Hook từ function component</strong>
+                                <ul>
+                                    <li>Không gọi từ hàm JavaScript thông thường</li>
+                                    <li>Có thể gọi từ custom hooks</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Luôn gọi ở đầu component</strong>
+                                <ul>
+                                    <li>Đảm bảo thứ tự gọi Hook không đổi giữa các lần render</li>
+                                </ul>
+                            </li>
+                        </ol>
+
+                        <h4>Giải thích nguyên tắc 1 - Tại sao không gọi trong điều kiện?</h4>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Ví dụ sai và đúng</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// ❌ SAI - Gọi Hook trong điều kiện</span><br>
+                            <span class="keyword">function</span> <span class="class-name">Component</span>({ condition
+                            }) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count,
+                            setCount] = useState(0); <span class="comment">// Lỗi!</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ...</span><br>
+                            }<br>
+                            <br>
+                            <span class="comment">// ✅ ĐÚNG - Luôn gọi ở đầu component</span><br>
+                            <span class="keyword">function</span> <span class="class-name">Component</span>({ condition
+                            }) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);
+                            <span class="comment">// Luôn gọi</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý logic ở đây,
+                                không gọi Hook</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }
+                        </div>
+
+                        <div class="note">
+                            <p><strong>Lý do:</strong> React quản lý Hook theo thứ tự gọi. Nếu thứ tự thay đổi, React sẽ
+                                không biết state nào thuộc về Hook nào.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: USEEFFECT HOOK -->
+                <section id="phan4" class="section">
+                    <h2><i class="fas fa-sync-alt"></i> PHẦN 4: USEEFFECT HOOK</h2>
+
+                    <div id="phan4-1">
+                        <h3>4.1 KHÁI NIỆM</h3>
+                        <p><strong>Định nghĩa:</strong> useEffect là Hook cho phép bạn thực hiện side effects trong
+                            function components.</p>
+
+                        <h4>Side effects là gì?</h4>
+                        <ul>
+                            <li>Fetch dữ liệu từ API</li>
+                            <li>Cập nhật DOM trực tiếp</li>
+                            <li>Đăng ký/ hủy đăng ký sự kiện</li>
+                            <li>Thiết lập timer (setTimeout, setInterval)</li>
+                            <li>Logging</li>
+                        </ul>
+
+                        <h4>So sánh với Class Component:</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Class Component</th>
+                                        <th>Function Component + useEffect</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>componentDidMount</td>
+                                        <td>useEffect(() => {}, [])</td>
+                                    </tr>
+                                    <tr>
+                                        <td>componentDidUpdate</td>
+                                        <td>useEffect(() => {}, [deps])</td>
+                                    </tr>
+                                    <tr>
+                                        <td>componentWillUnmount</td>
+                                        <td>useEffect(() => { return cleanup })</td>
+                                    </tr>
+                                    <tr>
+                                        <td>componentDidMount + componentDidUpdate</td>
+                                        <td>useEffect(() => {})</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan4-2">
+                        <h3>4.2 CÚ PHÁP</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cú pháp useEffect</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Side effect code - chạy sau mỗi lần render
+                                (tùy dependencies)</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cleanup code - chạy
+                                trước khi component unmount</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// và trước khi effect
+                                chạy lại</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            }, [dependencies]); <span class="comment">// Dependency array - khi nào effect chạy</span>
+                        </div>
+
+                        <h4>Cấu trúc useEffect:</h4>
+                        <ul>
+                            <li><strong>Callback function:</strong> Chứa code side effect</li>
+                            <li><strong>Cleanup function (optional):</strong> Dọn dẹp trước khi effect chạy lại hoặc
+                                unmount</li>
+                            <li><strong>Dependency array:</strong> Kiểm soát khi nào effect chạy</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan4-3">
+                        <h3>4.3 CÁC LOẠI EFFECTS</h3>
+
+                        <div id="phan4-3-1">
+                            <h4>4.3.1 Effect KHÔNG có dependencies (chạy sau mỗi lần render)</h4>
+                            <p><strong>Định nghĩa:</strong> Effect không có dependencies là useEffect không có mảng
+                                dependencies (đối số thứ hai). Effect sẽ chạy sau mỗi lần component render, bao gồm lần
+                                đầu và mọi lần render tiếp theo.</p>
+
+                            <h5>Cú pháp:</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Không dependencies</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Component đã
+                                    render'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Code này chạy sau mỗi lần
+                                    render</span><br>
+                                });
+                            </div>
+
+                            <h5>Ví dụ minh họa:</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Counter.jsx</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <span class="keyword">import</span> React, { useState, useEffect } <span
+                                    class="keyword">from</span> <span class="string">'react'</span>;<br>
+                                <br>
+                                <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] =
+                                useState(0);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [randomNum, setRandomNum] =
+                                useState(0);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect không có dependencies - chạy sau
+                                    mỗi lần render</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'✅
+                                    Effect đã chạy sau render!'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;document.title = <span
+                                    class="string">`Bạn đã nhấn ${count} lần`</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}); <span class="comment">// Không có mảng
+                                    dependencies</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> increment = () => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> generateRandom = () => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setRandomNum(Math.floor(Math.random() *
+                                100));<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                    padding: '20px' }}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>Demo: Effect không có dependencies<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Counter: {count}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Số ngẫu nhiên: {randomNum}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;button onClick={increment}&gt;</span>Tăng count<span
+                                    class="string">&lt;/button&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;button onClick={generateRandom}&gt;</span>Tạo số ngẫu nhiên<span
+                                    class="string">&lt;/button&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Mở Console để xem effect chạy<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                            </div>
+
+                            <div class="info-box">
+                                <h5>Kết quả:</h5>
+                                <ul>
+                                    <li>Khi click "Tăng count": effect chạy lại</li>
+                                    <li>Khi click "Tạo số ngẫu nhiên": effect chạy lại</li>
+                                    <li>Khi component render vì bất kỳ lý do gì: effect chạy lại</li>
+                                </ul>
+                                <h5>Khi nào dùng:</h5>
+                                <ul>
+                                    <li>Khi cần chạy code sau mỗi lần render</li>
+                                    <li>Thường dùng để log, theo dõi</li>
+                                    <li>Tránh dùng cho các effect tốn kém (fetch API, đăng ký sự kiện)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="phan4-3-2">
+                            <h4>4.3.2 Effect với dependency array RỖNG (chạy một lần sau mount)</h4>
+                            <p><strong>Định nghĩa:</strong> Effect với mảng dependencies rỗng [] chỉ chạy một lần duy
+                                nhất sau khi component mount (render lần đầu). Không chạy lại khi props hoặc state thay
+                                đổi.</p>
+
+                            <h5>Cú pháp:</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Mảng rỗng</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Chỉ chạy một lần sau khi
+                                    component mount'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Thường dùng để fetch data, đăng ký sự
+                                    kiện</span><br>
+                                }, []); <span class="comment">// Mảng rỗng</span>
+                            </div>
+
+                            <h5>Đặc điểm quan trọng:</h5>
+                            <ul>
+                                <li>Chỉ chạy một lần sau lần render đầu tiên</li>
+                                <li>Không chạy lại khi props hoặc state thay đổi</li>
+                                <li>Cleanup function (nếu có) sẽ chạy khi component unmount</li>
+                            </ul>
+
+                            <h5>Ví dụ 1: Fetch dữ liệu khi component mount</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>UserProfile.jsx</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <span class="keyword">import</span> React, { useState, useEffect } <span
+                                    class="keyword">from</span> <span class="string">'react'</span>;<br>
+                                <br>
+                                <span class="keyword">function</span> <span class="class-name">UserProfile</span>({
+                                userId }) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] =
+                                useState(<span class="keyword">null</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [loading, setLoading] =
+                                useState(<span class="keyword">true</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [error, setError] =
+                                useState(<span class="keyword">null</span>);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect với dependency array rỗng - chạy
+                                    một lần sau mount</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'🔄
+                                    Fetching user data...'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                                fetchUserData = <span class="keyword">async</span> () => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">try</span> {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                    class="keyword">true</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="comment">// Giả lập API call</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">const</span> response = <span class="keyword">await</span>
+                                fetch(<span
+                                    class="string">`https://jsonplaceholder.typicode.com/users/${userId}`</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">if</span> (!response.ok) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">throw</span> <span class="keyword">new</span> <span
+                                    class="class-name">Error</span>(<span class="string">'Không thể tải dữ liệu người
+                                    dùng'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">const</span> userData = <span class="keyword">await</span>
+                                response.json();<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setUser(userData);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                    class="keyword">false</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                                    class="keyword">catch</span> (err) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setError(err.message);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                    class="keyword">false</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fetchUserData();<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, []); <span class="comment">// Mảng rỗng - chỉ chạy một
+                                    lần</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (loading) <span
+                                    class="keyword">return</span> <span class="string">&lt;div&gt;</span>Đang tải dữ
+                                liệu...<span class="string">&lt;/div&gt;</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (error) <span
+                                    class="keyword">return</span> <span class="string">&lt;div&gt;</span>Lỗi:
+                                {error}<span class="string">&lt;/div&gt;</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!user) <span
+                                    class="keyword">return</span> <span class="keyword">null</span>;<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                    padding: '20px', border: '1px solid #ccc' }}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>Thông tin người dùng #{userId}<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;&lt;strong&gt;</span>Tên:<span
+                                    class="string">&lt;/strong&gt;</span> {user.name}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;&lt;strong&gt;</span>Email:<span
+                                    class="string">&lt;/strong&gt;</span> {user.email}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;&lt;strong&gt;</span>Điện thoại:<span
+                                    class="string">&lt;/strong&gt;</span> {user.phone}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;&lt;strong&gt;</span>Website:<span
+                                    class="string">&lt;/strong&gt;</span> {user.website}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                            </div>
+
+                            <h5>Ví dụ 2: Đăng ký sự kiện khi mount, hủy khi unmount</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>WindowSize.jsx</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <span class="keyword">import</span> React, { useState, useEffect } <span
+                                    class="keyword">from</span> <span class="string">'react'</span>;<br>
+                                <br>
+                                <span class="keyword">function</span> <span class="class-name">WindowSize</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [windowSize, setWindowSize] =
+                                useState({<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width: window.innerWidth,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;height: window.innerHeight<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'🔄
+                                    Đăng ký sự kiện resize'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                                handleResize = () => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setWindowSize({<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width:
+                                window.innerWidth,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;height:
+                                window.innerHeight<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Đăng ký sự
+                                    kiện</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;window.addEventListener(<span
+                                    class="string">'resize'</span>, handleResize);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cleanup
+                                    function: hủy đăng ký khi component unmount</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> ()
+                                => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                    class="string">'🧹 Hủy đăng ký sự kiện resize'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;window.removeEventListener(<span
+                                    class="string">'resize'</span>, handleResize);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, []); <span class="comment">// Chỉ chạy một lần khi
+                                    mount</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>Kích thước cửa sổ:<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Chiều rộng: {windowSize.width}px<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Chiều cao: {windowSize.height}px<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                            </div>
+
+                            <div class="info-box">
+                                <h5>Khi nào dùng effect với mảng rỗng:</h5>
+                                <ul>
+                                    <li>Fetch dữ liệu ban đầu từ API</li>
+                                    <li>Đăng ký sự kiện toàn cục (window, document)</li>
+                                    <li>Thiết lập timer (setInterval, setTimeout) cần cleanup</li>
+                                    <li>Kết nối WebSocket</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="phan4-3-3">
+                            <h4>4.3.3 Effect với dependencies (chạy khi dependencies thay đổi)</h4>
+                            <p><strong>Định nghĩa:</strong> Effect với mảng dependencies chứa các giá trị sẽ chạy:</p>
+                            <ul>
+                                <li>Sau lần render đầu tiên (giống effect với mảng rỗng)</li>
+                                <li>Sau mỗi lần render khi có ít nhất một dependency thay đổi giá trị</li>
+                            </ul>
+
+                            <h5>Cú pháp:</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Có dependencies</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Code effect sẽ chạy khi các
+                                    dependencies thay đổi</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Effect chạy vì dependencies
+                                    thay đổi!'</span>);<br>
+                                }, [dependency1, dependency2]); <span class="comment">// Mảng dependencies</span>
+                            </div>
+
+                            <h5>Cơ chế hoạt động:</h5>
+                            <p>React so sánh các dependencies theo thứ tự trong mảng bằng phép so sánh Object.is:</p>
+                            <ul>
+                                <li>Chạy effect nếu có bất kỳ dependency nào thay đổi</li>
+                                <li>Bỏ qua effect nếu tất cả dependencies giống với lần render trước</li>
+                            </ul>
+
+                            <h5>Ví dụ 1: Effect phụ thuộc vào một state</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>Counter.jsx</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <span class="keyword">import</span> React, { useState, useEffect } <span
+                                    class="keyword">from</span> <span class="string">"react"</span>;<br>
+                                <br>
+                                <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] =
+                                useState(0);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [name, setName] =
+                                useState(<span class="string">''</span>);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect chỉ chạy khi count thay
+                                    đổi</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">`✅
+                                    Count đã thay đổi: ${count}`</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;document.title = <span
+                                    class="string">`Count: ${count}`</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, [count]); <span class="comment">// Chỉ phụ thuộc vào
+                                    count</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect chỉ chạy khi name thay
+                                    đổi</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">`📝
+                                    Name đã thay đổi: ${name}`</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, [name]); <span class="comment">// Chỉ phụ thuộc vào
+                                    name</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                    padding: '20px' }}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>Demo: Effect với dependencies<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Count: {count}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;button onClick={() =&gt; setCount(count + 1)}&gt;</span>Tăng
+                                count<span class="string">&lt;/button&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;div style={{ marginTop: '20px' }}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;input</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">type</span>=<span class="string">"text"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={name}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                                =&gt; setName(e.target.value)}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                    class="string">"Nhập tên..."</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">/&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Name: {name}<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;p&gt;</span>Mở Console để xem effect nào chạy<span
+                                    class="string">&lt;/p&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                            </div>
+
+                            <div class="info-box">
+                                <h5>Kết quả:</h5>
+                                <ul>
+                                    <li>Click "Tăng count": Effect của count chạy, effect của name không chạy</li>
+                                    <li>Nhập tên: Effect của name chạy, effect của count không chạy</li>
+                                    <li>Mount lần đầu: Cả hai effect đều chạy</li>
+                                </ul>
+                            </div>
+
+                            <h5>Ví dụ 2: Effect phụ thuộc vào nhiều dependencies</h5>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span>FilterList.jsx</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <span class="keyword">import</span> React, { useState, useEffect } <span
+                                    class="keyword">from</span> <span class="string">'react'</span>;<br>
+                                <br>
+                                <span class="keyword">function</span> <span class="class-name">FilterList</span>() {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [items] = useState([<span
+                                    class="string">'Apple'</span>, <span class="string">'Banana'</span>, <span
+                                    class="string">'Orange'</span>, <span class="string">'Mango'</span>, <span
+                                    class="string">'Grape'</span>]);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [searchTerm, setSearchTerm] =
+                                useState(<span class="string">''</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [filteredItems,
+                                setFilteredItems] = useState(items);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [sortAsc, setSortAsc] =
+                                useState(<span class="keyword">true</span>);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect chạy khi searchTerm HOẶC sortAsc
+                                    thay đổi</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'🔄 Lọc
+                                    và sắp xếp danh sách...'</span>);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">let</span> result
+                                = items.filter(item =&gt;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;item.toLowerCase().includes(searchTerm.toLowerCase())<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = sortAsc <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?
+                                [...result].sort() <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+                                [...result].sort().reverse();<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setFilteredItems(result);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, [searchTerm, sortAsc, items]); <span class="comment">// items
+                                    là dependency (ít thay đổi)</span><br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                    padding: '20px' }}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>Demo: Nhiều dependencies<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;input</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">type</span>=<span class="string">"text"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={searchTerm}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                                =&gt; setSearchTerm(e.target.value)}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                    class="string">"Tìm kiếm..."</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">/&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;button onClick={() =&gt; setSortAsc(!sortAsc)}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sắp
+                                xếp: {sortAsc ? <span class="string">'Tăng dần ↑'</span> : <span class="string">'Giảm
+                                    dần ↓'</span>}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/button&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;ul&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{filteredItems.map((item,
+                                index) =&gt; (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;li key={index}&gt;</span>{item}<span
+                                    class="string">&lt;/li&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/ul&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/div&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="phan4-4">
+                        <h3>4.4 TỔNG HỢP 3 LOẠI EFFECT</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>EffectDemo.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React, { useState, useEffect } <span
+                                class="keyword">from</span> <span class="string">"react"</span>;<br>
+                            <br>
+                            <span class="keyword">export default function</span> <span
+                                class="class-name">EffectDemo</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] =
+                            useState(0);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [text, setText] = useState(<span
+                                class="string">""</span>);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 1. KHÔNG có dependency -&gt; chạy sau mỗi
+                                lần render</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">"🔄
+                                useEffect (không có dependency) - chạy mỗi lần render"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 2. Dependency RỖNG [] -&gt; chỉ chạy 1 lần
+                                khi component mount</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">"✅
+                                useEffect với [] - chỉ chạy 1 lần khi mount"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cleanup function
+                                (chạy khi unmount)</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () =>
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                class="string">"🧹 Cleanup - component unmount"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}, []);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 3. Có dependency [count] -&gt; chạy khi
+                                count thay đổi</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">` useEffect
+                                với [count] - count thay đổi: ${count}`</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}, [count]);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: "20px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h2&gt;</span>Ví dụ useEffect với dependencies<span
+                                class="string">&lt;/h2&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;</span>Giá trị count: {count}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; setCount(count + 1)}&gt;</span>Tăng
+                            count<span class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ marginTop: "20px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">type</span>=<span class="string">"text"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={text}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                            =&gt; setText(e.target.value)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Nhập text..."</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;</span>Text: {text}<span class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;</span>Mở Console để xem các effect chạy<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan4-5">
+                        <h3>4.5 BÀI TẬP THỰC HÀNH: USER PROFILE VỚI DEPENDENCY</h3>
+
+                        <h4>Yêu cầu:</h4>
+                        <ul>
+                            <li>Tạo 3 nút chọn User (1, 2, 3)</li>
+                            <li>Khi click vào nút, fetch và hiển thị thông tin user tương ứng</li>
+                            <li>Effect phụ thuộc vào userId</li>
+                        </ul>
+
+                        <h4>components/UserProfile.js</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>UserProfile.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React, { useState, useEffect } <span
+                                class="keyword">from</span> <span class="string">"react"</span>;<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">UserProfile</span>({ userId
+                            }) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] = useState(<span
+                                class="keyword">null</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [loading, setLoading] =
+                            useState(<span class="keyword">true</span>);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Effect chạy khi userId thay đổi</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;useEffect(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">`🔄
+                                Fetching data for user: ${userId}`</span>);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span>
+                            fetchUserData = <span class="keyword">async</span> () => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">try</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                class="keyword">true</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">const</span> response = <span class="keyword">await</span> fetch(<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">`https://jsonplaceholder.typicode.com/users/${userId}`</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">if</span> (!response.ok) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">throw</span> <span class="keyword">new</span> <span
+                                class="class-name">Error</span>(<span class="string">"Không thể tải dữ liệu người
+                                dùng"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">const</span> userData = <span class="keyword">await</span>
+                            response.json();<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setUser(userData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                class="keyword">false</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                                class="keyword">catch</span> (err) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error(<span
+                                class="string">"Lỗi khi fetch data:"</span>, err);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(<span
+                                class="keyword">false</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fetchUserData();<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}, [userId]); <span class="comment">// Chỉ chạy khi userId thay
+                                đổi</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (loading) <span
+                                class="keyword">return</span> <span class="string">&lt;div&gt;</span>Đang tải dữ liệu
+                            người dùng {userId}...<span class="string">&lt;/div&gt;</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!user) <span
+                                class="keyword">return</span> <span class="keyword">null</span>;<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: '20px', border: '1px solid #ccc', marginTop: '20px' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h2&gt;</span>Thông tin người dùng #{userId}<span
+                                class="string">&lt;/h2&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;&lt;strong&gt;</span>Tên:<span
+                                class="string">&lt;/strong&gt;</span> {user.name}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;&lt;strong&gt;</span>Email:<span
+                                class="string">&lt;/strong&gt;</span> {user.email}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;&lt;strong&gt;</span>Điện thoại:<span
+                                class="string">&lt;/strong&gt;</span> {user.phone}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;&lt;strong&gt;</span>Website:<span
+                                class="string">&lt;/strong&gt;</span> {user.website}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;&lt;strong&gt;</span>Công ty:<span
+                                class="string">&lt;/strong&gt;</span> {user.company.name}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">export default</span> UserProfile;
+                        </div>
+
+                        <h4>components/UserDashboard.js</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>UserDashboard.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React, { useState } <span class="keyword">from</span>
+                            <span class="string">"react"</span>;<br>
+                            <span class="keyword">import</span> UserProfile <span class="keyword">from</span> <span
+                                class="string">"./UserProfile"</span>;<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">UserDashboard</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [selectedUserId,
+                            setSelectedUserId] = useState(1);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: '20px' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h1&gt;</span>Dashboard người dùng<span
+                                class="string">&lt;/h1&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;</span>Effect sẽ chạy lại khi userId thay đổi<span
+                                class="string">&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ marginBottom: "16px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; setSelectedUserId(1)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            margin: '0 5px', padding: '8px 16px' }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;User
+                            1<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; setSelectedUserId(2)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            margin: '0 5px', padding: '8px 16px' }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;User
+                            2<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; setSelectedUserId(3)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            margin: '0 5px', padding: '8px 16px' }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;User
+                            3<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;UserProfile userId={selectedUserId} /&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">export default</span> UserDashboard;
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: USEREDUCER HOOK -->
+                <section id="phan5" class="section">
+                    <h2><i class="fas fa-random"></i> PHẦN 5: USEREDUCER HOOK</h2>
+
+                    <div id="phan5-1">
+                        <h3>5.1 KHÁI NIỆM</h3>
+                        <p><strong>Định nghĩa:</strong> useReducer là Hook dùng để quản lý state phức tạp hoặc khi có
+                            nhiều logic cập nhật state. Nó thay thế cho useState trong trường hợp bạn muốn tách biệt rõ
+                            ràng:</p>
+                        <ul>
+                            <li>State hiện tại</li>
+                            <li>Cách state thay đổi (actions)</li>
+                            <li>Logic xử lý tập trung trong reducer function</li>
+                        </ul>
+
+                        <h4>So sánh useState vs useReducer:</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>useState</th>
+                                        <th>useReducer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>State đơn giản</strong></td>
+                                        <td>✅ Phù hợp</td>
+                                        <td>❌ Overkill</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>State phức tạp</strong></td>
+                                        <td>❌ Khó quản lý</td>
+                                        <td>✅ Phù hợp</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Nhiều logic update</strong></td>
+                                        <td>❌ Code dài, rải rác</td>
+                                        <td>✅ Tập trung trong reducer</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dễ test</strong></td>
+                                        <td>Khó hơn</td>
+                                        <td>✅ Dễ test reducer</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Debug</strong></td>
+                                        <td>Khó theo dõi</td>
+                                        <td>✅ Dễ debug với action type</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan5-2">
+                        <h3>5.2 CÚ PHÁP</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cú pháp useReducer</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> [state, dispatch] = useReducer(reducer, initialState);
+                        </div>
+
+                        <h4>Giải thích các thành phần:</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thành phần</th>
+                                        <th>Kiểu</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>state</strong></td>
+                                        <td>Bất kỳ</td>
+                                        <td>Giá trị hiện tại của state</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>dispatch</strong></td>
+                                        <td>Function</td>
+                                        <td>Hàm để gửi action (chỉ định cách thay đổi state)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>reducer</strong></td>
+                                        <td>Function</td>
+                                        <td>Hàm nhận (state, action) và trả về state mới</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>initialState</strong></td>
+                                        <td>Bất kỳ</td>
+                                        <td>Giá trị ban đầu của state</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4>Cấu trúc reducer function:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Reducer function</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">function</span> <span class="class-name">reducer</span>(state, action)
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'ACTION_TYPE_1'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">// Tính toán state mới</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { ...state, ...newData };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'ACTION_TYPE_2'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { ...state, ...otherData };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan5-3">
+                        <h3>5.3 VÍ DỤ ĐƠN GIẢN: TĂNG/GIẢM SỐ</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Counter.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React, { useReducer } <span class="keyword">from</span>
+                            <span class="string">"react"</span>;<br>
+                            <br>
+                            <span class="comment">// 1. Khai báo reducer</span><br>
+                            <span class="keyword">function</span> <span class="class-name">reducer</span>(state, action)
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">"increment"</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { count: state.count + 1 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">"decrement"</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { count: state.count - 1 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">"reset"</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { count: 0 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">"incrementBy"</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { count: state.count + action.payload };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">export default function</span> <span
+                                class="class-name">Counter</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 2. Khởi tạo state với useReducer</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> initialState = { count: 0 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [state, dispatch] =
+                            useReducer(reducer, initialState);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: "20px", textAlign: "center" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h2&gt;</span>useReducer Demo - Counter<span
+                                class="string">&lt;/h2&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p style={{ fontSize: '24px' }}&gt;</span>Count: {state.count}<span
+                                class="string">&lt;/p&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ display: 'flex', gap: '10px', justifyContent: 'center'
+                                }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; dispatch({ type: "increment"
+                                })}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+
+                            Tăng<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; dispatch({ type: "decrement"
+                                })}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-
+                            Giảm<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; dispatch({ type: "reset" })}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Reset<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; dispatch({ type: "incrementBy", payload: 5
+                                })}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+
+                            Thêm 5<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }
+                        </div>
+
+                        <h4>Giải thích chi tiết:</h4>
+                        <ul>
+                            <li><code>dispatch({ type: "increment" })</code>: Gửi action đến reducer</li>
+                            <li>Reducer nhận action: <code>switch(action.type)</code> xác định case nào</li>
+                            <li>Case "increment": Trả về state mới với count + 1</li>
+                            <li>Case "incrementBy": Dùng <code>action.payload</code> để nhận thêm dữ liệu</li>
+                        </ul>
+
+                        <h4>Action object thường có cấu trúc:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cấu trúc action</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Action đơn giản - chỉ có type</span><br>
+                            { type: <span class="string">"increment"</span> }<br>
+                            <br>
+                            <span class="comment">// Action có payload - thêm dữ liệu</span><br>
+                            { type: <span class="string">"incrementBy"</span>, payload: 5 }<br>
+                            <br>
+                            <span class="comment">// Action có nhiều dữ liệu</span><br>
+                            { <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;type: <span class="string">"updateUser"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;payload: { name: <span class="string">"John"</span>, email: <span
+                                class="string">"john@email.com"</span> }<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan5-4">
+                        <h3>5.4 VÍ DỤ PHỨC TẠP: QUẢN LÝ TODO VỚI USEREDUCER</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>TodoApp.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React, { useReducer, useState } <span
+                                class="keyword">from</span> <span class="string">'react'</span>;<br>
+                            <br>
+                            <span class="comment">// Định nghĩa reducer</span><br>
+                            <span class="keyword">function</span> <span class="class-name">todoReducer</span>(state,
+                            action) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'ADD_TODO'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todos:
+                            [...state.todos, action.payload]<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'TOGGLE_TODO'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todos:
+                            state.todos.map(todo =&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todo.id
+                            === action.payload<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?
+                            { ...todo, completed: !todo.completed }<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+                            todo<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'DELETE_TODO'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todos:
+                            state.todos.filter(todo =&gt; todo.id !== action.payload)<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'SET_FILTER'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;filter:
+                            action.payload<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'CLEAR_COMPLETED'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...state,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todos:
+                            state.todos.filter(todo =&gt; !todo.completed)<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }<br>
+                            <br>
+                            <span class="comment">// Component chính</span><br>
+                            <span class="keyword">function</span> <span class="class-name">TodoApp</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// State ban đầu</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> initialState = {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todos: [<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span
+                                class="string">'Học React'</span>, completed: <span class="keyword">false</span> },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span
+                                class="string">'Tìm hiểu useReducer'</span>, completed: <span
+                                class="keyword">true</span> },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;],<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;filter: <span class="string">'all'</span>
+                            <span class="comment">// 'all', 'active', 'completed'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [state, dispatch] =
+                            useReducer(todoReducer, initialState);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [inputText, setInputText] =
+                            useState(<span class="string">''</span>);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Thêm todo mới</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handleAddTodo = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                            (!inputText.trim()) <span class="keyword">return</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> newTodo =
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id: Date.now(),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text: inputText,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;completed: <span
+                                class="keyword">false</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dispatch({ type: <span
+                                class="string">'ADD_TODO'</span>, payload: newTodo });<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setInputText(<span
+                                class="string">''</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lọc todos dựa trên filter hiện
+                                tại</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> filteredTodos =
+                            state.todos.filter(todo => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                            (state.filter === <span class="string">'active'</span>) <span class="keyword">return</span>
+                            !todo.completed;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                            (state.filter === <span class="string">'completed'</span>) <span
+                                class="keyword">return</span> todo.completed;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                                class="keyword">true</span>; <span class="comment">// 'all'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: '20px', maxWidth: '500px', margin: '0 auto' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h2&gt;</span>Todo App với useReducer<span
+                                class="string">&lt;/h2&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">{/* Form thêm todo */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;form onSubmit={handleAddTodo} style={{ marginBottom: '20px'
+                                }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">type</span>=<span class="string">"text"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={inputText}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={(e)
+                            =&gt; setInputText(e.target.value)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Thêm công việc mới..."</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            padding: <span class="string">'8px'</span>, width: <span class="string">'70%'</span>,
+                            marginRight: <span class="string">'10px'</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button type="submit" style={{ padding: '8px 16px' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thêm<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/form&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">{/* Filter buttons */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ marginBottom: '20px' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch({ type: <span class="string">'SET_FILTER'</span>, payload: <span
+                                class="string">'all'</span> })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin:
+                            <span class="string">'0 5px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight:
+                            state.filter === <span class="string">'all'</span> ? <span class="string">'bold'</span> :
+                            <span class="string">'normal'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            state.filter === <span class="string">'all'</span> ? <span class="string">'#007bff'</span> :
+                            <span class="string">'#f0f0f0'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            state.filter === <span class="string">'all'</span> ? <span class="string">'white'</span> :
+                            <span class="string">'black'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tất
+                            cả<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch({ type: <span class="string">'SET_FILTER'</span>, payload: <span
+                                class="string">'active'</span> })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin:
+                            <span class="string">'0 5px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight:
+                            state.filter === <span class="string">'active'</span> ? <span class="string">'bold'</span> :
+                            <span class="string">'normal'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            state.filter === <span class="string">'active'</span> ? <span
+                                class="string">'#007bff'</span> : <span class="string">'#f0f0f0'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            state.filter === <span class="string">'active'</span> ? <span class="string">'white'</span>
+                            : <span class="string">'black'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Chưa
+                            hoàn thành<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch({ type: <span class="string">'SET_FILTER'</span>, payload: <span
+                                class="string">'completed'</span> })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin:
+                            <span class="string">'0 5px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight:
+                            state.filter === <span class="string">'completed'</span> ? <span
+                                class="string">'bold'</span> : <span class="string">'normal'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            state.filter === <span class="string">'completed'</span> ? <span
+                                class="string">'#007bff'</span> : <span class="string">'#f0f0f0'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            state.filter === <span class="string">'completed'</span> ? <span
+                                class="string">'white'</span> : <span class="string">'black'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Đã
+                            hoàn thành<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">{/* Todo list */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;ul style={{ listStyle: 'none', padding: 0 }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{filteredTodos.map(todo
+                            =&gt; (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;li</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">key</span>={todo.id}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display:
+                            <span class="string">'flex'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alignItems:
+                            <span class="string">'center'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                            <span class="string">'10px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;marginBottom:
+                            <span class="string">'5px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            <span class="string">'#f9f9f9'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius:
+                            <span class="string">'4px'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">type</span>=<span class="string">"checkbox"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;checked={todo.completed}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={()
+                            =&gt; dispatch({ type: <span class="string">'TOGGLE_TODO'</span>, payload: todo.id })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            marginRight: <span class="string">'10px'</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;span</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flex:
+                            1,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration:
+                            todo.completed ? <span class="string">'line-through'</span> : <span
+                                class="string">'none'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            todo.completed ? <span class="string">'#888'</span> : <span
+                                class="string">'black'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todo.text}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/span&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch({ type: <span class="string">'DELETE_TODO'</span>, payload: todo.id })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            <span class="string">'#dc3545'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            <span class="string">'white'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                            <span class="string">'none'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                            <span class="string">'5px 10px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius:
+                            <span class="string">'3px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor:
+                            <span class="string">'pointer'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Xóa<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/li&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/ul&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">{/* Clear completed button */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{state.todos.some(todo
+                            =&gt; todo.completed) && (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch({ type: <span class="string">'CLEAR_COMPLETED'</span> })}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;marginTop:
+                            <span class="string">'10px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                            <span class="string">'8px 16px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                            <span class="string">'#6c757d'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                            <span class="string">'white'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                            <span class="string">'none'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius:
+                            <span class="string">'4px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor:
+                            <span class="string">'pointer'</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Xóa
+                            các công việc đã hoàn thành<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">export default</span> TodoApp;
+                        </div>
+                    </div>
+
+                    <div id="phan5-5">
+                        <h3>5.5 KHI NÀO DÙNG USEREDUCER?</h3>
+
+                        <div class="success-box">
+                            <h4>✅ Nên dùng useReducer khi:</h4>
+                            <ul>
+                                <li>
+                                    <strong>State phức tạp (object nhiều cấp)</strong>
+                                    <div class="code-block" style="margin-top: 10px;">
+                                        <span class="comment">// useState khó quản lý</span><br>
+                                        <span class="keyword">const</span> [state, setState] = useState({<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;user: { name: <span class="string">''</span>, email:
+                                        <span class="string">''</span> },<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;posts: [],<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;isLoading: <span class="keyword">false</span>,<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;error: <span class="keyword">null</span><br>
+                                        });
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong>Nhiều action cập nhật state</strong>
+                                    <div class="code-block" style="margin-top: 10px;">
+                                        <span class="comment">// Với useState: nhiều hàm setState rải rác</span><br>
+                                        <span class="keyword">const</span> addTodo = () => {...}<br>
+                                        <span class="keyword">const</span> toggleTodo = () => {...}<br>
+                                        <span class="keyword">const</span> deleteTodo = () => {...}<br>
+                                        <span class="keyword">const</span> clearCompleted = () => {...}<br>
+                                        <br>
+                                        <span class="comment">// Với useReducer: tất cả tập trung trong
+                                            reducer</span><br>
+                                        dispatch({ type: <span class="string">'ADD_TODO'</span> })<br>
+                                        dispatch({ type: <span class="string">'TOGGLE_TODO'</span> })<br>
+                                        dispatch({ type: <span class="string">'DELETE_TODO'</span> })
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong>Logic cập nhật phức tạp, nhiều điều kiện</strong>
+                                    <div class="code-block" style="margin-top: 10px;">
+                                        <span class="comment">// Reducer tập trung xử lý</span><br>
+                                        <span class="keyword">function</span> <span
+                                            class="class-name">reducer</span>(state, action) {<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span>(action.type) {<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">case</span> <span class="string">'FETCH_START'</span>:<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">return</span> { ...state, loading: <span
+                                            class="keyword">true</span> }<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">case</span> <span class="string">'FETCH_SUCCESS'</span>:<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">return</span> { ...state, loading: <span
+                                            class="keyword">false</span>, data: action.payload }<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">case</span> <span class="string">'FETCH_ERROR'</span>:<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                            class="keyword">return</span> { ...state, loading: <span
+                                            class="keyword">false</span>, error: action.payload }<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                        }
+                                    </div>
+                                </li>
+                                <li><strong>Cần tách biệt logic khỏi UI</strong> - Reducer thuần túy (pure function), dễ
+                                    test, dễ maintain, UI chỉ cần dispatch actions</li>
+                            </ul>
+                        </div>
+
+                        <div class="note">
+                            <h4>❌ Không nên dùng useReducer khi:</h4>
+                            <ul>
+                                <li>State đơn giản (1-2 giá trị)</li>
+                                <li>Chỉ có 1-2 action cập nhật</li>
+                                <li>Dùng useState đã đủ và dễ hiểu hơn</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section><!-- PHẦN 6: HOOK TỐI ƯU HIỆU NĂNG -->
+                <section id="phan6" class="section">
+                    <h2><i class="fas fa-rocket"></i> PHẦN 6: HOOK TỐI ƯU HIỆU NĂNG TRONG REACT</h2>
+
+                    <div id="phan6-1">
+                        <h3>1 useMemo</h3>
+
+                        <h4> Mục đích</h4>
+                        <p><strong>useMemo</strong> dùng để ghi nhớ (memoize) kết quả của một phép tính tốn kém, tránh
+                            tính lại khi không cần thiết.</p>
+                        <div class="info-box">
+                            <p> React sẽ chỉ tính lại khi dependency thay đổi.</p>
+                        </div>
+
+                        <h4> Cú pháp</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>useMemo syntax</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> memoizedValue = useMemo(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> expensiveCalculation(a, b);<br>
+                            }, [a, b]);
+                        </div>
+
+                        <ul>
+                            <li>Hàm bên trong sẽ chạy lại chỉ khi a hoặc b thay đổi</li>
+                            <li>Nếu không thay đổi → React dùng lại giá trị cũ</li>
+                        </ul>
+
+                        <h4> Ví dụ 1: Tính toán nặng</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>App.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> { useState, useMemo } <span class="keyword">from</span>
+                            <span class="string">"react"</span>;<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [number, setNumber] =
+                            useState(0);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [dark, setDark] = useState(<span
+                                class="keyword">false</span>);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">function</span> <span
+                                class="class-name">slowFunction</span>(num) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                class="string">"Calculating..."</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> (<span
+                                class="keyword">let</span> i = 0; i < 1000000000; i++) {}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> num
+                                * 2;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> doubleNumber = useMemo(() =>
+                                {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                                slowFunction(number);<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;}, [number]);<br>
+                                <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;input</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="keyword">type</span>=<span class="string">"number"</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={number}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={e
+                                =&gt; setNumber(+e.target.value)}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">/&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;button onClick={() =&gt; setDark(prev =&gt;
+                                    !prev)}&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Toggle
+                                Theme<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/button&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;h2&gt;</span>{doubleNumber}<span
+                                    class="string">&lt;/h2&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                    class="string">&lt;/&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                                }
+                        </div>
+
+                        <div class="note">
+                            <h5>🔎 Nếu không dùng useMemo</h5>
+                            <ul>
+                                <li>Mỗi lần toggle theme → slowFunction chạy lại ❌</li>
+                                <li>Gây lag</li>
+                            </ul>
+                            <h5>✅ Khi dùng useMemo</h5>
+                            <ul>
+                                <li>Chỉ chạy lại khi number thay đổi</li>
+                                <li>Toggle theme không ảnh hưởng</li>
+                            </ul>
+                        </div>
+
+                        <h4> Khi nào nên dùng useMemo?</h4>
+                        <div class="success-box">
+                            <ul>
+                                <li>✔ Tính toán nặng (loop lớn, xử lý dữ liệu lớn)</li>
+                                <li>✔ Lọc / sắp xếp mảng lớn</li>
+                                <li>✔ Tránh render lại component con không cần thiết</li>
+                            </ul>
+                        </div>
+
+                        <div class="error-box">
+                            <h5>❌ Không nên dùng cho phép tính đơn giản (vì còn tốn bộ nhớ)</h5>
+                        </div>
+                    </div>
+
+                    <div id="phan6-2">
+                        <h3>2 useCallback</h3>
+
+                        <h4> Mục đích</h4>
+                        <p><strong>useCallback</strong> dùng để ghi nhớ một function, tránh tạo lại function mới mỗi lần
+                            component re-render.</p>
+                        <div class="info-box">
+                            <p> Giữ nguyên reference của function.</p>
+                        </div>
+
+                        <h4> Cú pháp</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>useCallback syntax</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> memoizedCallback = useCallback(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;doSomething(a, b);<br>
+                            }, [a, b]);
+                        </div>
+
+                        <h4> Vấn đề khi không dùng useCallback</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Parent.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">function</span> <span class="class-name">Parent</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] =
+                            useState(0);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                                class="string">"Clicked"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button onClick={() =&gt; setCount(count + 1)}&gt;</span>+<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;Child onClick={handleClick} /&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }
+                        </div>
+
+                        <div class="note">
+                            <p> Mỗi lần Parent re-render → handleClick được tạo mới → Child re-render theo ❌</p>
+                        </div>
+
+                        <h4> Dùng useCallback để tối ưu</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Parent với useCallback</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> handleClick = useCallback(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">"Clicked"</span>);<br>
+                            }, []);
+                        </div>
+
+                        <ul>
+                            <li> Function không bị tạo lại</li>
+                            <li> Child không render lại nếu props không đổi</li>
+                        </ul>
+
+                        <h4> Kết hợp với React.memo</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Child.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> Child = React.memo(({ onClick }) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">"Child rendered"</span>);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;button
+                                onClick={onClick}&gt;</span>Click<span class="string">&lt;/button&gt;</span>;<br>
+                            });
+                        </div>
+
+                        <div class="info-box">
+                            <p> Khi Parent re-render → Child KHÔNG render lại nếu onClick không đổi</p>
+                        </div>
+                    </div>
+
+                    <div id="phan6-3">
+                        <h3>🆚 So sánh useMemo vs useCallback</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>useMemo</th>
+                                        <th>useCallback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Ghi nhớ <strong>giá trị</strong></td>
+                                        <td>Ghi nhớ <strong>function</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Trả về <strong>value</strong></td>
+                                        <td>Trả về <strong>function</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dùng cho tính toán nặng</td>
+                                        <td>Dùng khi truyền function xuống component con</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="demo-box" style="margin-top: 20px;">
+                            <h4><i class="fas fa-lightbulb"></i> Tóm tắt nhanh:</h4>
+                            <ul>
+                                <li><strong>useMemo</strong> → Ghi nhớ KẾT QUẢ tính toán</li>
+                                <li><strong>useCallback</strong> → Ghi nhớ CHÍNH HÀM ĐÓ</li>
+                                <li>Cả hai đều giúp tối ưu hiệu năng, tránh tính toán lại hoặc tạo hàm mới không cần
+                                    thiết</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p> Bài 9: Other React Hooks &copy; RGV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    this.classList.add('active');
+
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

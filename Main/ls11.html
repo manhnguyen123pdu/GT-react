@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIST & KEY VÀ RENDERING CÓ ĐIỀU KIỆN TRONG REACT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 5px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 80vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: "Consolas", "Monaco", monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: "Consolas", "Monaco", monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-list"></i>BÀI 7: LIST & KEY <i class="fas fa-key"></i> <i class="fas fa-code-branch"></i>
+                CONDITIONAL RENDERING </h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#part1" class="nav-link active"><i class="fas fa-home"></i> <span>Tổng
+                                quan Rendering</span></a></li>
+
+                    <li class="nav-item"><a href="#part2" class="nav-link"><i class="fas fa-list-ul"></i> <span>List
+                                Rendering</span></a></li>
+
+                    <li class="nav-item"><a href="#part3" class="nav-link"><i class="fas fa-key"></i> <span>Key
+                                Prop</span></a></li>
+
+                    <li class="nav-item"><a href="#part4" class="nav-link"><i class="fas fa-code-branch"></i>
+                            <span>Conditional Rendering</span></a></li>
+
+                    <li class="nav-item"><a href="#part5" class="nav-link"><i class="fas fa-link"></i> <span>Kết
+                                hợp</span></a></li>
+
+                    <li class="nav-item"><a href="#part6" class="nav-link"><i class="fas fa-exclamation-triangle"></i>
+                            <span>Lỗi thường gặp</span></a></li>
+
+                    <li class="nav-item"><a href="#part7" class="nav-link"><i class="fas fa-check-circle"></i>
+                            <span>Tổng kết</span></a></li>
+
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: TỔNG QUAN VỀ RENDERING -->
+                <section id="part1" class="section active">
+                    <h2><i class="fas fa-home"></i> PHẦN 1: TỔNG QUAN VỀ RENDERING TRONG REACT</h2>
+
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> 1.1 RENDERING LÀ GÌ?</h4>
+                        <p><strong>Định nghĩa:</strong> Rendering là quá trình React chuyển đổi JSX thành các phần tử
+                            DOM thực tế và hiển thị chúng lên trình duyệt.</p>
+                    </div>
+
+                    <h4>Các loại rendering trong React:</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Loại</th>
+                                    <th>Mô tả</th>
+                                    <th>Ví dụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-good">Static Rendering</span></td>
+                                    <td>Render nội dung cố định</td>
+                                    <td><code>&lt;h1&gt;Hello&lt;/h1&gt;</code></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-good">Dynamic Rendering</span></td>
+                                    <td>Render nội dung thay đổi theo state/props</td>
+                                    <td><code>{count > 0 && &lt;p&gt;Count: {count}&lt;/p&gt;}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-good">List Rendering</span></td>
+                                    <td>Render nhiều phần tử từ mảng</td>
+                                    <td><code>{items.map(item => &lt;li&gt;{item}&lt;/li&gt;)}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-good">Conditional Rendering</span></td>
+                                    <td>Render theo điều kiện</td>
+                                    <td><code>{isLoggedIn ? &lt;Logout /&gt; : &lt;Login /&gt;}</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>1.2 TẠI SAO CẦN LIST & CONDITIONAL RENDERING?</h4>
+                    <p><strong>Bài toán thực tế:</strong></p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ Không dùng list
+                                rendering - Code cứng, không linh hoạt</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ProductList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;iPhone 14 - $999&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;Samsung S23 - $899&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;Google Pixel - $799&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Nếu có 100 sản phẩm thì sao?
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ Dùng list rendering -
+                                Linh hoạt, dễ mở rộng</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ProductList({ products }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{products.map(product =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={product.id}&gt;{product.name} -
+                        ${product.price}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 2: LIST RENDERING -->
+                <section id="part2" class="section">
+                    <h2><i class="fas fa-list-ul"></i> PHẦN 2: LIST RENDERING (DUYỆT DANH SÁCH)</h2>
+
+                    <h3>2.1 PHƯƠNG THỨC MAP() TRONG JAVASCRIPT</h3>
+
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> Định nghĩa:</h4>
+                        <p><strong>map()</strong> là phương thức của mảng trong JavaScript, tạo ra một mảng mới bằng
+                            cách gọi hàm trên mỗi phần tử của mảng gốc.</p>
+                    </div>
+
+                    <h4>Cú pháp:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">const</span> newArray = array.map((item, index) =&gt; {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> transformedItem;<br>
+                        });
+                    </div>
+
+                    <h4>Ví dụ cơ bản:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">const</span> numbers = [1, 2, 3, 4, 5];<br>
+                        <span class="keyword">const</span> doubled = numbers.map(num =&gt; num * 2);<br>
+                        console.log(doubled); <span class="comment">// [2, 4, 6, 8, 10]</span><br><br>
+                        <span class="keyword">const</span> names = ['John', 'Jane', 'Bob'];<br>
+                        <span class="keyword">const</span> greetings = names.map(name =&gt; <span class="string">`Xin
+                            chào, ${name}!`</span>);<br>
+                        console.log(greetings); <span class="comment">// ['Xin chào, John!', 'Xin chào, Jane!', 'Xin
+                            chào, Bob!']</span>
+                    </div>
+
+                    <h3>2.2 RENDER DANH SÁCH ĐƠN GIẢN</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ 1: Render mảng số</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> NumberList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> numbers = [1, 2, 3, 4, 5];<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Danh sách số&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{numbers.map(number =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;{number}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }<br>
+                        <span class="comment">// Kết quả: 1, 2, 3, 4, 5 (nhưng có warning về key)</span>
+                    </div>
+
+                    <h3>2.3 RENDER DANH SÁCH PHỨC TẠP</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> StudentList</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> StudentList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> students = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'Nguyễn Văn A'</span>, age: 20,
+                        grade: <span class="string">'A'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, name: <span class="string">'Trần Thị B'</span>, age: 21, grade:
+                        <span class="string">'B'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 3, name: <span class="string">'Lê Văn C'</span>, age: 19, grade:
+                        <span class="string">'A'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 4, name: <span class="string">'Phạm Thị D'</span>, age: 22, grade:
+                        <span class="string">'C'</span> },<br>
+                        &nbsp;&nbsp;];<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Danh sách sinh viên&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;table border=<span class="string">"1"</span>
+                        cellPadding=<span class="string">"10"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;thead&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;tr&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;th&gt;ID&lt;/th&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;th&gt;Tên&lt;/th&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;th&gt;Tuổi&lt;/th&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;th&gt;Xếp
+                        loại&lt;/th&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/tr&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/thead&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;tbody&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{students.map(student =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;tr
+                        key={student.id}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;td&gt;{student.id}&lt;/td&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;td&gt;{student.name}&lt;/td&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;td&gt;{student.age}&lt;/td&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;td&gt;{student.grade}&lt;/td&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/tr&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/tbody&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/table&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>2.4 TÁCH RENDERING THÀNH COMPONENT RIÊNG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> TodoList với TodoItem riêng</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="comment">// Component con nhận props</span><br>
+                        <span class="keyword">function</span> TodoItem({ todo }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;li style={{ <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration: todo.completed ? <span
+                            class="string">'line-through'</span> : <span class="string">'none'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: todo.completed ? <span class="string">'#888'</span> :
+                        <span class="string">'#000'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;input <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"checkbox"</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;checked={todo.completed} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readOnly <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todo.title}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todo.priority === <span class="string">'high'</span> &&
+                        &lt;span&gt; 🔥&lt;/span&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/li&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }<br><br>
+                        <span class="comment">// Component cha</span><br>
+                        <span class="keyword">function</span> TodoList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> todos = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, title: <span class="string">'Học React'</span>, completed:
+                        false, priority: <span class="string">'high'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, title: <span class="string">'Làm bài tập'</span>, completed:
+                        true, priority: <span class="string">'medium'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 3, title: <span class="string">'Đọc sách'</span>, completed:
+                        false, priority: <span class="string">'low'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 4, title: <span class="string">'Đi chợ'</span>, completed: false,
+                        priority: <span class="string">'high'</span> },<br>
+                        &nbsp;&nbsp;];<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Todo List&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todos.map(todo =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;TodoItem key={todo.id}
+                        todo={todo} /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Demo TodoList</h4>
+                        <div class="demo-box" id="todoListDemo">
+                            <h3><i class="fas fa-tasks"></i> Todo List Demo</h3>
+                            <ul style="list-style: none; padding: 0;" id="todoItems">
+                                <!-- JS sẽ render vào đây -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: KEY PROP -->
+                <section id="part3" class="section">
+                    <h2><i class="fas fa-key"></i> PHẦN 3: KEY PROP - CHÌA KHÓA ĐỂ TỐI ƯU HIỆU SUẤT</h2>
+
+                    <h3>3.1 KEY LÀ GÌ?</h3>
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> Định nghĩa:</h4>
+                        <p><strong>key</strong> là một thuộc tính đặc biệt trong React, dùng để nhận dạng các phần tử
+                            trong một danh sách. React sử dụng key để theo dõi sự thay đổi, thêm, xóa, sắp xếp các phần
+                            tử.</p>
+                    </div>
+
+                    <h4>Cú pháp:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        {items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&lt;Component key={item.id} {...item} /&gt;<br>
+                        ))}
+                    </div>
+
+                    <h3>3.2 TẠI SAO CẦN KEY?</h3>
+                    <p><strong>Vấn đề khi không có key:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> ProblemWithoutKey</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ProblemWithoutKey() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [todos, setTodos] = useState([<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span class="string">'Học React'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span class="string">'Làm bài tập'</span> }<br>
+                        &nbsp;&nbsp;]);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> addTodo = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos([{ id: 3, text: <span class="string">'Todo mới'</span> },
+                        ...todos]);<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={addTodo}&gt;Thêm ở
+                        đầu&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todos.map(todo =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;{todo.text}&lt;/li&gt;
+                        <span class="comment">// ❌ Không có key</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Khi không có key:</h4>
+                        <ul>
+                            <li>Render lại toàn bộ danh sách khi có thay đổi</li>
+                            <li>Không thể tối ưu việc thêm/xóa/sắp xếp</li>
+                            <li>Có thể gây lỗi với các component có state</li>
+                        </ul>
+                        <h4><i class="fas fa-check-circle" style="color: #27ae60;"></i> Khi có key:</h4>
+                        <ul>
+                            <li>Nhận dạng từng phần tử duy nhất</li>
+                            <li>Chỉ render lại phần tử thay đổi</li>
+                            <li>Giữ nguyên state của các component không thay đổi</li>
+                        </ul>
+                    </div>
+
+                    <h3>3.3 CÁC LOẠI KEY</h3>
+
+                    <h4>3.3.1 Key là ID duy nhất (TỐT NHẤT)</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ TỐT NHẤT - ID từ
+                                database hoặc unique identifier</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> GoodKeyExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> products = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: <span class="string">'p1'</span>, name: <span
+                            class="string">'iPhone'</span>, price: 999 },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: <span class="string">'p2'</span>, name: <span
+                            class="string">'Samsung'</span>, price: 899 },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: <span class="string">'p3'</span>, name: <span
+                            class="string">'Google'</span>, price: 799 },<br>
+                        &nbsp;&nbsp;];<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{products.map(product =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={product.id}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{product.name} -
+                        ${product.price}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h4>3.3.2 Key là index (CHỈ KHI NÀO?)</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i> ⚠️ CHỈ DÙNG
+                                KHI:</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="comment">// 1. Danh sách tĩnh (không thêm/xóa/sắp xếp)</span><br>
+                        <span class="comment">// 2. Không có id duy nhất</span><br>
+                        <span class="comment">// 3. Các phần tử không có state riêng</span><br><br>
+                        <span class="keyword">function</span> StaticListExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> colors = ['Đỏ', 'Xanh', 'Vàng', 'Tím'];<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{colors.map((color, index) =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={index}&gt;{color}&lt;/li&gt; <span
+                            class="comment">// ⚠️ Dùng index</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h4>TẠI SAO KHÔNG NÊN DÙNG INDEX?</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ VẤN ĐỀ KHI DÙNG
+                                INDEX</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ProblemWithIndex() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [items, setItems] = useState([<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span class="string">'Item 1'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span class="string">'Item 2'</span> },<br>
+                        &nbsp;&nbsp;]);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> addFirst = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setItems([{ id: 3, text: <span class="string">'Item mới'</span> },
+                        ...items]);<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={addFirst}&gt;Thêm ở
+                        đầu&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map((item, index) =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={index}&gt; <span
+                            class="comment">// ❌ Dùng index</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{item.text}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;input
+                        placeholder=<span class="string">"Nhập gì đó..."</span> /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Kết quả khi dùng index:</h4>
+                        <ul>
+                            <li>Khi thêm phần tử mới ở đầu, tất cả các index thay đổi</li>
+                            <li>React sẽ re-render tất cả các input</li>
+                            <li>Dữ liệu trong input có thể bị sai vị trí</li>
+                        </ul>
+                    </div>
+
+                    <h4>3.3.3 Key là random (TUYỆT ĐỐI KHÔNG)</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ TUYỆT ĐỐI KHÔNG
+                                DÙNG</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> BadKeyExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [items, setItems] = useState(['A', 'B',
+                        'C']);<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={Math.random()}&gt; <span
+                            class="comment">// ❌ RẤT NGUY HIỂM</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{item}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Hậu quả khi dùng random key:</h4>
+                        <ul>
+                            <li>Mỗi lần render, key thay đổi</li>
+                            <li>React không thể tối ưu</li>
+                            <li>State của component con bị mất mỗi lần render</li>
+                        </ul>
+                    </div>
+
+                    <h3>3.4 SO SÁNH CÁC LOẠI KEY</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Loại key</th>
+                                    <th>Ví dụ</th>
+                                    <th>Khi nào dùng</th>
+                                    <th>Hiệu suất</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-good">ID duy nhất</span></td>
+                                    <td><code>key={product.id}</code></td>
+                                    <td>Luôn luôn, nếu có</td>
+                                    <td><span class="badge badge-good">Tốt nhất</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-warning">Index</span></td>
+                                    <td><code>key={index}</code></td>
+                                    <td>Chỉ danh sách tĩnh</td>
+                                    <td><span class="badge badge-warning">Trung bình</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-danger">Random</span></td>
+                                    <td><code>key={Math.random()}</code></td>
+                                    <td>KHÔNG BAO GIỜ</td>
+                                    <td><span class="badge badge-danger">Rất tệ</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>3.5 KEY TRONG CÁC TRƯỜNG HỢP ĐẶC BIỆT</h3>
+
+                    <h4>3.5.1 Key với Fragment</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> KeyWithFragment</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Fragment } from <span
+                            class="string">'react'</span>;<br><br>
+                        <span class="keyword">function</span> KeyWithFragment() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> items = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'John'</span>, age: 25 },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, name: <span class="string">'Jane'</span>, age: 30 },<br>
+                        &nbsp;&nbsp;];<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Fragment key={item.id}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{item.name}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Age:
+                        {item.age}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;hr /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Fragment&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h4>3.5.2 Key với component</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ Đúng - Key ở component
+                                cha</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="comment">// Key phải đặt trên component, không phải bên trong</span><br>
+                        <span class="keyword">function</span> CorrectKeyPlacement() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> users = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'John'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, name: <span class="string">'Jane'</span> },<br>
+                        &nbsp;&nbsp;];<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{users.map(user =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;UserCard <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key={user.id} <span
+                            class="comment">// ✅ Đúng - key ở đây</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user={user} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }<br><br>
+                        <span class="comment">// ❌ Sai - key ở bên trong component</span><br>
+                        <span class="keyword">function</span> UserCard({ user }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div key={user.id}&gt; <span class="comment">// ❌ Sai</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{user.name}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: CONDITIONAL RENDERING -->
+                <section id="part4" class="section">
+                    <h2><i class="fas fa-code-branch"></i> PHẦN 4: CONDITIONAL RENDERING (RENDER CÓ ĐIỀU KIỆN)</h2>
+
+                    <h3>4.1 CONDITIONAL RENDERING LÀ GÌ?</h3>
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> Định nghĩa:</h4>
+                        <p><strong>Conditional Rendering</strong> là kỹ thuật render các component hoặc phần tử khác
+                            nhau dựa trên một điều kiện nhất định (state, props, biến).</p>
+                    </div>
+
+                    <h4>Các phương pháp conditional rendering:</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Phương pháp</th>
+                                    <th>Cú pháp</th>
+                                    <th>Khi nào dùng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>if/else</td>
+                                    <td><code>if (condition) return ...</code></td>
+                                    <td>Logic phức tạp, nhiều nhánh</td>
+                                </tr>
+                                <tr>
+                                    <td>Ternary operator</td>
+                                    <td><code>condition ? A : B</code></td>
+                                    <td>Hai nhánh đơn giản</td>
+                                </tr>
+                                <tr>
+                                    <td>Logical &&</td>
+                                    <td><code>condition && &lt;Component /&gt;</code></td>
+                                    <td>Chỉ render khi điều kiện đúng</td>
+                                </tr>
+                                <tr>
+                                    <td>Switch case</td>
+                                    <td><code>switch(value) {...}</code></td>
+                                    <td>Nhiều điều kiện cụ thể</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>4.2 RENDERING VỚI IF/ELSE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> If/Else Examples</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="comment">// Cách 1: if/else trong function</span><br>
+                        <span class="keyword">function</span> Greeting({ user }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (user) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;h1&gt;Xin chào,
+                        {user.name}!&lt;/h1&gt;;<br>
+                        &nbsp;&nbsp;} <span class="keyword">else</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;h1&gt;Xin chào,
+                        Khách!&lt;/h1&gt;;<br>
+                        &nbsp;&nbsp;}<br>
+                        }<br><br>
+                        <span class="comment">// Cách 2: if/else với nhiều điều kiện</span><br>
+                        <span class="keyword">function</span> UserStatus({ role }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (role === <span class="string">'admin'</span>) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;AdminDashboard /&gt;;<br>
+                        &nbsp;&nbsp;} <span class="keyword">else if</span> (role === <span class="string">'user'</span>)
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;UserDashboard /&gt;;<br>
+                        &nbsp;&nbsp;} <span class="keyword">else if</span> (role === <span
+                            class="string">'guest'</span>) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;GuestView /&gt;;<br>
+                        &nbsp;&nbsp;} <span class="keyword">else</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;LoginPrompt /&gt;;<br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <h3>4.3 RENDERING VỚI TERNARY OPERATOR</h3>
+                    <h4>Cú pháp:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        condition ? expressionIfTrue : expressionIfFalse
+                    </div>
+
+                    <h4>Ví dụ cơ bản:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> TernaryExample</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> TernaryExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [isLoggedIn, setIsLoggedIn] =
+                        useState(false);<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={() =&gt;
+                        setIsLoggedIn(!isLoggedIn)}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{isLoggedIn ? <span class="string">'Đăng
+                            xuất'</span> : <span class="string">'Đăng nhập'</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{isLoggedIn ? <span class="string">'Chào mừng
+                            bạn trở lại!'</span> : <span class="string">'Vui lòng đăng nhập'</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h4>Ternary với nhiều JSX:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> ComplexTernary</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ComplexTernary() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [loading, setLoading] = useState(false);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [error, setError] = useState(null);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [data, setData] = useState(null);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{loading ? (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"loader"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Spinner /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Đang tải dữ
+                        liệu...&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) : error ? (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"error"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;Có lỗi xảy
+                        ra&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{error}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={retry}&gt;Thử
+                        lại&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) : data ? (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"content"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;{data.title}&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{data.description}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) : (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"empty"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Không có dữ
+                        liệu&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>4.4 RENDERING VỚI LOGICAL &&</h3>
+                    <h4>Cú pháp:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        condition && &lt;Component /&gt;
+                    </div>
+
+                    <h4>Nguyên lý hoạt động:</h4>
+                    <ul>
+                        <li>Nếu condition là true, trả về phần tử bên phải</li>
+                        <li>Nếu condition là false, trả về false (React không render gì)</li>
+                    </ul>
+
+                    <h4>Ví dụ 1: Hiển thị thông báo</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> NotificationExample</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> NotificationExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [notifications, setNotifications] =
+                        useState([<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span class="string">'Bạn có tin nhắn mới'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span class="string">'Cập nhật hệ thống'</span> },<br>
+                        &nbsp;&nbsp;]);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Thông báo&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Chỉ hiển thị badge khi có thông
+                            báo */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{notifications.length > 0 && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span className=<span
+                            class="string">"badge"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{notifications.length} thông báo
+                        mới<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/span&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị danh sách thông báo
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{notifications.length > 0 ? (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{notifications.map(n =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li
+                        key={n.id}&gt;{n.text}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) : (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Không có thông báo nào&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h4>Ví dụ 2: Hiển thị loading</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> LoadingExample</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> LoadingExample() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [loading, setLoading] = useState(true);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [data, setData] = useState(null);<br><br>
+                        &nbsp;&nbsp;useEffect(() =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;fetchData().then(result =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setData(result);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLoading(false);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;}, []);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{loading && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"loading-overlay"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Spinner /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Đang tải...&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{!loading && data && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"content"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;{data.title}&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{data.body}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>4.5 RENDERING VỚI SWITCH CASE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> SwitchCaseExample</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> SwitchCaseExample({ status }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> renderContent = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (status) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                            class="string">'loading'</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        &lt;LoadingSpinner /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                            class="string">'success'</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        &lt;SuccessMessage /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                            class="string">'error'</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        &lt;ErrorMessage /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                            class="string">'empty'</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        &lt;EmptyState /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                        &lt;DefaultView /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span class="string">"container"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Trạng thái: {status}&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{renderContent()}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>4.6 RENDERING VỚI OBJECT LITERAL</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> ObjectLiteralExample</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="comment">// Cách tối ưu cho nhiều điều kiện</span><br>
+                        <span class="keyword">function</span> ObjectLiteralExample({ view }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> views = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;dashboard: &lt;Dashboard /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;profile: &lt;UserProfile /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;settings: &lt;Settings /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;analytics: &lt;Analytics /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;default: &lt;NotFound /&gt;<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{views[view] || views.default}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }<br><br>
+                        <span class="comment">// Hoặc với function</span><br>
+                        <span class="keyword">function</span> ObjectLiteralWithProps({ view, user }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> views = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;dashboard: () =&gt; &lt;Dashboard user={user} /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;profile: () =&gt; &lt;UserProfile user={user} /&gt;,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;settings: () =&gt; &lt;Settings user={user} /&gt;,<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{views[view] ? views[view]() : &lt;NotFound /&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: KẾT HỢP LIST VÀ CONDITIONAL RENDERING -->
+                <section id="part5" class="section">
+                    <h2><i class="fas fa-link"></i> PHẦN 5: KẾT HỢP LIST VÀ CONDITIONAL RENDERING</h2>
+
+                    <h3>5.1 LỌC DANH SÁCH TRƯỚC KHI RENDER</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> FilteredList</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> FilteredList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [filter, setFilter] = useState(<span
+                            class="string">'all'</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> todos = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span class="string">'Học React'</span>, completed: true
+                        },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span class="string">'Làm bài tập'</span>, completed:
+                        false },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 3, text: <span class="string">'Đọc sách'</span>, completed: false
+                        },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 4, text: <span class="string">'Đi chợ'</span>, completed: true
+                        },<br>
+                        &nbsp;&nbsp;];<br><br>
+                        &nbsp;&nbsp;<span class="comment">// Lọc todos dựa trên filter</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> filteredTodos = todos.filter(todo =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (filter === <span
+                            class="string">'completed'</span>) <span class="keyword">return</span> todo.completed;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (filter === <span
+                            class="string">'active'</span>) <span class="keyword">return</span> !todo.completed;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">true</span>;
+                        <span class="comment">// 'all'</span><br>
+                        &nbsp;&nbsp;});<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={() =&gt; setFilter(<span
+                            class="string">'all'</span>)}&gt;Tất cả&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={() =&gt; setFilter(<span
+                            class="string">'active'</span>)}&gt;Chưa xong&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={() =&gt; setFilter(<span
+                            class="string">'completed'</span>)}&gt;Đã xong&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{filteredTodos.length > 0 ? (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;filteredTodos.map(todo =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li
+                        key={todo.id}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span
+                        style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration:
+                        todo.completed ? <span class="string">'line-through'</span> : <span
+                            class="string">'none'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todo.text}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/span&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) : (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;Không có công việc
+                        nào&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>5.2 RENDER DANH SÁCH CÓ ĐIỀU KIỆN TRONG TỪNG PHẦN TỬ</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> ConditionalListItem</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ConditionalListItem({ user }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div className={`user-card ${user.isActive ? <span
+                            class="string">'active'</span> : <span class="string">'inactive'</span>}`}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{user.name}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị badge theo điều kiện
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{user.isAdmin && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span className=<span
+                            class="string">"admin-badge"</span>&gt;Admin&lt;/span&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{user.isVIP && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span className=<span
+                            class="string">"vip-badge"</span>&gt;VIP&lt;/span&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị màu sắc theo status
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: user.status === <span
+                            class="string">'online'</span> ? <span class="string">'green'</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+                        user.status === <span class="string">'away'</span> ? <span class="string">'orange'</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+                        <span class="string">'gray'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Trạng thái: {user.status}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị actions theo quyền
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{user.canEdit && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button&gt;Edit&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{user.canDelete && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button&gt;Delete&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>5.3 RENDER DANH SÁCH PHÂN TRANG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> PaginatedList</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> PaginatedList() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [currentPage, setCurrentPage] = useState(1);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> itemsPerPage = 5;<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> allItems = Array.from({ length: 50 }, (_, i)
+                        =&gt; ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;id: i + 1,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;title: <span class="string">`Item ${i + 1}`</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;description: <span class="string">`Description for item ${i +
+                            1}`</span><br>
+                        &nbsp;&nbsp;}));<br><br>
+                        &nbsp;&nbsp;<span class="comment">// Tính toán items cho trang hiện tại</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> startIndex = (currentPage - 1) *
+                        itemsPerPage;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> endIndex = startIndex + itemsPerPage;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> currentItems = allItems.slice(startIndex,
+                        endIndex);<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> totalPages = Math.ceil(allItems.length /
+                        itemsPerPage);<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;Danh sách phân trang&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Danh sách items */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"items-list"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{currentItems.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div key={item.id}
+                        className=<span class="string">"item"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{item.title}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{item.description}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Điều khiển phân trang
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span
+                            class="string">"pagination"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={() =&gt; setCurrentPage(p
+                        =&gt; Math.max(1, p - 1))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled={currentPage === 1}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Trước<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;Trang {currentPage} /
+                        {totalPages}&lt;/span&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={() =&gt; setCurrentPage(p
+                        =&gt; Math.min(totalPages, p + 1))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled={currentPage ===
+                        totalPages}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sau<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị tổng số items
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tổng số: {allItems.length} items&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: CÁC LỖI THƯỜNG GẶP -->
+                <section id="part6" class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> PHẦN 6: CÁC LỖI THƯỜNG GẶP</h2>
+
+                    <h3>6.1 LỖI 1: QUÊN KEY</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ SAI</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> MissingKey() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> items = ['A', 'B', 'C'];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;{item}&lt;/li&gt; <span
+                            class="comment">// Warning: Each child in a list should have a unique key prop</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ ĐÚNG</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> WithKey() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> items = ['A', 'B', 'C'];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map((item, index) =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={index}&gt;{item}&lt;/li&gt; <span
+                            class="comment">// OK nếu list tĩnh</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>6.2 LỖI 2: KEY KHÔNG DUY NHẤT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ SAI</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> DuplicateKey() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> items = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'A'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'B'</span> }, <span
+                            class="comment">// Trùng id</span><br>
+                        &nbsp;&nbsp;];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={item.id}&gt;{item.name}&lt;/li&gt;
+                        <span class="comment">// Warning: Duplicate keys</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ ĐÚNG</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> UniqueKey() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> items = [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, name: <span class="string">'A'</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, name: <span class="string">'B'</span> },<br>
+                        &nbsp;&nbsp;];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{items.map(item =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li
+                        key={item.id}&gt;{item.name}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>6.3 LỖI 3: QUÊN RETURN TRONG MAP</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ SAI</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> MissingReturn() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> numbers = [1, 2, 3];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{numbers.map(num =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={num}&gt;{num}&lt;/li&gt; <span
+                            class="comment">// Thiếu return</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ ĐÚNG</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> WithReturn() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> numbers = [1, 2, 3];<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{numbers.map(num =&gt; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li key={num}&gt;{num}&lt;/li&gt; <span
+                            class="comment">// Implicit return với ()</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>6.4 LỖI 4: 0 VÀ FALSE TRONG LOGICAL &&</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ SAI</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ZeroProblem() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{count && &lt;p&gt;Count: {count}&lt;/p&gt;} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Khi count = 0, hiển thị số 0 thay
+                            vì không hiển thị gì */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ ĐÚNG</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ZeroSolution() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{count > 0 && &lt;p&gt;Count: {count}&lt;/p&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Khi count = 0, không hiển thị gì
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>6.5 LỖI 5: NESTED TERNARY QUÁ PHỨC TẠP</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> ❌ SAI - Khó đọc</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> ComplexNestedTernary() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{isLoading <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? &lt;Loading /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: error <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? &lt;Error message={error}
+                        /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: data <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? data.length > 0<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? &lt;List
+                        data={data} /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &lt;Empty
+                        /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &lt;NoData /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> ✅ ĐÚNG - Tách thành hàm
+                                riêng</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> BetterApproach() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> renderContent = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (isLoading) <span
+                            class="keyword">return</span> &lt;Loading /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (error) <span
+                            class="keyword">return</span> &lt;Error message={error} /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!data) <span
+                            class="keyword">return</span> &lt;NoData /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (data.length === 0) <span
+                            class="keyword">return</span> &lt;Empty /&gt;;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;List data={data} /&gt;;<br>
+                        &nbsp;&nbsp;};<br><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{renderContent()}&lt;/div&gt;;<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: TỔNG KẾT LÝ THUYẾT -->
+                <section id="part7" class="section">
+                    <h2><i class="fas fa-check-circle"></i> PHẦN 7: TỔNG KẾT LÝ THUYẾT</h2>
+
+                    <h3>7.1 TÓM TẮT KIẾN THỨC</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Chủ đề</th>
+                                    <th>Kỹ thuật</th>
+                                    <th>Khi nào dùng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>List Rendering</td>
+                                    <td><code>array.map()</code></td>
+                                    <td>Render nhiều phần tử từ mảng</td>
+                                </tr>
+                                <tr>
+                                    <td>Key</td>
+                                    <td><code>key={uniqueId}</code></td>
+                                    <td>Luôn dùng, ưu tiên ID duy nhất</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="4">Conditional Rendering</td>
+                                    <td><code>if/else</code></td>
+                                    <td>Logic phức tạp, nhiều nhánh</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ternary</code></td>
+                                    <td>Hai nhánh đơn giản</td>
+                                </tr>
+                                <tr>
+                                    <td><code>&&</code></td>
+                                    <td>Render khi điều kiện đúng</td>
+                                </tr>
+                                <tr>
+                                    <td><code>switch/case</code></td>
+                                    <td>Nhiều điều kiện cụ thể</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>7.2 QUY TẮC VÀNG</h3>
+
+                    <div class="success-box">
+                        <h4><i class="fas fa-gem"></i> Quy tắc 1: Luôn dùng key khi render list</h4>
+                        <div class="code-block">
+                            {items.map(item =&gt; &lt;Component key={item.id} /&gt;)}
+                        </div>
+                    </div>
+
+                    <div class="success-box">
+                        <h4><i class="fas fa-gem"></i> Quy tắc 2: Key phải duy nhất và ổn định</h4>
+                        <ul>
+                            <li>✅ <code>key={item.id}</code> - Tốt</li>
+                            <li>✅ <code>key={`item-${item.id}`}</code> - Tốt</li>
+                            <li>⚠️ <code>key={index}</code> - Chỉ khi list tĩnh</li>
+                            <li>❌ <code>key={Math.random()}</code> - Không bao giờ</li>
+                        </ul>
+                    </div>
+
+                    <div class="success-box">
+                        <h4><i class="fas fa-gem"></i> Quy tắc 3: Tránh nested ternary phức tạp</h4>
+                        <p>Thay vì nested ternary:</p>
+                        <div class="code-block">
+                            return condition1 ? (condition2 ? A : B) : C;
+                        </div>
+                        <p>Nên dùng if/else hoặc hàm riêng:</p>
+                        <div class="code-block">
+                            <span class="keyword">if</span> (condition1) {<br>
+                            &nbsp;&nbsp;<span class="keyword">return</span> condition2 ? A : B;<br>
+                            }<br>
+                            <span class="keyword">return</span> C;
+                        </div>
+                    </div>
+
+                    <h3>7.3 CHECKLIST KHI LÀM VIỆC VỚI LIST</h3>
+                    <div class="info-box">
+                        <ul>
+                            <li>✅ Đã dùng map() để duyệt mảng?</li>
+                            <li>✅ Đã thêm key cho mỗi phần tử?</li>
+                            <li>✅ Key có phải là duy nhất không?</li>
+                            <li>✅ Key có ổn định (không thay đổi giữa các lần render)?</li>
+                            <li>✅ Đã xử lý trường hợp mảng rỗng?</li>
+                            <li>✅ Đã tách component riêng nếu JSX phức tạp?</li>
+                        </ul>
+                    </div>
+
+                    <h3>7.4 CHECKLIST KHI DÙNG CONDITIONAL RENDERING</h3>
+                    <div class="info-box">
+                        <ul>
+                            <li>✅ Đã chọn phương pháp phù hợp (if/ternary/&&)?</li>
+                            <li>✅ Với &&, đã tránh trường hợp số 0?</li>
+                            <li>✅ Ternary có quá phức tạp không?</li>
+                            <li>✅ Đã xử lý tất cả các trường hợp?</li>
+                            <li>✅ Đã test với mọi giá trị có thể?</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-star"></i> Tổng kết cuối cùng</h4>
+                        <div class="demo-box">
+                            <p style="font-size: 1.2rem;"><i class="fas fa-list"></i> List & Key + <i
+                                    class="fas fa-code-branch"></i> Conditional Rendering</p>
+                            <p>Hai kỹ thuật này luôn đi cùng nhau trong React!</p>
+                            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                                <span class="badge badge-good">Map()</span>
+                                <span class="badge badge-good">Key</span>
+                                <span class="badge badge-good">If/Else</span>
+                                <span class="badge badge-good">Ternary</span>
+                                <span class="badge badge-good">&&</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Bài 7: List & Key, 
+                Conditional Rendering - GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng với hiệu ứng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click với hiệu ứng
+                    this.classList.add('active');
+
+                    // Thêm hiệu ứng rung nhẹ khi click
+                    this.style.animation = 'none';
+                    this.offsetHeight; // Trigger reflow
+                    this.style.animation = 'slideInLeft 0.3s ease';
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+
+                    // Cuộn lên đầu section
+                    document.querySelector('.main-content').scrollTop = 0;
+                });
+            });
+
+            // Demo TodoList
+            renderTodoList();
+        });
+
+        // Hàm copy code với hiệu ứng
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+
+            // Hiệu ứng copy
+            button.innerHTML = '<i class="fas fa-check"></i> Đã copy!';
+            button.style.background = '#27ae60';
+
+            navigator.clipboard.writeText(text).then(() => {
+                setTimeout(() => {
+                    button.innerHTML = '<i class="far fa-copy"></i> Copy';
+                    button.style.background = '#555';
+                }, 2000);
+            });
+        }
+
+        // Render TodoList demo
+        function renderTodoList() {
+            const todoContainer = document.getElementById('todoItems');
+            if (!todoContainer) return;
+
+            const todos = [
+                { id: 1, title: 'Học React', completed: false, priority: 'high' },
+                { id: 2, title: 'Làm bài tập', completed: true, priority: 'medium' },
+                { id: 3, title: 'Đọc sách', completed: false, priority: 'low' },
+                { id: 4, title: 'Đi chợ', completed: false, priority: 'high' },
+            ];
+
+            let html = '';
+            todos.forEach(todo => {
+                html += `
+                    <li class="todo-item ${todo.completed ? 'completed' : ''}" style="
+                        padding: 12px 18px;
+                        margin: 8px 0;
+                        border-radius: 12px;
+                        background: white;
+                        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+                        border-left: 4px solid ${todo.priority === 'high' ? '#e74c3c' : todo.priority === 'medium' ? '#f39c12' : '#3498db'};
+                        list-style: none;
+                    ">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} readonly style="margin-right: 10px;">
+                        <span style="text-decoration: ${todo.completed ? 'line-through' : 'none'}; color: ${todo.completed ? '#888' : '#000'};">
+                            ${todo.title}
+                        </span>
+                        ${todo.priority === 'high' ? '<span> 🔥</span>' : ''}
+                    </li>
+                `;
+            });
+
+            todoContainer.innerHTML = html;
+        }
+    </script>
+</body>
+
+</html>

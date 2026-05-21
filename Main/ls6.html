@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 10:FORM, VALIDATE FORM </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-react"></i> BÀI 10:FORM, VALIDATE FORM</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#phan1" class="nav-link active">
+                            <i class="fas fa-info-circle"></i> Tổng quan về form
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan2" class="nav-link">
+                            <i class="fas fa-sliders-h"></i> Controlled components
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan3" class="nav-link">
+                            <i class="fas fa-check-circle"></i> Validation thủ công
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan4" class="nav-link">
+                            <i class="fas fa-book"></i> Giới thiệu formik
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan5" class="nav-link">
+                            <i class="fas fa-hook"></i> Useformik hook
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan6" class="nav-link">
+                            <i class="fas fa-check-double"></i> Giới thiệu yup
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan7" class="nav-link">
+                            <i class="fas fa-link"></i> Kết hợp formik và yup
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan8" class="nav-link">
+                            <i class="fas fa-cubes"></i> Formik components
+                        </a>
+                    </li>
+
+                    <!-- 
+<li class="nav-item">
+    <a href="#phan9" class="nav-link">
+        <i class="fas fa-rocket"></i> Pattern nâng cao
+    </a>
+</li> 
+-->
+
+                    <li class="nav-item">
+                        <a href="#phan10" class="nav-link">
+                            <i class="fas fa-exclamation-triangle"></i> Các lỗi thường gặp
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan11" class="nav-link">
+                            <i class="fas fa-flag-checkered"></i> Tổng kết
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: TỔNG QUAN VỀ FORM -->
+                <section id="phan1" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> PHẦN 1: TỔNG QUAN VỀ FORM TRONG REACT</h2>
+
+                    <div id="phan1-1">
+                        <h3>1.1 FORM LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> Form (biểu mẫu) là thành phần giao diện cho phép người dùng nhập
+                            và gửi dữ liệu lên server. Trong React, form đóng vai trò quan trọng trong việc thu thập
+                            thông tin người dùng như đăng ký, đăng nhập, tạo bài viết, v.v.</p>
+
+                        <h4>Đặc điểm của Form trong React:</h4>
+                        <ul>
+                            <li>Là thành phần tương tác nhiều nhất với người dùng</li>
+                            <li>Dữ liệu thay đổi liên tục theo từng lần gõ phím</li>
+                            <li>Cần được quản lý chặt chẽ để đảm bảo tính chính xác</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan1-2">
+                        <h3>1.2 TẠI SAO CẦN VALIDATE FORM?</h3>
+                        <p><strong>Định nghĩa Validation:</strong> Validation (xác thực) là quá trình kiểm tra dữ liệu
+                            người dùng nhập vào có đáp ứng các quy tắc đã định trước hay không .</p>
+
+                        <h4>Hậu quả khi không Validate:</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Vấn đề</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Tăng tải server</strong></td>
+                                        <td>Request không hợp lệ gửi lên server gây lãng phí tài nguyên</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Chi phí cao hơn</strong></td>
+                                        <td>Mỗi request không hợp lệ vẫn tiêu tốn tài nguyên server</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>UX kém</strong></td>
+                                        <td>Người dùng thấy lỗi sau khi submit, phải chờ đợi và nhập lại</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dữ liệu sai</strong></td>
+                                        <td>API có thể parse lỗi, dẫn đến fail request</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4>Ví dụ dữ liệu không hợp lệ:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Ví dụ</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Người dùng có thể nhập</span><br>
+                            Firstname: <span class="string">"1231301"</span> <span class="comment">// Tên là
+                                số</span><br>
+                            Surname: <span class="string">"Hello##test_101"</span> <span class="comment">// Có ký tự đặc
+                                biệt</span><br>
+                            Email: <span class="string">"user_123@@email.to@.com"</span> <span class="comment">// Email
+                                sai định dạng</span><br>
+                            DoB: <span class="string">"10+12+1909"</span> <span class="comment">// Ngày tháng sai
+                                format</span><br>
+                            <span class="comment">// Kết quả: API không thể xử lý, trả về lỗi</span>
+                        </div>
+                    </div>
+
+                    <div id="phan1-3">
+                        <h3>1.3 HAI CÁCH TIẾP CẬN FORM TRONG REACT</h3>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-unlink"></i> Cách 1: Uncontrolled Components (Ít dùng)</h4>
+                            <ul>
+                                <li>Dữ liệu được lưu trong DOM</li>
+                                <li>Dùng ref để lấy giá trị khi cần</li>
+                                <li>Không kiểm soát được từng thay đổi</li>
+                            </ul>
+                        </div>
+
+                        <div class="success-box">
+                            <h4><i class="fas fa-link"></i> Cách 2: Controlled Components (Phổ biến) - Sẽ học chi tiết
+                            </h4>
+                            <ul>
+                                <li>Dữ liệu được lưu trong React state</li>
+                                <li>State là "nguồn sự thật duy nhất"</li>
+                                <li>Mỗi lần gõ phím, state cập nhật, UI cập nhật</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 2: CONTROLLED COMPONENTS -->
+                <section id="phan2" class="section">
+                    <h2><i class="fas fa-sliders-h"></i> PHẦN 2: CONTROLLED COMPONENTS</h2>
+
+                    <div id="phan2-1">
+                        <h3>2.1 CONTROLLED COMPONENTS LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> Controlled components là các thành phần form (input, select,
+                            textarea) mà giá trị của chúng được React state kiểm soát hoàn toàn .</p>
+
+                        <h4>Đặc điểm:</h4>
+                        <ul>
+                            <li>Giá trị của input được lưu trong state</li>
+                            <li>Mỗi lần người dùng gõ phím, state được cập nhật qua onChange</li>
+                            <li>React là nguồn sự thật duy nhất (single source of truth)</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan2-2">
+                        <h3>2.2 NGUYÊN LÝ HOẠT ĐỘNG</h3>
+                        <p><strong>Quy trình 3 bước:</strong></p>
+                        <ul>
+                            <li><strong>State lưu giá trị:</strong> Khai báo state cho mỗi input</li>
+                            <li><strong>value từ state:</strong> Gán value={state} cho input</li>
+                            <li><strong>onChange cập nhật:</strong> Khi người dùng nhập, cập nhật state</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan2-3">
+                        <h3>2.3 CÚ PHÁP CONTROLLED COMPONENTS</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>RegistrationForm.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> { useState } <span class="keyword">from</span> <span
+                                class="string">'react'</span>;<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">RegistrationForm</span>()
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 1: Khai báo state cho từng
+                                input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [formData, setFormData] =
+                            useState({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span
+                                class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: <span
+                                class="string">''</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 2: Hàm xử lý thay đổi - cập nhật
+                                state</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handleChange = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lấy name và value
+                                từ event target</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { name,
+                            value } = e.target;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cập nhật state -
+                                giữ nguyên các giá trị khác</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setFormData({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...formData, <span
+                                class="comment">// Copy toàn bộ state cũ</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[name]: value <span
+                                class="comment">// Cập nhật trường đang thay đổi</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 3: Hàm xử lý submit</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handleSubmit = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault(); <span class="comment">//
+                                Ngăn reload trang</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Form
+                                data:'</span>, formData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Gửi lên API ở
+                                đây</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 4: Render UI với value và
+                                onChange</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form
+                                onSubmit={handleSubmit}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">name</span>=<span class="string">"email"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">type</span>=<span class="string">"email"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.email}
+                            <span class="comment">// Giá trị từ state</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}
+                            <span class="comment">// Cập nhật khi gõ</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Email"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">name</span>=<span class="string">"password"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">type</span>=<span class="string">"password"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.password}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Password"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button type="submit"&gt;</span>Register<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/form&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan2-4">
+                        <h3>2.4 GIẢI THÍCH CHI TIẾT</h3>
+
+                        <h4>Tại sao dùng [name]: value?</h4>
+                        <ul>
+                            <li>name là thuộc tính của input (email, password,...)</li>
+                            <li>[name] là computed property name trong JavaScript</li>
+                            <li>Cho phép dùng 1 hàm handleChange cho tất cả input</li>
+                        </ul>
+
+                        <h4>Tại sao phải copy state cũ?</h4>
+                        <ul>
+                            <li>setFormData({ ...formData, [name]: value })</li>
+                            <li>Nếu không copy, các trường khác sẽ bị mất</li>
+                            <li>Ví dụ: chỉ cập nhật email, password vẫn giữ nguyên</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan2-5">
+                        <h3>2.5 ƯU ĐIỂM CỦA CONTROLLED COMPONENTS</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ưu điểm</th>
+                                        <th>Giải thích</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dự đoán được</strong></td>
+                                        <td>Giá trị luôn đồng bộ giữa state và UI</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Validate real-time</strong></td>
+                                        <td>Có thể kiểm tra ngay khi người dùng gõ</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dễ test</strong></td>
+                                        <td>Có thể kiểm tra state thay đổi thế nào</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tích hợp dễ</strong></td>
+                                        <td>Dễ dàng thêm validation, formatting</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: VALIDATION THỦ CÔNG -->
+                <section id="phan3" class="section">
+                    <h2><i class="fas fa-check-circle"></i> PHẦN 3: VALIDATION THỦ CÔNG VỚI CONTROLLED COMPONENTS</h2>
+
+                    <div id="phan3-1">
+                        <h3>3.1 VALIDATION LÀ GÌ TRONG FORM?</h3>
+                        <p><strong>Định nghĩa:</strong> Validation trong form là quá trình kiểm tra dữ liệu nhập vào có
+                            đáp ứng các quy tắc đã định hay không, và hiển thị thông báo lỗi nếu cần.</p>
+
+                        <h4>Các loại validation:</h4>
+                        <ul>
+                            <li><strong>Required:</strong> Bắt buộc nhập</li>
+                            <li><strong>Format:</strong> Email, số điện thoại, ngày tháng</li>
+                            <li><strong>Length:</strong> Độ dài tối thiểu/tối đa</li>
+                            <li><strong>Match:</strong> Khớp với giá trị khác (xác nhận mật khẩu)</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan3-2">
+                        <h3>3.2 VALIDATION THỦ CÔNG - LÝ THUYẾT</h3>
+
+                        <h4>Các thành phần cần có:</h4>
+                        <ul>
+                            <li><strong>State lưu lỗi:</strong> errors object chứa thông báo lỗi cho từng field</li>
+                            <li><strong>Hàm validate:</strong> Kiểm tra dữ liệu và cập nhật errors</li>
+                            <li><strong>Hiển thị lỗi:</strong> Render thông báo lỗi nếu có</li>
+                            <li><strong>Vô hiệu hóa submit:</strong> Disable nút submit nếu có lỗi</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan3-3">
+                        <h3>3.3 CẤU TRÚC STATE CHO VALIDATION</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>ValidationExample.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">function</span> <span class="class-name">ValidationExample</span>()
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// State cho dữ liệu form</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [formData, setFormData] =
+                            useState({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;username: <span
+                                class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span
+                                class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: <span
+                                class="string">''</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// State cho lỗi - object với các thông
+                                báo</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [errors, setErrors] =
+                            useState({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;username: <span
+                                class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span
+                                class="string">''</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: <span
+                                class="string">''</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// State cho touched - đánh dấu field đã được
+                                chạm vào chưa</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [touched, setTouched] =
+                            useState({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;username: <span
+                                class="keyword">false</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span
+                                class="keyword">false</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span
+                                class="keyword">false</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: <span
+                                class="keyword">false</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Hàm validate - kiểm tra toàn bộ
+                                form</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validateForm = (values) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> newErrors
+                            = {};<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate
+                                username</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                            (!values.username) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.username =
+                            <span class="string">'Username is required'</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">else if</span>
+                            (values.username.length < 3) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.username
+                                = <span class="string">'Username must be at least 3 characters'</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate
+                                    email</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                                (!values.email) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.email
+                                = <span class="string">'Email is required'</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">else if</span>
+                                (!<span class="regexp">/\S+@\S+\.\S+/</span>.test(values.email)) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.email
+                                = <span class="string">'Email is invalid'</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate
+                                    password</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                                (!values.password) {<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.password
+                                = <span class="string">'Password is required'</span>;<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">else if</span>
+                                (values.password.length < 6) {<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.password
+                                    = <span class="string">'Password must be at least 6 characters'</span>;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate
+                                        confirm password</span><br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                                    (!values.confirmPassword) {<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.confirmPassword
+                                    = <span class="string">'Please confirm your password'</span>;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">else
+                                        if</span> (values.confirmPassword !== values.password) {<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;newErrors.confirmPassword
+                                    = <span class="string">'Passwords do not match'</span>;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                                    newErrors;<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                                    }
+                        </div>
+                    </div>
+
+                    <div id="phan3-4">
+                        <h3>3.4 XỬ LÝ CHANGE VỚI VALIDATION</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>handleChange và handleBlur</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> handleChange = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { name, value } = e.target;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cập nhật form data</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setFormData(prev => ({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...prev,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[name]: value<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}));<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate real-time (tùy chọn)</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> updatedFormData = { ...formData,
+                            [name]: value };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationErrors =
+                            validateForm(updatedFormData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setErrors(validationErrors);<br>
+                            };<br>
+                            <br>
+                            <span class="keyword">const</span> handleBlur = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { name } = e.target;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Đánh dấu field đã được chạm vào</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setTouched(prev => ({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...prev,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[name]: <span
+                                class="keyword">true</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}));<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate khi rời khỏi field</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationErrors =
+                            validateForm(formData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setErrors(validationErrors);<br>
+                            };
+                        </div>
+                    </div>
+
+                    <div id="phan3-5">
+                        <h3>3.5 XỬ LÝ SUBMIT VÀ HIỂN THỊ LỖI</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>handleSubmit và render</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> handleSubmit = (e) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Validate tất cả fields trước khi
+                                submit</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationErrors =
+                            validateForm(formData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setErrors(validationErrors);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Đánh dấu tất cả fields đã được
+                                touched</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> allTouched =
+                            Object.keys(formData).reduce((acc, key) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;acc[key] = <span
+                                class="keyword">true</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> acc;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}, {});<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setTouched(allTouched);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kiểm tra nếu không có lỗi</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span>
+                            (Object.keys(validationErrors).length === 0) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Form
+                                submitted:'</span>, formData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Gửi lên
+                                API</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            };<br>
+                            <br>
+                            <span class="comment">// Kiểm tra form có hợp lệ không</span><br>
+                            <span class="keyword">const</span> isFormValid = () => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationErrors =
+                            validateForm(formData);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                            Object.keys(validationErrors).length === 0;<br>
+                            };<br>
+                            <br>
+                            <span class="comment">// Render</span><br>
+                            <span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form onSubmit={handleSubmit}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">name</span>=<span class="string">"username"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.username}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={handleBlur}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Username"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">{/* Chỉ hiển thị lỗi nếu field đã được touched */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{touched.username &&
+                            errors.username && (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ color: 'red' }}&gt;</span>{errors.username}<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Các field khác
+                                tương tự */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button
+                                type="submit" disabled={!isFormValid()}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Submit<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                            );
+                        </div>
+                    </div>
+
+                    <div id="phan3-6">
+                        <h3>3.6 HẠN CHẾ CỦA VALIDATION THỦ CÔNG</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Hạn chế</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Code dài dòng</strong></td>
+                                        <td>Phải viết nhiều state, nhiều hàm validate</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Khó maintain</strong></td>
+                                        <td>Khi form lớn, validation logic rải rác</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dễ bug</strong></td>
+                                        <td>Quên cập nhật touched, errors dễ sai</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Khó tái sử dụng</strong></td>
+                                        <td>Validation logic khó dùng lại cho form khác</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: GIỚI THIỆU FORMIK -->
+                <section id="phan4" class="section">
+                    <h2><i class="fas fa-book"></i> PHẦN 4: GIỚI THIỆU FORMIK</h2>
+
+                    <h3>4.1 FORMIK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong> Formik là một thư viện nhỏ dành cho React, giúp xây dựng form một
+                        cách dễ dàng hơn bằng cách quản lý form state, validation, và submission .</p>
+
+                    <h4>Tại sao cần Formik?</h4>
+                    <ul>
+                        <li>Giảm boilerplate code (code lặp đi lặp lại)</li>
+                        <li>Quản lý form state tự động</li>
+                        <li>Tích hợp validation dễ dàng</li>
+                        <li>Xử lý touched, errors, submit tự động</li>
+                    </ul>
+
+                    <h3>4.2 NHỮNG VẤN ĐỀ FORMIK GIẢI QUYẾT</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>So sánh</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Không dùng Formik - Phải tự làm mọi thứ</span><br>
+                        <span class="keyword">const</span> [values, setValues] = useState({});<br>
+                        <span class="keyword">const</span> [errors, setErrors] = useState({});<br>
+                        <span class="keyword">const</span> [touched, setTouched] = useState({});<br>
+                        <span class="keyword">const</span> [isSubmitting, setIsSubmitting] = useState(<span
+                            class="keyword">false</span>);<br>
+                        <br>
+                        <span class="comment">// Dùng Formik - Formik làm hết</span><br>
+                        <span class="keyword">import</span> { useFormik } <span class="keyword">from</span> <span
+                            class="string">'formik'</span>;<br>
+                        <span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;initialValues: {},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit: () => {}<br>
+                        });<br>
+                        <span class="comment">// Formik tự quản lý: values, errors, touched, isSubmitting</span>
+                    </div>
+
+                    <h3>4.3 HAI CÁCH DÙNG FORMIK</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cách dùng</th>
+                                    <th>Mô tả</th>
+                                    <th>Khi nào dùng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>useFormik hook</strong></td>
+                                    <td>Dùng hook, tự do render UI</td>
+                                    <td>Form đơn giản, cần tùy biến UI</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&lt;Formik&gt; component</strong></td>
+                                    <td>Dùng component với render props</td>
+                                    <td>Form phức tạp, dùng Formik components</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>4.4 CÀI ĐẶT FORMIK</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cài đặt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm install formik<br>
+                        <span class="comment"># hoặc</span><br>
+                        yarn add formik
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: USEFORMIK HOOK -->
+                <section id="phan5" class="section">
+                    <h2><i class="fas fa-hook"></i> PHẦN 5: USEFORMIK HOOK</h2>
+
+                    <h3>5.1 USEFORMIK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong> useFormik là một custom hook do Formik cung cấp, trả về tất cả các
+                        state và helper methods cần thiết để xây dựng form .</p>
+
+                    <h3>5.2 CÚ PHÁP CƠ BẢN</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>useFormik cơ bản</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useFormik } <span class="keyword">from</span> <span
+                            class="string">'formik'</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;initialValues: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Định nghĩa tất cả
+                            fields và giá trị ban đầu</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span class="string">''</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit: (values) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý khi
+                            submit</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Form
+                            values:'</span>, values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        });
+                    </div>
+
+                    <h3>5.3 CÁC GIÁ TRỊ USEFORMIK TRẢ VỀ</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thuộc tính</th>
+                                    <th>Kiểu</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>values</strong></td>
+                                    <td>Object</td>
+                                    <td>Giá trị hiện tại của tất cả fields</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>errors</strong></td>
+                                    <td>Object</td>
+                                    <td>Các lỗi validation</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>touched</strong></td>
+                                    <td>Object</td>
+                                    <td>Đánh dấu field đã được focus và blur chưa</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>isSubmitting</strong></td>
+                                    <td>Boolean</td>
+                                    <td>Đang submit hay không</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>isValid</strong></td>
+                                    <td>Boolean</td>
+                                    <td>Form có hợp lệ không (dựa trên errors)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>dirty</strong></td>
+                                    <td>Boolean</td>
+                                    <td>Form đã thay đổi so với initialValues chưa</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Phương thức</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>handleChange</strong></td>
+                                    <td>Xử lý onChange cho input</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>handleBlur</strong></td>
+                                    <td>Xử lý onBlur (đánh dấu touched)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>handleSubmit</strong></td>
+                                    <td>Xử lý onSubmit cho form</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>setFieldValue</strong></td>
+                                    <td>Set giá trị cho một field cụ thể</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>setFieldTouched</strong></td>
+                                    <td>Đánh dấu touched cho một field</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>resetForm</strong></td>
+                                    <td>Reset form về initialValues</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>5.4 VÍ DỤ ĐẦY ĐỦ VỚI USEFORMIK</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ContactForm.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">'react'</span>;<br>
+                        <span class="keyword">import</span> { useFormik } <span class="keyword">from</span> <span
+                            class="string">'formik'</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">ContactForm</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;initialValues: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span
+                            class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span
+                            class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;message: <span
+                            class="string">''</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onSubmit: <span class="keyword">async</span>
+                        (values, { setSubmitting, resetForm }) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">try</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">// Giả lập gọi API</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">await</span> submitToAPI(values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                            class="string">'Success:'</span>, values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;resetForm();
+                        <span class="comment">// Reset form sau khi submit thành công</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                            class="keyword">catch</span> (error) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error(<span
+                            class="string">'Error:'</span>, error);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                            class="keyword">finally</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSubmitting(<span
+                            class="keyword">false</span>); <span class="comment">// Kết thúc trạng thái
+                            submitting</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form
+                            onSubmit={formik.handleSubmit}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"text"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">name</span>=<span class="string">"name"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                            class="string">"Your Name"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.name}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">{/* Lỗi chỉ hiển thị khi field đã touched */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.touched.name
+                        && formik.errors.name && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ color: 'red' }}&gt;</span>{formik.errors.name}<span
+                            class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">name</span>=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                            class="string">"Your Email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.email}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.touched.email
+                        && formik.errors.email && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ color: 'red' }}&gt;</span>{formik.errors.email}<span
+                            class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;button</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"submit"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled={formik.isSubmitting}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.isSubmitting
+                        ? <span class="string">'Submitting...'</span> : <span class="string">'Submit'</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: GIỚI THIỆU YUP -->
+                <section id="phan6" class="section">
+                    <h2><i class="fas fa-check-double"></i> PHẦN 6: GIỚI THIỆU YUP</h2>
+
+                    <h3>6.1 YUP LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong> Yup là thư viện xây dựng schema cho JavaScript, cho phép định nghĩa
+                        các quy tắc validation và kiểm tra dữ liệu tại runtime .</p>
+
+                    <h4>Tại sao cần Yup?</h4>
+                    <ul>
+                        <li>Định nghĩa validation rules tập trung</li>
+                        <li>Có sẵn các validator thông dụng (email, url, min, max,...)</li>
+                        <li>Dễ đọc, dễ maintain</li>
+                        <li>Tích hợp tốt với Formik</li>
+                    </ul>
+
+                    <h3>6.2 SCHEMA TRONG YUP LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong> Schema trong Yup là một object mô tả cấu trúc và quy tắc validation
+                        cho dữ liệu .</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Schema cơ bản</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> * <span class="keyword">as</span> Yup <span
+                            class="keyword">from</span> <span class="string">'yup'</span>;<br>
+                        <br>
+                        <span class="comment">// Schema định nghĩa user phải có:</span><br>
+                        <span class="keyword">const</span> userSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;username: Yup.string(), <span class="comment">// Là string</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string(), <span class="comment">// Là string</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;acceptedTerms: Yup.boolean() <span class="comment">// Là
+                            boolean</span><br>
+                        });
+                    </div>
+
+                    <h3>6.3 CÁC THÀNH PHẦN CỦA SCHEMA</h3>
+                    <p>Mỗi field trong schema gồm:</p>
+                    <ul>
+                        <li><strong>Kiểu dữ liệu:</strong> .string(), .number(), .boolean(), .date()</li>
+                        <li><strong>Validation rules:</strong> .required(), .min(), .max(), .email()</li>
+                        <li><strong>Error messages:</strong> Tùy chỉnh thông báo lỗi</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ field</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        Yup.string() <span class="comment">// Kiểu: string</span><br>
+                        &nbsp;&nbsp;.required(<span class="string">'Name is required'</span>) <span class="comment">//
+                            Bắt buộc, có message tùy chỉnh</span><br>
+                        &nbsp;&nbsp;.min(2, <span class="string">'Too short!'</span>) <span class="comment">// Độ dài
+                            tối thiểu</span><br>
+                        &nbsp;&nbsp;.max(50, <span class="string">'Too long!'</span>) <span class="comment">// Độ dài
+                            tối đa</span><br>
+                        &nbsp;&nbsp;.matches(<span class="regexp">/^[A-Z]/</span>, <span class="string">'Must start with
+                            capital letter'</span>); <span class="comment">// Regex</span>
+                    </div>
+
+                    <h3>6.4 CÁC VALIDATION METHOD THÔNG DỤNG</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Method</th>
+                                    <th>Mô tả</th>
+                                    <th>Ví dụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>required()</strong></td>
+                                    <td>Bắt buộc nhập</td>
+                                    <td>Yup.string().required()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>min()</strong></td>
+                                    <td>Giá trị tối thiểu</td>
+                                    <td>Yup.string().min(6)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>max()</strong></td>
+                                    <td>Giá trị tối đa</td>
+                                    <td>Yup.string().max(20)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>email()</strong></td>
+                                    <td>Định dạng email</td>
+                                    <td>Yup.string().email()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>url()</strong></td>
+                                    <td>Định dạng URL</td>
+                                    <td>Yup.string().url()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>matches()</strong></td>
+                                    <td>Khớp với regex</td>
+                                    <td>Yup.string().matches(/^[0-9]+$/)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>oneOf()</strong></td>
+                                    <td>Một trong các giá trị</td>
+                                    <td>Yup.string().oneOf(['male', 'female'])</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>test()</strong></td>
+                                    <td>Custom validation</td>
+                                    <td>Yup.string().test('custom', 'Error', (value) => {...})</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>6.5 VÍ DỤ SCHEMA HOÀN CHỈNH</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>validationSchema.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> * <span class="keyword">as</span> Yup <span
+                            class="keyword">from</span> <span class="string">'yup'</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// String validation</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;firstName: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'First name is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(2, <span class="string">'First name must be
+                            at least 2 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(50, <span class="string">'First name can be
+                            at most 50 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<span
+                            class="regexp">/^[A-Za-z\s]+$/</span>, <span class="string">'First name can only contain
+                            letters and spaces'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Email validation</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.email(<span class="string">'Invalid email
+                            address'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Email is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="regexp">/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Email must be a valid format'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Password validation</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Password is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(8, <span class="string">'Password must be
+                            at least 8 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(20, <span class="string">'Password can be
+                            at most 20 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="regexp">/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Password must contain at least one letter and one number'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Number validation</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;age: Yup.number()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Age is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(18, <span class="string">'You must be at
+                            least 18 years old'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(100, <span class="string">'Age cannot
+                            exceed 100'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.integer(<span class="string">'Age must be an
+                            integer'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Date validation</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;birthDate: Yup.date()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Date of birth is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(<span class="keyword">new</span> Date(),
+                        <span class="string">'Birth date cannot be in the future'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Confirm password validation (dùng
+                            oneOf)</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Please confirm
+                            your password'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.oneOf([Yup.ref(<span
+                            class="string">'password'</span>)], <span class="string">'Passwords must match'</span>)<br>
+                        });
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: KẾT HỢP FORMIK VÀ YUP -->
+                <section id="phan7" class="section">
+                    <h2><i class="fas fa-link"></i> PHẦN 7: KẾT HỢP FORMIK VÀ YUP</h2>
+
+                    <h3>7.1 CÁCH TÍCH HỢP</h3>
+                    <p>Formik hỗ trợ Yup tự động thông qua prop validationSchema .</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Tích hợp Formik + Yup</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useFormik } <span class="keyword">from</span> <span
+                            class="string">'formik'</span>;<br>
+                        <span class="keyword">import</span> * <span class="keyword">as</span> Yup <span
+                            class="keyword">from</span> <span class="string">'yup'</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(2, <span class="string">'Name must be at
+                            least 2 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Name is
+                            required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.email(<span class="string">'Invalid email
+                            address'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Email is
+                            required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;message: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(10, <span class="string">'Message must be
+                            at least 10 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Message is
+                            required'</span>)<br>
+                        });<br>
+                        <br>
+                        <span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;initialValues: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;message: <span class="string">''</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;validationSchema, <span class="comment">// Formik tự động dùng schema
+                            này để validate</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit: (values) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        });
+                    </div>
+
+                    <h3>7.2 CƠ CHẾ HOẠT ĐỘNG</h3>
+                    <p>Khi dùng validationSchema:</p>
+                    <ul>
+                        <li>Mỗi lần values thay đổi: Formik tự động gọi Yup validate</li>
+                        <li>Mỗi lần blur: Formik validate và cập nhật touched</li>
+                        <li>Kết quả validate: Formik tự động cập nhật errors object</li>
+                        <li>Tên field phải khớp: Tên trong schema phải trùng với name của input</li>
+                    </ul>
+
+                    <h3>7.3 VÍ DỤ HOÀN CHỈNH</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>SignupForm.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">'react'</span>;<br>
+                        <span class="keyword">import</span> { useFormik } <span class="keyword">from</span> <span
+                            class="string">'formik'</span>;<br>
+                        <span class="keyword">import</span> * <span class="keyword">as</span> Yup <span
+                            class="keyword">from</span> <span class="string">'yup'</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">SignupForm</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Định nghĩa validation schema</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(3, <span
+                            class="string">'Name must be at least 3 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(50, <span
+                            class="string">'Name can be at most 50 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Name is required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<span
+                            class="regexp">/^[A-Za-z\s]+$/</span>, <span class="string">'Name should only contain
+                            letters and spaces'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.email(<span
+                            class="string">'Invalid email address'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Email is required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="regexp">/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Email must be a valid format'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(8, <span
+                            class="string">'Password must be at least 8 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.max(20, <span
+                            class="string">'Password can be at most 20 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Password is required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.matches(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="regexp">/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Password must contain at least one letter and one number'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Khởi tạo formik với validation
+                            schema</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;initialValues: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span
+                            class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span
+                            class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span
+                            class="string">''</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;validationSchema,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onSubmit: <span class="keyword">async</span>
+                        (values, { setSubmitting, resetForm }) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">try</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">// Gọi API ở đây</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">await</span> <span class="keyword">new</span> <span
+                            class="class-name">Promise</span>(resolve => setTimeout(resolve, 1000));<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span
+                            class="string">'Form submitted:'</span>, values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alert(<span
+                            class="string">'Sign up successful!'</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;resetForm();<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                            class="keyword">catch</span> (error) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error(<span
+                            class="string">'Submission error:'</span>, error);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span
+                            class="keyword">finally</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSubmitting(<span
+                            class="keyword">false</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form
+                            onSubmit={formik.handleSubmit} style={{ maxWidth: '400px', margin: '0 auto'
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ marginBottom: '15px' }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="name"&gt;</span>Name<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"text"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">id</span>=<span class="string">"name"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">name</span>=<span class="string">"name"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.name}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width:
+                        <span class="string">'100%'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                        <span class="string">'8px'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                        formik.touched.name && formik.errors.name ? <span class="string">'1px solid red'</span> : <span
+                            class="string">'1px solid #ccc'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.touched.name
+                        && formik.errors.name && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ color: 'red', fontSize: '14px', marginTop: '5px'
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.errors.name}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ marginBottom: '15px' }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="email"&gt;</span>Email<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">id</span>=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">name</span>=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.email}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width:
+                        <span class="string">'100%'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                        <span class="string">'8px'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                        formik.touched.email && formik.errors.email ? <span class="string">'1px solid red'</span> :
+                        <span class="string">'1px solid #ccc'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.touched.email
+                        && formik.errors.email && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ color: 'red', fontSize: '14px', marginTop: '5px'
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.errors.email}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ marginBottom: '20px' }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="password"&gt;</span>Password<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"password"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">id</span>=<span class="string">"password"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">name</span>=<span class="string">"password"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.password}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width:
+                        <span class="string">'100%'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                        <span class="string">'8px'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                        formik.touched.password && formik.errors.password ? <span class="string">'1px solid red'</span>
+                        : <span class="string">'1px solid #ccc'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.touched.password
+                        && formik.errors.password && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div style={{ color: 'red', fontSize: '14px', marginTop: '5px'
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.errors.password}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;button</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"submit"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled={formik.isSubmitting}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width:
+                        <span class="string">'100%'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                        <span class="string">'10px'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor:
+                        <span class="string">'#007bff'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color:
+                        <span class="string">'white'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                        <span class="string">'none'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor:
+                        formik.isSubmitting ? <span class="string">'not-allowed'</span> : <span
+                            class="string">'pointer'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{formik.isSubmitting
+                        ? <span class="string">'Submitting...'</span> : <span class="string">'Sign Up'</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">export default</span> SignupForm;
+                    </div>
+                </section>
+
+                <!-- PHẦN 8: FORMIK COMPONENTS -->
+                <section id="phan8" class="section">
+                    <h2><i class="fas fa-cubes"></i> PHẦN 8: FORMIK COMPONENTS</h2>
+
+                    <h3>8.1 GIỚI THIỆU FORMIK COMPONENTS</h3>
+                    <p>Ngoài useFormik hook, Formik còn cung cấp các component sẵn sàng để xây dựng form nhanh hơn :</p>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Component</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>&lt;Formik&gt;</strong></td>
+                                    <td>Component bao bọc, cung cấp context cho form</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&lt;Form&gt;</strong></td>
+                                    <td>Component form tự động kết nối với Formik</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&lt;Field&gt;</strong></td>
+                                    <td>Component input tự động kết nối với Formik</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&lt;ErrorMessage&gt;</strong></td>
+                                    <td>Component hiển thị lỗi tự động</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>8.2 FORMIK COMPONENT</h3>
+
+                    <h4>Cú pháp:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Formik Component</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Formik, Form, Field, ErrorMessage } <span
+                            class="keyword">from</span> <span class="string">'formik'</span>;<br>
+                        <br>
+                        <span class="string">&lt;Formik</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;initialValues={initialValues}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;validationSchema={validationSchema}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit={onSubmit}<br>
+                        <span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{({ isSubmitting, isValid, dirty }) => (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">{/* Các field ở đây */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/Form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        <span class="string">&lt;/Formik&gt;</span>
+                    </div>
+
+                    <h3>8.3 FIELD COMPONENT</h3>
+
+                    <h4>Đặc điểm:</h4>
+                    <ul>
+                        <li>Tự động kết nối với Formik context</li>
+                        <li>Tự động lấy value, onChange, onBlur từ Formik</li>
+                        <li>Chỉ cần truyền name là đủ</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>So sánh</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Không dùng Field - phải viết nhiều</span><br>
+                        <span class="string">&lt;input</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">name</span>=<span
+                            class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;value={formik.values.email}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onChange={formik.handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onBlur={formik.handleBlur}<br>
+                        <span class="string">/&gt;</span><br>
+                        <br>
+                        <span class="comment">// Dùng Field - tự động làm hết</span><br>
+                        <span class="string">&lt;Field name="email" type="email" placeholder="Email" /&gt;</span>
+                    </div>
+
+                    <h3>8.4 ERROR MESSAGE COMPONENT</h3>
+
+                    <h4>Đặc điểm:</h4>
+                    <ul>
+                        <li>Tự động hiển thị lỗi cho field chỉ định</li>
+                        <li>Chỉ hiển thị khi field đã touched và có lỗi</li>
+                        <li>Có thể custom component hiển thị</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ErrorMessage</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Hiển thị lỗi đơn giản</span><br>
+                        <span class="string">&lt;ErrorMessage name="email" /&gt;</span><br>
+                        <br>
+                        <span class="comment">// Hiển thị lỗi với component custom</span><br>
+                        <span class="string">&lt;ErrorMessage name="email" component="div" className="error"
+                            /&gt;</span><br>
+                        <br>
+                        <span class="comment">// Hiển thị lỗi với children function</span><br>
+                        <span class="string">&lt;ErrorMessage name="email"&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{errorMsg => <span class="string">&lt;div
+                            className="error"&gt;</span>{errorMsg}<span class="string">&lt;/div&gt;</span>}<br>
+                        <span class="string">&lt;/ErrorMessage&gt;</span>
+                    </div>
+
+                    <h3>8.5 VÍ DỤ VỚI FORMIK COMPONENTS</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>SignupFormWithComponents.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">'react'</span>;<br>
+                        <span class="keyword">import</span> { Formik, Form, Field, ErrorMessage } <span
+                            class="keyword">from</span> <span class="string">'formik'</span>;<br>
+                        <span class="keyword">import</span> * <span class="keyword">as</span> Yup <span
+                            class="keyword">from</span> <span class="string">'yup'</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> <span class="class-name">SignupForm</span> = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Định nghĩa validation schema</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(2, <span
+                            class="string">'Name must be at least 2 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Name is required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.email(<span
+                            class="string">'Invalid email address'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Email is required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(6, <span
+                            class="string">'Password must be at least 6 characters'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span
+                            class="string">'Password is required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Định nghĩa initial values</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> initialValues = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý submit</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> onSubmit = (values, { setSubmitting,
+                        resetForm }) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Form
+                            data'</span>, values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setTimeout(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alert(<span
+                            class="string">'Submit successful!'</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSubmitting(<span
+                            class="keyword">false</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;resetForm();<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}, 1000);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;h1&gt;</span>Signup Form<span class="string">&lt;/h1&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;Formik</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;initialValues={initialValues}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;validationSchema={validationSchema}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onSubmit={onSubmit}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{({
+                        isSubmitting, isValid, dirty }) => (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;Form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="name"&gt;</span>Name<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;Field type="text" id="name" name="name" /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;ErrorMessage name="name" component="div" style={{ color: 'red' }}
+                            /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="email"&gt;</span>Email<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;Field type="email" id="email" name="email" /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;ErrorMessage name="email" component="div" style={{ color: 'red' }}
+                            /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;label htmlFor="password"&gt;</span>Password<span
+                            class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;Field type="password" id="password" name="password" /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;ErrorMessage name="password" component="div" style={{ color: 'red' }}
+                            /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;button</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">type</span>=<span class="string">"submit"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;disabled={isSubmitting
+                        || !isValid || !dirty}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{isSubmitting
+                        ? <span class="string">'Submitting...'</span> : <span class="string">'Submit'</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/Form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/Formik&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        };<br>
+                        <br>
+                        <span class="keyword">export default</span> SignupForm;
+                    </div>
+
+                    <h3>8.6 USEFORMIK HOOK VS FORMIK COMPONENTS</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>useFormik Hook</th>
+                                    <th>Formik Components</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cú pháp</strong></td>
+                                    <td>Hook, tự do render</td>
+                                    <td>Component, dùng Field, ErrorMessage</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Kiểm soát</strong></td>
+                                    <td>Hoàn toàn kiểm soát UI</td>
+                                    <td>Formik kiểm soát UI</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Code length</strong></td>
+                                    <td>Dài hơn</td>
+                                    <td>Ngắn hơn, ít code hơn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tùy biến</strong></td>
+                                    <td>Dễ tùy biến UI</td>
+                                    <td>Khó tùy biến hơn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Khi nào dùng</strong></td>
+                                    <td>Cần UI đặc biệt</td>
+                                    <td>Form chuẩn, nhanh</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PHẦN 9: CÁC PATTERN VALIDATION NÂNG CAO -->
+                <section id="phan9" class="section">
+                    <h2><i class="fas fa-rocket"></i> PHẦN 9: CÁC PATTERN VALIDATION NÂNG CAO</h2>
+
+                    <h3>9.1 VALIDATION CÓ ĐIỀU KIỆN</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Conditional Validation</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Chỉ required khi checkbox được chọn</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;newsletter: Yup.boolean(),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.when(<span class="string">'newsletter'</span>,
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is: <span
+                            class="keyword">true</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;then: (schema) =>
+                        schema.required(<span class="string">'Email is required for newsletter'</span>).email(<span
+                            class="string">'Invalid email'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise: (schema) =>
+                        schema.notRequired()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Phụ thuộc vào giá trị của field khác</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;paymentMethod: Yup.string().required(<span class="string">'Payment
+                            method is required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;cardNumber: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.when(<span
+                            class="string">'paymentMethod'</span>, {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is: <span
+                            class="string">'credit-card'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;then: (schema) =>
+                        schema.required(<span class="string">'Card number is required'</span>).min(16, <span
+                            class="string">'Invalid card number'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise: (schema) =>
+                        schema.notRequired()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+                        });
+                    </div>
+
+                    <h3>9.2 CUSTOM VALIDATION VỚI TEST METHOD</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Custom Test Validation</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;username: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Username is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.test(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'unique-username'</span>, <span class="comment">// Tên test</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Username already taken'</span>, <span class="comment">// Error
+                            message</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">async</span> (value) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">// Gọi API kiểm tra username tồn tại chưa</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> response = <span class="keyword">await</span>
+                        checkUsernameExists(value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">return</span> !response.exists; <span class="comment">// true nếu hợp
+                            lệ</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Password is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.test(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'password-strength'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Password is too weak'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(value) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="comment">// Custom logic kiểm tra độ mạnh</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> hasUpperCase = <span
+                            class="regexp">/[A-Z]/</span>.test(value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> hasLowerCase = <span
+                            class="regexp">/[a-z]/</span>.test(value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> hasNumbers = <span class="regexp">/\d/</span>.test(value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> hasSpecial = <span
+                            class="regexp">/[!@#$%^&*]/</span>.test(value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">return</span> hasUpperCase && hasLowerCase && hasNumbers && hasSpecial;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                        });
+                    </div>
+
+                    <h3>9.3 CROSS-FIELD VALIDATION</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cross-field Validation</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;password: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Password is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(8, <span class="string">'Password must be
+                            at least 8 characters'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;confirmPassword: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Please confirm
+                            your password'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.oneOf([Yup.ref(<span
+                            class="string">'password'</span>)], <span class="string">'Passwords must match'</span>),<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;startDate: Yup.date()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Start date is
+                            required'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;endDate: Yup.date()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'End date is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.min(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Yup.ref(<span
+                            class="string">'startDate'</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'End date must be after start date'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                        });
+                    </div>
+
+                    <h3>9.4 VALIDATION ASYNC (GỌI API)</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Async Validation</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: Yup.string()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.email(<span class="string">'Invalid
+                            email'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.required(<span class="string">'Email is
+                            required'</span>)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.test(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'check-email-exists'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">'Email already registered'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">async</span> (email) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">if</span> (!email) <span class="keyword">return</span> <span
+                            class="keyword">true</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">try</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> response = <span class="keyword">await</span> fetch(<span
+                            class="string">`/api/check-email?email=</span>${email}<span class="string">`</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">const</span> data = <span class="keyword">await</span> response.json();<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">return</span> !data.exists; <span class="comment">// true nếu email chưa tồn
+                            tại</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
+                        <span class="keyword">catch</span> (error) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="keyword">return</span> <span class="keyword">true</span>; <span class="comment">//
+                            Nếu lỗi mạng, vẫn cho pass</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                        });
+                    </div>
+                </section>
+
+                <!-- PHẦN 10: CÁC LỖI THƯỜNG GẶP -->
+                <section id="phan10" class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> PHẦN 10: CÁC LỖI THƯỜNG GẶP</h2>
+
+                    <h3>10.1 LỖI 1: QUÊN CÀI ĐẶT FORMIK VÀ YUP</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi cài đặt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Chưa cài đặt</span><br>
+                        npm start <span class="comment"># Lỗi: Cannot find module 'formik'</span><br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Cài đặt trước</span><br>
+                        npm install formik yup
+                    </div>
+
+                    <h3>10.2 LỖI 2: TÊN FIELD KHÔNG KHỚP</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi tên field</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Tên không khớp</span><br>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;fullName: Yup.string().required() <span class="comment">// Schema dùng
+                            fullName</span><br>
+                        });<br>
+                        <br>
+                        <span class="string">&lt;Field name="name" /&gt;</span> <span class="comment">// Field dùng name
+                            - Không khớp!</span><br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Phải khớp chính xác</span><br>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: Yup.string().required() <span class="comment">// Schema dùng
+                            name</span><br>
+                        });<br>
+                        <br>
+                        <span class="string">&lt;Field name="name" /&gt;</span> <span class="comment">// Field dùng name
+                            - Khớp!</span><br>
+                        <br>
+                        <span class="comment">// Nguyên tắc: Tên trong schema phải trùng với name của input .</span>
+                    </div>
+
+                    <h3>10.3 LỖI 3: QUÊN XỬ LÝ SUBMIT</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi submit</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Không ngăn default behavior</span><br>
+                        <span class="keyword">const</span> handleSubmit = (values) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(values); <span class="comment">// Trang vẫn
+                            reload!</span><br>
+                        };<br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Formik tự động gọi preventDefault</span><br>
+                        <span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit: (values) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(values); <span class="comment">//
+                            Không reload</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        });
+                    </div>
+
+                    <h3>10.4 LỖI 4: KHÔNG KIỂM TRA TOUCHED</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi touched</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Hiển thị lỗi ngay khi chưa gõ</span><br>
+                        {formik.errors.email && <span class="string">&lt;div&gt;</span>{formik.errors.email}<span
+                            class="string">&lt;/div&gt;</span>}<br>
+                        <span class="comment">// Lỗi hiện ngay lập tức, UX kém</span><br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Chỉ hiển thị khi đã touched</span><br>
+                        {formik.touched.email && formik.errors.email && (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span>{formik.errors.email}<span
+                            class="string">&lt;/div&gt;</span><br>
+                        )}<br>
+                        <span class="comment">// Chỉ hiện sau khi rời khỏi field</span>
+                    </div>
+
+                    <h3>10.5 LỖI 5: QUÊN XỬ LÝ TRẠNG THÁI SUBMIT</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi isSubmitting</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Không quản lý isSubmitting</span><br>
+                        <span class="keyword">const</span> onSubmit = <span class="keyword">async</span> (values) =>
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">await</span> saveToAPI(values); <span
+                            class="comment">// User có thể click nhiều lần</span><br>
+                        };<br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Quản lý isSubmitting</span><br>
+                        <span class="keyword">const</span> onSubmit = <span class="keyword">async</span> (values, {
+                        setSubmitting }) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">await</span>
+                        saveToAPI(values);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">finally</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSubmitting(<span
+                            class="keyword">false</span>); <span class="comment">// Luôn set lại false</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        };
+                    </div>
+
+                    <h3>10.6 LỖI 6: VALIDATION SCHEMA SAI KIỂU DỮ LIỆU</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Lỗi kiểu dữ liệu</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Kiểu không khớp</span><br>
+                        Yup.string()<br>
+                        &nbsp;&nbsp;.min(18) <span class="comment">// min dùng cho number, không dùng cho
+                            string!</span><br>
+                        &nbsp;&nbsp;.email() <span class="comment">// email chỉ dùng cho string, ok</span><br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Đúng kiểu</span><br>
+                        Yup.string()<br>
+                        &nbsp;&nbsp;.min(6, <span class="string">'Password must be at least 6 characters'</span>) <span
+                            class="comment">// min cho string là độ dài</span><br>
+                        &nbsp;&nbsp;.email(<span class="string">'Invalid email'</span>) <span class="comment">// email
+                            cho string</span><br>
+                        <br>
+                        Yup.number()<br>
+                        &nbsp;&nbsp;.min(18, <span class="string">'Must be at least 18'</span>) <span class="comment">//
+                            min cho number là giá trị</span><br>
+                        &nbsp;&nbsp;.max(100, <span class="string">'Must be at most 100'</span>)
+                    </div>
+                </section>
+
+                <!-- PHẦN 11: TỔNG KẾT -->
+                <section id="phan11" class="section">
+                    <h2><i class="fas fa-flag-checkered"></i> PHẦN 11: TỔNG KẾT LÝ THUYẾT</h2>
+
+                    <h3>11.1 SO SÁNH CÁC PHƯƠNG PHÁP</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Phương pháp</th>
+                                    <th>Ưu điểm</th>
+                                    <th>Nhược điểm</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Controlled Components + Validation thủ công</strong></td>
+                                    <td>- Không cần thư viện<br>- Hiểu sâu cơ chế</td>
+                                    <td>- Code dài dòng<br>- Khó maintain</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Formik + Yup</strong></td>
+                                    <td>- Code ngắn gọn<br>- Validation mạnh mẽ<br>- Dễ maintain</td>
+                                    <td>- Phải học thêm thư viện</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Formik Components</strong></td>
+                                    <td>- Nhanh nhất<br>- Ít code nhất</td>
+                                    <td>- Khó tùy biến UI</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>11.2 QUY TRÌNH XÂY DỰNG FORM CHUẨN</h3>
+
+                    <h4>Bước 1: Xác định fields và validation rules</h4>
+                    <ul>
+                        <li>Liệt kê tất cả input cần có</li>
+                        <li>Xác định rules: required, format, length, match,...</li>
+                    </ul>
+
+                    <h4>Bước 2: Cài đặt thư viện</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cài đặt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm install formik yup
+                    </div>
+
+                    <h4>Bước 3: Tạo validation schema với Yup</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Schema</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> validationSchema = Yup.object({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;field1: Yup.string().required().min(3),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;field2: Yup.string().email().required(),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        });
+                    </div>
+
+                    <h4>Bước 4: Khởi tạo Formik</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Formik</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> formik = useFormik({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;initialValues: {...},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;validationSchema,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;onSubmit: handleSubmit<br>
+                        });
+                    </div>
+
+                    <h4>Bước 5: Render UI với validation</h4>
+                    <ul>
+                        <li>Gán value, onChange, onBlur từ formik</li>
+                        <li>Hiển thị lỗi có kiểm tra touched</li>
+                    </ul>
+
+                    <h3>11.3 CHECKLIST KHI LÀM FORM</h3>
+
+                    <div class="success-box">
+                        <ul>
+                            <li>✅ Đã import useFormik từ 'formik'?</li>
+                            <li>✅ Đã import * as Yup từ 'yup'?</li>
+                            <li>✅ Đã định nghĩa initialValues đầy đủ?</li>
+                            <li>✅ Đã tạo validationSchema với đúng kiểu dữ liệu?</li>
+                            <li>✅ Tên field trong schema có khớp với name của input?</li>
+                            <li>✅ Đã gán onChange={formik.handleChange}?</li>
+                            <li>✅ Đã gán onBlur={formik.handleBlur}?</li>
+                            <li>✅ Đã gán value={formik.values.field}?</li>
+                            <li>✅ Đã kiểm tra touched trước khi hiển thị lỗi?</li>
+                            <li>✅ Đã xử lý isSubmitting để disable nút submit?</li>
+                            <li>✅ Đã gọi e.preventDefault()? (Formik tự làm)</li>
+                        </ul>
+                    </div>
+
+                    <h3>11.4 CÂU HỎI TỰ KIỂM TRA</h3>
+
+                    <ol>
+                        <li>Controlled components là gì? Tại sao cần?</li>
+                        <li>Formik giải quyết vấn đề gì trong form handling?</li>
+                        <li>Yup là gì? Tại sao nên dùng Yup với Formik?</li>
+                        <li>Phân biệt useFormik hook và &lt;Formik&gt; component?</li>
+                        <li>Tại sao cần kiểm tra touched trước khi hiển thị lỗi?</li>
+                        <li>isSubmitting dùng để làm gì?</li>
+                        <li>Làm thế nào để validate password và confirm password?</li>
+                        <li>Làm thế nào để validate field phụ thuộc vào field khác?</li>
+                        <li>Tại sao tên field trong schema phải khớp với name của input?</li>
+                        <li>Khi nào nên dùng custom validation với test()?</li>
+                    </ol>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Bài 10:Form, Validate Form  &copy;GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    this.classList.add('active');
+
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

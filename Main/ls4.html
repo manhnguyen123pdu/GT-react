@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 6: EVENT </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng nền động */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a2632);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '⚛️';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.1;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: spin 20s linear infinite;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 70%
+            );
+            animation: shine 8s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes spin {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: slideInDown 0.8s ease;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 80vh;
+            overflow: scroll;
+            background: linear-gradient(135deg, var(--light), #ffffff);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+            animation: slideInLeft 0.5s ease;
+            animation-fill-mode: both;
+        }
+
+        .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .nav-item:nth-child(5) { animation-delay: 0.5s; }
+        .nav-item:nth-child(6) { animation-delay: 0.6s; }
+        .nav-item:nth-child(7) { animation-delay: 0.7s; }
+        .nav-item:nth-child(8) { animation-delay: 0.8s; }
+        .nav-item:nth-child(9) { animation-delay: 0.9s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: white;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-link:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(8px) scale(1.02);
+            border-color: var(--secondary);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .nav-link i {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .nav-link:hover i {
+            transform: rotate(360deg) scale(1.2);
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+            scroll-behavior: smooth;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            animation: pulseWidth 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseWidth {
+            0%, 100% { width: 60px; }
+            50% { width: 120px; }
+        }
+
+        h2 i {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        h3:hover {
+            transform: scale(1.02);
+            border-left-width: 6px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .code-block:hover {
+            transform: scale(1.02) translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            border-color: var(--secondary);
+        }
+
+        .code-block::before {
+            content: '<>';
+            position: absolute;
+            top: 10px;
+            right: 60px;
+            color: #888;
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 8px;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .copy-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .copy-btn:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .copy-btn:hover {
+            background: #777;
+            transform: scale(1.05);
+        }
+
+        .keyword {
+            color: #569cd6;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 2px #569cd6; }
+            50% { text-shadow: 0 0 10px #569cd6; }
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        th::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.2) 50%,
+                transparent 70%
+            );
+            animation: tableShine 3s infinite;
+        }
+
+        @keyframes tableShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+        tr:hover td {
+            background: rgba(52, 152, 219, 0.1);
+            transform: scale(1.01);
+        }
+
+        .note, .info-box, .warning-box {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            animation: slideInRight 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .note:hover, .info-box:hover, .warning-box:hover {
+            transform: translateX(5px) scale(1.02);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 2px solid #e9ecef;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-section:hover {
+            transform: scale(1.02);
+            border-color: var(--secondary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .interactive-section::before {
+            content: '⚡';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-size: 120px;
+            opacity: 0.05;
+            transform: rotate(15deg);
+        }
+
+        .input-group {
+            margin: 15px 0;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        .btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover i {
+            transform: rotate(360deg) scale(1.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #219a52);
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #e67e22);
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+            animation: slideInUp 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { background: #f8f9fa; }
+            50% { background: #e9ecef; }
+        }
+
+        .demo-box {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-box:hover {
+            transform: scale(1.02);
+            border-color: var(--secondary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .hover-box {
+            width: 220px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--light), #ffffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 2px solid #ddd;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hover-box::before {
+            content: '🖱️';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            opacity: 0.3;
+            transition: all 0.3s ease;
+        }
+
+        .hover-box:hover::before {
+            transform: scale(1.5) rotate(360deg);
+            opacity: 1;
+        }
+
+        .hover-box.hovered {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            transform: scale(1.1) rotate(1deg);
+            border-color: var(--secondary);
+            box-shadow: 0 15px 30px rgba(52, 152, 219, 0.4);
+        }
+
+        footer {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, var(--primary), #1a2632);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '⚛️';
+            position: absolute;
+            left: 20px;
+            bottom: 10px;
+            font-size: 60px;
+            opacity: 0.2;
+            animation: spin 10s linear infinite;
+        }
+
+        footer::after {
+            content: 'React Events';
+            position: absolute;
+            right: 20px;
+            bottom: 10px;
+            font-size: 40px;
+            opacity: 0.1;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Thêm hiệu ứng cho các icon */
+        .fa-bolt {
+            animation: electric 1s infinite;
+        }
+
+        @keyframes electric {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.2); text-shadow: 0 0 20px yellow; }
+        }
+
+        .fa-mouse-pointer {
+            animation: move 2s infinite;
+        }
+
+        @keyframes move {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+
+        .fa-keyboard {
+            animation: type 1s infinite;
+        }
+
+        @keyframes type {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+        }
+
+        /* Hiệu ứng cho các thẻ code */
+        .code-block .comment {
+            animation: fadeComment 3s infinite;
+        }
+
+        @keyframes fadeComment {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-bolt"></i> BÀI 6: EVENT  <i class="fas fa-code"></i></h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#intro" class="nav-link active"><i class="fas fa-info-circle"></i> <span> Khái niệm chung</span></a></li>
+                    <li class="nav-item"><a href="#onclick" class="nav-link"><i class="fas fa-mouse-pointer"></i> <span>onClick</span></a></li>
+                    <li class="nav-item"><a href="#parameters" class="nav-link"><i class="fas fa-arrow-right"></i> <span>Truyền tham số</span></a></li>
+                    <li class="nav-item"><a href="#onchange" class="nav-link"><i class="fas fa-edit"></i> <span> onChange</span></a></li>
+                    <li class="nav-item"><a href="#onsubmit" class="nav-link"><i class="fas fa-paper-plane"></i> <span> onSubmit</span></a></li>
+                    <li class="nav-item"><a href="#mouse" class="nav-link"><i class="fas fa-mouse"></i> <span>Sự kiện chuột</span></a></li>
+                    <li class="nav-item"><a href="#keyboard" class="nav-link"><i class="fas fa-keyboard"></i> <span> Sự kiện bàn phím</span></a></li>
+                    <li class="nav-item"><a href="#event-arrow" class="nav-link"><i class="fas fa-code-branch"></i> <span> Truy xuất event</span></a></li>
+                    <li class="nav-item"><a href="#errors" class="nav-link"><i class="fas fa-exclamation-triangle"></i> <span> Lỗi thường gặp</span></a></li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: KHÁI NIỆM CHUNG -->
+                <section id="intro" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> 1) Khái niệm chung về event trong React</h2>
+
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> Định nghĩa:</h4>
+                        <p>Event trong React là các hành động do người dùng tương tác (click, gõ phím, di chuột, submit form…) được xử lý bằng hàm (function) gắn ở JSX.</p>
+                    </div>
+
+                    <h3>Cú pháp chung:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;Element onEventName={handlerFunction} /&gt;
+                    </div>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;button onClick={handleClick}&gt;OK&lt;/button&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>React nhận một hàm làm giá trị của prop event (không phải chuỗi như onclick="..." trong HTML).</li>
+                        <li>Khi event xảy ra (vd: click), React gọi hàm đó và truyền vào một đối tượng sự kiện (thường gọi là event hoặc e) nếu hàm nhận tham số.</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> Điểm khác biệt với HTML</h4>
+                        <p>Trong HTML: onclick="handleClick()" - là chuỗi</p>
+                        <p>Trong React: onClick={handleClick} - là hàm</p>
+                    </div>
+                </section>
+
+                <!-- PHẦN 2: onClick -->
+                <section id="onclick" class="section">
+                    <h2><i class="fas fa-mouse-pointer"></i> 2) onClick</h2>
+
+                    <div class="info-box">
+                        <h4>Định nghĩa:</h4>
+                        <p>sự kiện khi người dùng click chuột vào element.</p>
+                    </div>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;button onClick={handleClick}&gt;Click&lt;/button&gt;
+                    </div>
+
+                    <h3>Giải thích chi tiết:</h3>
+                    <ul>
+                        <li><strong>onClick={handleClick}</strong> → truyền tham chiếu đến hàm handleClick (tức là: cho React biết "hãy gọi hàm này khi click xảy ra").</li>
+                        <li>Không viết onClick={handleClick()} — nếu viết như vậy thì hàm sẽ chạy khi component render, không chờ click.</li>
+                    </ul>
+
+                    <h4>Ví dụ đúng:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> Ví dụ đúng</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> handleClick() {<br>
+                        &nbsp;&nbsp;alert(<span class="string">"Bạn vừa click!"</span>);<br>
+                        }<br>
+                        &lt;button onClick={handleClick}&gt;Click me&lt;/button&gt;
+                    </div>
+
+                    <h4>Ví dụ sai (thường gặp):</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-times-circle" style="color: #e74c3c;"></i> Ví dụ sai</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;button onClick={handleClick()}&gt;Click me&lt;/button&gt; <span class="comment">// sai — gọi hàm ngay lập tức</span>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm onClick</h4>
+                        <div class="demo-box">
+                            <button class="btn" onclick="demoOnClick()"><i class="fas fa-mouse-pointer"></i> Click vào tôi!</button>
+                        </div>
+                        <div class="result" id="onClickResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="onClickResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: TRUYỀN THAM SỐ VÀO HANDLER -->
+                <section id="parameters" class="section">
+                    <h2><i class="fas fa-arrow-right"></i> 3) Truyền tham số vào handler (vì sao cần () => ...)</h2>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Vấn đề:</h4>
+                        <p>muốn gọi handleClick("Quê") khi click (truyền tham số), nhưng không muốn gọi hàm ngay khi render.</p>
+                    </div>
+
+                    <h3>Cách đúng (dùng arrow function):</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-check-circle" style="color: #27ae60;"></i> Cách đúng</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;button onClick={() =&gt; handleClick(<span class="string">"Quê"</span>)}&gt;Greet&lt;/button&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li><strong>() => handleClick("Quê")</strong> là một hàm mới được tạo lúc render, nhưng nó không thực thi handleClick("Quê") ngay lập tức — nó chỉ định: "khi click xảy ra, hãy chạy nội dung của arrow function, từ đó gọi handleClick("Quê")".</li>
+                        <li>Nếu bạn viết onClick={handleClick("Quê")} thì handleClick("Quê") được thực thi ngay khi React render, kết quả trả về (nếu có) được gán cho onClick — không đúng.</li>
+                    </ul>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm truyền tham số</h4>
+                        <div class="input-group">
+                            <label for="paramInput"><i class="fas fa-tag"></i> Nhập tham số:</label>
+                            <input type="text" id="paramInput" value="React">
+                        </div>
+                        <div class="demo-box">
+                            <button class="btn btn-success" onclick="demoWithParam()"><i class="fas fa-paper-plane"></i> Click để chào</button>
+                        </div>
+                        <div class="result" id="paramResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="paramResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: onChange -->
+                <section id="onchange" class="section">
+                    <h2><i class="fas fa-edit"></i> 4) onChange (input)</h2>
+
+                    <div class="info-box">
+                        <h4>Định nghĩa:</h4>
+                        <p>khi giá trị input thay đổi.</p>
+                    </div>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;input onChange={handleChange} /&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Handler sẽ nhận 1 tham số event (thường gọi e): function handleChange(e) { ... }</li>
+                        <li>Lấy giá trị nhập bằng e.target.value.</li>
+                    </ul>
+
+                    <h4>Ví dụ (không dùng state):</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> handleChange(e) {<br>
+                        &nbsp;&nbsp;console.log(<span class="string">"Giá trị mới:"</span>, e.target.value);<br>
+                        }<br>
+                        <br>
+                        &lt;input type=<span class="string">"text"</span> onChange={handleChange} placeholder=<span class="string">"Nhập..."</span> /&gt;
+                    </div>
+
+                    <div class="note">
+                        <p><strong><i class="fas fa-sticky-note"></i> Ghi chú:</strong> trong thực tế thường dùng state để lưu giá trị (controlled input) — nhưng chưa học state nên chỉ đọc e.target.value.</p>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm onChange</h4>
+                        <div class="input-group">
+                            <label for="onChangeInput"><i class="fas fa-keyboard"></i> Nhập văn bản:</label>
+                            <input type="text" id="onChangeInput" placeholder="Nhập văn bản..." onkeyup="demoOnChange()">
+                        </div>
+                        <div class="result" id="onChangeResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="onChangeResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: onSubmit -->
+                <section id="onsubmit" class="section">
+                    <h2><i class="fas fa-paper-plane"></i> 5) onSubmit (form)</h2>
+
+                    <div class="info-box">
+                        <h4>Định nghĩa:</h4>
+                        <p>khi form được gửi (nhấn nút type="submit" hoặc Enter trong input).</p>
+                    </div>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;form onSubmit={handleSubmit}&gt;<br>
+                        &nbsp;&nbsp;...<br>
+                        &lt;/form&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <p>Mặc định form reload trang; để ngăn hành vi mặc định dùng event.preventDefault() trong handler.</p>
+
+                    <h4>Ví dụ:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> handleSubmit(e) {<br>
+                        &nbsp;&nbsp;e.preventDefault(); <span class="comment">// chặn reload</span><br>
+                        &nbsp;&nbsp;alert(<span class="string">"Form đã gửi (gọi handler)"</span>);<br>
+                        }<br>
+                        <br>
+                        &lt;form onSubmit={handleSubmit}&gt;<br>
+                        &nbsp;&nbsp;&lt;input type=<span class="string">"text"</span> name=<span class="string">"name"</span> /&gt;<br>
+                        &nbsp;&nbsp;&lt;button type=<span class="string">"submit"</span>&gt;Gửi&lt;/button&gt;<br>
+                        &lt;/form&gt;
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm onSubmit</h4>
+                        <form id="demoForm" onsubmit="return demoOnSubmit(event)">
+                            <div class="input-group">
+                                <label for="nameInput"><i class="fas fa-user"></i> Tên:</label>
+                                <input type="text" id="nameInput" name="name" placeholder="Nhập tên...">
+                            </div>
+                            <div class="input-group">
+                                <label for="emailInput"><i class="fas fa-envelope"></i> Email:</label>
+                                <input type="email" id="emailInput" name="email" placeholder="Nhập email...">
+                            </div>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane"></i> Gửi form</button>
+                        </form>
+                        <div class="result" id="onSubmitResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="onSubmitResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: SỰ KIỆN CHUỘT -->
+                <section id="mouse" class="section">
+                    <h2><i class="fas fa-mouse"></i> 6) Sự kiện chuột: onMouseEnter, onMouseLeave</h2>
+
+                    <div class="info-box">
+                        <h4>Định nghĩa:</h4>
+                        <p>xử lý khi con trỏ chuột đi vào/rời element.</p>
+                    </div>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;div onMouseEnter={handleEnter} onMouseLeave={handleLeave}&gt;...&lt;/div&gt;
+                    </div>
+
+                    <h4>Ví dụ:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> handleEnter() { console.log(<span class="string">"Chuột vào"</span>); }<br>
+                        <span class="keyword">function</span> handleLeave() { console.log(<span class="string">"Chuột rời"</span>); }<br>
+                        <br>
+                        &lt;div onMouseEnter={handleEnter} onMouseLeave={handleLeave}&gt;Hover me&lt;/div&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <p>dùng để thay đổi giao diện tạm thời, hiển thị tooltip, v.v.</p>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm onMouseEnter / onMouseLeave</h4>
+                        <div class="hover-box" id="hoverBox" onmouseenter="demoMouseEnter()" onmouseleave="demoMouseLeave()">
+                            <span><i class="fas fa-mouse"></i> Hover vào tôi!</span>
+                        </div>
+                        <div class="result" id="mouseResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="mouseResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: SỰ KIỆN BÀN PHÍM -->
+                <section id="keyboard" class="section">
+                    <h2><i class="fas fa-keyboard"></i> 7) Sự kiện bàn phím: onKeyDown, onKeyUp, onKeyPress</h2>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;input onKeyDown={handleKeyDown} /&gt;
+                    </div>
+
+                    <h4>Ví dụ:</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        <span class="keyword">function</span> handleKeyDown(e) {<br>
+                        &nbsp;&nbsp;console.log(<span class="string">"Phím vừa bấm:"</span>, e.key);<br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (e.key === <span class="string">"Enter"</span>) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">"Người dùng nhấn Enter"</span>);<br>
+                        &nbsp;&nbsp;}<br>
+                        }<br>
+                        <br>
+                        &lt;input type=<span class="string">"text"</span> onKeyDown={handleKeyDown} /&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li><strong>e.key</strong> là tên phím (vd: "Enter", "a", "ArrowUp").</li>
+                        <li>Thường dùng để bắt Enter, Esc, arrow keys,...</li>
+                    </ul>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm onKeyDown</h4>
+                        <div class="input-group">
+                            <label for="keyInput"><i class="fas fa-keyboard"></i> Nhập và xem phím:</label>
+                            <input type="text" id="keyInput" placeholder="Nhập và xem phím..." onkeydown="demoKeyDown(event)">
+                        </div>
+                        <div class="result" id="keyResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="keyResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 8: TRUY XUẤT EVENT KHI DÙNG ARROW WRAPPER -->
+                <section id="event-arrow" class="section">
+                    <h2><i class="fas fa-code-branch"></i> 8) Truy xuất event khi dùng arrow wrapper</h2>
+
+                    <h3>Cú pháp:</h3>
+                    <p>Nếu dùng arrow wrapper và cần event, bạn làm:</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span><i class="fas fa-code"></i> Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button>
+                        </div>
+                        &lt;button onClick={(e) =&gt; handleSomething(e, <span class="string">"arg"</span>)}&gt;Click&lt;/button&gt;<br>
+                        <br>
+                        <span class="keyword">function</span> handleSomething(e, name) {<br>
+                        &nbsp;&nbsp;e.preventDefault();<br>
+                        &nbsp;&nbsp;console.log(name, e.type);<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <p>bạn vẫn nhận event e bình thường trong arrow, và có thể truyền event vào hàm gọi tiếp.</p>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm event + tham số</h4>
+                        <div class="input-group">
+                            <label for="eventParamInput"><i class="fas fa-tag"></i> Nhập tham số:</label>
+                            <input type="text" id="eventParamInput" value="Hello">
+                        </div>
+                        <div class="demo-box">
+                            <button class="btn btn-warning" onclick="demoEventWithParam(event)"><i class="fas fa-bolt"></i> Click với event + tham số</button>
+                        </div>
+                        <div class="result" id="eventParamResult">
+                            <strong><i class="fas fa-bell"></i> Kết quả:</strong>
+                            <div class="result-content" id="eventParamResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 9: LỖI THƯỜNG GẶP -->
+                <section id="errors" class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> 9) Một số lỗi thường gặp & cách khắc phục</h2>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-times-circle" style="color: #e74c3c;"></i> Sai: onClick={handleClick()}</h4>
+                        <p>→ gọi ngay khi render.</p>
+                        <h4><i class="fas fa-check-circle" style="color: #27ae60;"></i> Sửa: onClick={handleClick} hoặc onClick={() => handleClick()}</h4>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-times-circle" style="color: #e74c3c;"></i> Muốn truyền tham số: onClick={handleClick(arg)}</h4>
+                        <p>→ sai, gọi ngay khi render.</p>
+                        <h4><i class="fas fa-check-circle" style="color: #27ae60;"></i> Sửa: dùng arrow: onClick={() => handleClick(arg)} hoặc factory onClick={makeHandler(arg)}</h4>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-check-circle" style="color: #27ae60;"></i> Cần event + tham số: onClick={(e) => handleClick(e, arg)}</h4>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-question-circle"></i> Không muốn tạo hàm mới mỗi render?</h4>
+                        <p>có thể define handler ngoài JSX, hoặc dùng useCallback (liên quan state/hooks, học sau).</p>
+                    </div>
+
+                    <h3>Tổng kết các lỗi thường gặp:</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-times-circle"></i> Lỗi sai</th>
+                                    <th><i class="fas fa-check-circle"></i> Cách khắc phục</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>onClick={handleClick()}</code></td>
+                                    <td><code>onClick={handleClick}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>onClick={handleClick(arg)}</code></td>
+                                    <td><code>onClick={() => handleClick(arg)}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>onClick={handleClick}</code> (cần tham số)</td>
+                                    <td><code>onClick={() => handleClick(arg)}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>onClick={(e) => handleClick(arg)}</code> (cần event)</td>
+                                    <td><code>onClick={(e) => handleClick(e, arg)}</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p><i class="fas fa-bolt"></i> Bài 6: Event- GV: Nguyễn Đình Mạnh <i class="fas fa-code"></i></p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng với hiệu ứng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click với hiệu ứng
+                    this.classList.add('active');
+                    
+                    // Thêm hiệu ứng rung nhẹ khi click
+                    this.style.animation = 'none';
+                    this.offsetHeight; // Trigger reflow
+                    this.style.animation = 'slideInLeft 0.3s ease';
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                    
+                    // Cuộn lên đầu section
+                    document.querySelector('.main-content').scrollTop = 0;
+                });
+            });
+        });
+
+        // Hàm copy code với hiệu ứng
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            
+            // Hiệu ứng copy
+            button.innerHTML = '<i class="fas fa-check"></i> Đã copy!';
+            button.style.background = '#27ae60';
+            
+            navigator.clipboard.writeText(text).then(() => {
+                setTimeout(() => {
+                    button.innerHTML = '<i class="far fa-copy"></i> Copy';
+                    button.style.background = '#555';
+                }, 2000);
+            });
+        }
+
+        // Demo onClick với hiệu ứng
+        function demoOnClick() {
+            const result = document.getElementById('onClickResult');
+            const output = document.getElementById('onClickResultContent');
+            
+            result.classList.add('active');
+            output.textContent = '🎯 Bạn vừa click! (Demo onClick)';
+            
+            // Thêm hiệu ứng cho button
+            const btn = event.target;
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Demo với tham số
+        function demoWithParam() {
+            const param = document.getElementById('paramInput').value || 'React';
+            const result = document.getElementById('paramResult');
+            const output = document.getElementById('paramResultContent');
+            
+            result.classList.add('active');
+            output.textContent = `✨ Xin chào, ${param}! (Demo truyền tham số)`;
+        }
+
+        // Demo onChange
+        function demoOnChange() {
+            const input = document.getElementById('onChangeInput');
+            const value = input.value;
+            const result = document.getElementById('onChangeResult');
+            const output = document.getElementById('onChangeResultContent');
+            
+            result.classList.add('active');
+            output.textContent = `📝 Giá trị mới: "${value}"`;
+        }
+
+        // Demo onSubmit
+        function demoOnSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('nameInput').value || 'Không có tên';
+            const email = document.getElementById('emailInput').value || 'Không có email';
+            
+            const result = document.getElementById('onSubmitResult');
+            const output = document.getElementById('onSubmitResultContent');
+            
+            result.classList.add('active');
+            output.textContent = `📨 Form đã gửi!\n👤 Tên: ${name}\n📧 Email: ${email}`;
+            
+            return false;
+        }
+
+        // Demo mouse events
+        function demoMouseEnter() {
+            const box = document.getElementById('hoverBox');
+            box.classList.add('hovered');
+            box.innerHTML = '<span><i class="fas fa-smile"></i> Đang hover!</span>';
+            
+            const result = document.getElementById('mouseResult');
+            const output = document.getElementById('mouseResultContent');
+            
+            result.classList.add('active');
+            output.textContent = '🐭 onMouseEnter: Chuột vừa đi vào element';
+        }
+
+        function demoMouseLeave() {
+            const box = document.getElementById('hoverBox');
+            box.classList.remove('hovered');
+            box.innerHTML = '<span><i class="fas fa-mouse"></i> Hover vào tôi!</span>';
+            
+            const result = document.getElementById('mouseResult');
+            const output = document.getElementById('mouseResultContent');
+            
+            result.classList.add('active');
+            output.textContent = output.textContent + '\n🐭 onMouseLeave: Chuột vừa rời khỏi element';
+        }
+
+        // Demo key events
+        function demoKeyDown(event) {
+            const key = event.key;
+            const result = document.getElementById('keyResult');
+            const output = document.getElementById('keyResultContent');
+            
+            result.classList.add('active');
+            
+            let message = `⌨️ Phím vừa bấm: "${key}"\n`;
+            message += `🔢 Mã phím: ${event.code}\n`;
+            
+            if (key === 'Enter') {
+                message += '⏎ Bạn vừa nhấn Enter!';
+            } else if (key === 'Escape') {
+                message += '⎋ Bạn vừa nhấn Escape!';
+            } else if (key.startsWith('Arrow')) {
+                message += '⬆️ Bạn vừa nhấn phím mũi tên!';
+            } else if (key === ' ') {
+                message += '␣ Bạn vừa nhấn Space!';
+            }
+            
+            output.textContent = message;
+        }
+
+        // Demo event + param
+        function demoEventWithParam(event) {
+            const param = document.getElementById('eventParamInput').value || 'Hello';
+            const result = document.getElementById('eventParamResult');
+            const output = document.getElementById('eventParamResultContent');
+            
+            result.classList.add('active');
+            
+            let message = `🎁 Tham số: "${param}"\n`;
+            message += `📌 Loại event: ${event.type}\n`;
+            message += `📍 Tọa độ: (${event.clientX}, ${event.clientY})`;
+            
+            output.textContent = message;
+        }
+    </script>
+</body>
+
+</html>

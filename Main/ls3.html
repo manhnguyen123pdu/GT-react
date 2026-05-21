@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUỔI 3: PROPS TRONG REACT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+ @media (max-width: 1400px) {
+      .sidebar {
+            height: 78vh;
+      }
+ }
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-code-branch"></i> BÀI 3: PROPS TRONG REACT</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#intro" class="nav-link active"><i class="fas fa-home"></i> Giới thiệu về Props</a></li>
+                    <li class="nav-item"><a href="#basic-syntax" class="nav-link"><i class="fas fa-code"></i> Cú pháp cơ bản</a></li>
+                    <li class="nav-item"><a href="#data-types" class="nav-link"><i class="fas fa-database"></i> Truyền các kiểu dữ liệu</a></li>
+                    <li class="nav-item"><a href="#functional-components" class="nav-link"><i class="fas fa-cube"></i> Props với Functional Components</a></li>
+                    <li class="nav-item"><a href="#default-props" class="nav-link"><i class="fas fa-check-circle"></i> Default Props</a></li>
+                    <li class="nav-item"><a href="#function-props" class="nav-link"><i class="fas fa-function"></i> Truyền hàm qua Props</a></li>
+                    <li class="nav-item"><a href="#component-props" class="nav-link"><i class="fas fa-layer-group"></i> Truyền Component qua Props</a></li>
+                    <li class="nav-item"><a href="#spread-operator" class="nav-link"><i class="fas fa-ellipsis-h"></i> Spread Operator</a></li>
+                    <li class="nav-item"><a href="#destructuring" class="nav-link"><i class="fas fa-box-open"></i> Destructuring Props</a></li>
+                    <li class="nav-item"><a href="#best-practices" class="nav-link"><i class="fas fa-star"></i> Best Practices</a></li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN GIỚI THIỆU VỀ PROPS -->
+                <section id="intro" class="section active">
+                    <h2><i class="fas fa-home"></i> 1. Giới thiệu về Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Props (Properties) là cơ chế trong React để truyền dữ liệu từ Component cha (Parent) xuống Component con (Child).</p>
+                    <p>Props chỉ đọc (read-only), không thể thay đổi trực tiếp trong component con.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Component cha</span><br>
+                        &lt;Component propName={propValue} /&gt;<br>
+                        <br>
+                        <span class="comment">// Component con</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{props.propName}&lt;/div&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Props được truyền từ component cha sang component con thông qua các attribute giống như HTML</li>
+                        <li>Component con nhận props dưới dạng một object (thường đặt tên là props)</li>
+                        <li>Props là immutable (không thể thay đổi) trong component con</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Component cha</span><br>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;Welcome name=<span class="string">"Nguyễn Văn A"</span> age={25} /&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Component con</span><br>
+                        <span class="keyword">function</span> Welcome(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;h1&gt;Xin chào, {props.name}! Bạn {props.age} tuổi.&lt;/h1&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Kết quả:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Kết quả</span>
+                        </div>
+                        Xin chào, Nguyễn Văn A! Bạn 25 tuổi.
+                    </div>
+                </section>
+
+                <!-- PHẦN CÚ PHÁP CƠ BẢN -->
+                <section id="basic-syntax" class="section">
+                    <h2><i class="fas fa-code"></i> 2. Cú pháp cơ bản</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Bạn có thể truyền nhiều props vào cùng một component để gửi nhiều dữ liệu cùng lúc.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Truyền props</span><br>
+                        &lt;Component prop1={value1} prop2={value2} /&gt;<br>
+                        <br>
+                        <span class="comment">// Nhận props trong functional component</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{props.prop1} {props.prop2}&lt;/div&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Props được truyền dưới dạng các attribute trong JSX</li>
+                        <li>Giá trị có thể là string (dùng nháy kép), biến, số, hoặc biểu thức (dùng ngoặc nhọn)</li>
+                        <li>Component con nhận tất cả props dưới dạng một object</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Component cha</span><br>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> userName = <span class="string">"Mai"</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> userAge = 30;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;UserInfo <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name={userName} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;age={userAge} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;isStudent={false}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Component con</span><br>
+                        <span class="keyword">function</span> UserInfo(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tên: {props.name}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tuổi: {props.age}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Học sinh: {props.isStudent ? <span class="string">"Có"</span> : <span class="string">"Không"</span>}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN TRUYỀN CÁC KIỂU DỮ LIỆU KHÁC NHAU -->
+                <section id="data-types" class="section">
+                    <h2><i class="fas fa-database"></i> 3. Truyền các kiểu dữ liệu khác nhau</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Props trong React có thể nhận nhiều kiểu dữ liệu khác nhau.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// String</span><br>
+                        &lt;Component text=<span class="string">"Hello"</span> /&gt;<br>
+                        <br>
+                        <span class="comment">// Number</span><br>
+                        &lt;Component count={42} /&gt;<br>
+                        <br>
+                        <span class="comment">// Boolean</span><br>
+                        &lt;Component isActive={true} /&gt;<br>
+                        <br>
+                        <span class="comment">// Array</span><br>
+                        &lt;Component items={[1, 2, 3]} /&gt;<br>
+                        <br>
+                        <span class="comment">// Object</span><br>
+                        &lt;Component user={{name: <span class="string">"John"</span>, age: 25}} /&gt;<br>
+                        <br>
+                        <span class="comment">// Function</span><br>
+                        &lt;Component onClick={() =&gt; console.log(<span class="string">"Clicked"</span>)} /&gt;<br>
+                        <br>
+                        <span class="comment">// Element</span><br>
+                        &lt;Component icon={&lt;span&gt;★&lt;/span&gt;} /&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>String: có thể truyền trực tiếp trong nháy kép</li>
+                        <li>Các kiểu khác: cần đặt trong cặp ngoặc nhọn {}</li>
+                        <li>Có thể truyền bất kỳ kiểu dữ liệu JavaScript nào</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> DataTypesDemo() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;DisplayData<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"Trần Văn B"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score={95}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;passed={true}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hobbies={[<span class="string">"Đọc sách"</span>, <span class="string">"Bơi lội"</span>, <span class="string">"Nấu ăn"</span>]}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;address={{ city: <span class="string">"Hà Nội"</span>, district: <span class="string">"Cầu Giấy"</span> }}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onButtonClick={() =&gt; alert(<span class="string">"Xin chào!"</span>)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;badge={&lt;span style={{color: <span class="string">"red"</span>}}&gt;HOT&lt;/span&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> DisplayData(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tên: {props.name}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Điểm: {props.score}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Đỗ: {props.passed ? <span class="string">"Có"</span> : <span class="string">"Không"</span>}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Sở thích: {props.hobbies.join(<span class="string">", "</span>)}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Địa chỉ: {props.address.city}, {props.address.district}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={props.onButtonClick}&gt;Click me&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Nhãn: {props.badge}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN PROPS VỚI FUNCTIONAL COMPONENTS -->
+                <section id="functional-components" class="section">
+                    <h2><i class="fas fa-cube"></i> 4. Props với Functional Components</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Cách nhận và sử dụng props trong functional components.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Cách 1: Sử dụng tham số props</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{props.value}&lt;/div&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 2: Destructuring ngay trong tham số</span><br>
+                        <span class="keyword">function</span> Component({ value }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{value}&lt;/div&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 3: Destructuring trong function body</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { value } = props;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{value}&lt;/div&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Functional component nhận props làm tham số đầu vào</li>
+                        <li>Có thể destructure props ngay trong tham số hoặc trong thân hàm</li>
+                        <li>Destructuring giúp code rõ ràng và ngắn gọn hơn</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ProductCard <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"iPhone 13"</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;price={23000000} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;discount={10} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inStock={true}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 1: Dùng trực tiếp object props</span><br>
+                        <span class="keyword">function</span> ProductCard(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span class="string">"card"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{props.name}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giá gốc: {props.price} VNĐ&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giảm: {props.discount}%&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giá sau giảm: {props.price * (100 - props.discount) / 100} VNĐ&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tình trạng: {props.inStock ? <span class="string">"Còn hàng"</span> : <span class="string">"Hết hàng"</span>}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 2: Destructuring trong tham số</span><br>
+                        <span class="keyword">function</span> ProductCard({ name, price, discount, inStock }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div className=<span class="string">"card"</span>&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;{name}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giá gốc: {price} VNĐ&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giảm: {discount}%&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Giá sau giảm: {price * (100 - discount) / 100} VNĐ&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tình trạng: {inStock ? <span class="string">"Còn hàng"</span> : <span class="string">"Hết hàng"</span>}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN DEFAULT PROPS -->
+                <section id="default-props" class="section">
+                    <h2><i class="fas fa-check-circle"></i> 5. Default Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Default Props cho phép thiết lập giá trị mặc định cho props khi chúng không được truyền vào.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Cách 1: Sử dụng default parameters</span><br>
+                        <span class="keyword">function</span> Component({ prop = defaultValue }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{prop}&lt;/div&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 2: Gán defaultProps</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{props.prop}&lt;/div&gt;;<br>
+                        }<br>
+                        <br>
+                        Component.defaultProps = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;prop: defaultValue<br>
+                        };
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Đảm bảo component vẫn hoạt động ngay cả khi không nhận được props</li>
+                        <li>Có thể sử dụng cú pháp default parameters ES6 hoặc thuộc tính defaultProps</li>
+                        <li>Giá trị mặc định chỉ được sử dụng khi prop là undefined</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Greeting name=<span class="string">"Mai"</span> /&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Greeting /&gt; <span class="comment">{/* Không truyền name */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 1: Sử dụng default parameters</span><br>
+                        <span class="keyword">function</span> Greeting({ name = <span class="string">"Khách"</span> }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;h2&gt;Xin chào, {name}!&lt;/h2&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Cách 2: Sử dụng defaultProps</span><br>
+                        <span class="keyword">function</span> Greeting(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;h2&gt;Xin chào, {props.name}!&lt;/h2&gt;;<br>
+                        }<br>
+                        <br>
+                        Greeting.defaultProps = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">"Khách"</span><br>
+                        };
+                    </div>
+                </section>
+
+                <!-- PHẦN TRUYỀN HÀM QUA PROPS -->
+                <section id="function-props" class="section">
+                    <h2><i class="fas fa-function"></i> 8. Truyền hàm qua Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Truyền hàm từ component cha xuống component con thông qua props.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Component cha</span><br>
+                        <span class="keyword">function</span> Parent() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handleEvent = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý sự kiện</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;Child onEvent={handleEvent} /&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Component con</span><br>
+                        <span class="keyword">function</span> Child({ onEvent }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;button onClick={onEvent}&gt;Click me&lt;/button&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Cho phép component con tương tác với component cha</li>
+                        <li>Component cha định nghĩa hàm xử lý, component con gọi hàm</li>
+                        <li>Giúp duy trì luồng dữ liệu một chiều từ trên xuống</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> increment = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> decrement = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(count - 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> reset = () =&gt; {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(0);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Bộ đếm: {count}&lt;/h1&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ControlButtons <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onIncrement={increment} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onDecrement={decrement} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onReset={reset}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <span class="keyword">function</span> ControlButtons({ onIncrement, onDecrement, onReset }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={onIncrement}&gt;+&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={onDecrement}&gt;-&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={onReset}&gt;Reset&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN TRUYỀN COMPONENT QUA PROPS -->
+                <section id="component-props" class="section">
+                    <h2><i class="fas fa-layer-group"></i> 9. Truyền Component qua Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Truyền một component như một prop đến component khác.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> Parent() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;Child icon={&lt;IconComponent /&gt;} /&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> Child({ icon }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{icon} Nội dung&lt;/div&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Cho phép truyền component như một prop</li>
+                        <li>Tăng tính linh hoạt và khả năng tái sử dụng</li>
+                        <li>Thường được sử dụng trong các component layout hoặc container</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Card <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;title=<span class="string">"Thông báo"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;content=<span class="string">"Đây là nội dung thông báo quan trọng."</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;icon={&lt;AlertIcon /&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;actionButton={&lt;Button&gt;Xác nhận&lt;/Button&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Card <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;title=<span class="string">"Cảnh báo"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;content=<span class="string">"Hãy kiểm tra lại thông tin."</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;icon={&lt;WarningIcon /&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;actionButton={&lt;Button&gt;Sửa lại&lt;/Button&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> Card({ title, content, icon, actionButton }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &lt;div style={{ border: <span class="string">'1px solid #ddd'</span>, padding: <span class="string">'16px'</span>,<br>
+                        &nbsp;margin: <span class="string">'10px'</span>, borderRadius: <span class="string">'8px'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div style={{ display: <span class="string">'flex'</span>, alignItems: <span class="string">'center'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div style={{ marginRight: <span class="string">'10px'</span> }}&gt;{icon}&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3 style={{ margin: 0 }}&gt;{title}&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{content}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div style={{ textAlign: <span class="string">'right'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{actionButton}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Các component icon</span><br>
+                        <span class="keyword">function</span> AlertIcon() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;span style={{ color: <span class="string">'blue'</span>, fontSize: <span class="string">'24px'</span> }}&gt;ℹ️&lt;/span&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> WarningIcon() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;span style={{ color: <span class="string">'orange'</span>, fontSize: <span class="string">'24px'</span> }}&gt;⚠️&lt;/span&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> Button({ children }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button style={{ <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">'8px 16px'</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor: <span class="string">'#007bff'</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: <span class="string">'white'</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span class="string">'none'</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span class="string">'4px'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor: <span class="string">'pointer'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{children}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN SPREAD OPERATOR VỚI PROPS -->
+                <section id="spread-operator" class="section">
+                    <h2><i class="fas fa-ellipsis-h"></i> 10. Spread Operator với Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Sử dụng spread operator (...) để truyền nhiều props một cách ngắn gọn.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> props = { prop1: value1, prop2: value2 };<br>
+                        &lt;Component {...props} /&gt;
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Spread operator cho phép trải rộng các thuộc tính của object thành các prop riêng lẻ</li>
+                        <li>Hữu ích khi truyền nhiều props hoặc khi props được xác định động</li>
+                        <li>Có thể kết hợp với các props khác</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> user = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">"Lê Thị C"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;age: 28,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">"lethic@example.com"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;avatar: <span class="string">"https://example.com/avatar.jpg"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;role: <span class="string">"admin"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> additionalProps = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onEdit: () =&gt; alert(<span class="string">"Chỉnh sửa thông tin"</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onDelete: () =&gt; alert(<span class="string">"Xóa người dùng"</span>),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;showActions: true<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;UserProfile {...user} {...additionalProps} /&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">function</span> UserProfile({ name, age, email, avatar, role, onEdit, onDelete, showActions }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &lt;div style={{ padding: <span class="string">'16px'</span>, border: <span class="string">'1px solid #eee'</span>, <br>
+                        borderRadius: <span class="string">'8px'</span>, maxWidth: <span class="string">'300px'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;img <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;src={avatar} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alt={name} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ width: <span class="string">'100px'</span>, height: <span class="string">'100px'</span>, borderRadius: <span class="string">'50%'</span>, objectFit: <span class="string">'cover'</span> }}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2&gt;{name}&lt;/h2&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tuổi: {age}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Email: {email}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Vai trò: {role}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{showActions &amp;&amp; (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div style={{ marginTop: <span class="string">'16px'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={onEdit} style={{ marginRight: <span class="string">'8px'</span> }}&gt;Sửa&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick={onDelete}&gt;Xóa&lt;/button&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN DESTRUCTURING PROPS -->
+                <section id="destructuring" class="section">
+                    <h2><i class="fas fa-box-open"></i> 12. Destructuring Props</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Destructuring assignment là cú pháp JavaScript cho phép trích xuất các thuộc tính từ object.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cú pháp</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Destructuring trong tham số</span><br>
+                        <span class="keyword">function</span> Component({ prop1, prop2 }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{prop1} {prop2}&lt;/div&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Destructuring trong thân hàm</span><br>
+                        <span class="keyword">function</span> Component(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { prop1, prop2 } = props;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;div&gt;{prop1} {prop2}&lt;/div&gt;;<br>
+                        }
+                    </div>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Làm code ngắn gọn và dễ đọc hơn</li>
+                        <li>Tránh lặp lại props. nhiều lần, có thể kết hợp với default values</li>
+                    </ul>
+
+                    <h3>Ví dụ:</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> App() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> product = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id: 1,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">"Laptop Dell XPS 13"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;price: 29990000,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description: <span class="string">"Laptop cao cấp với màn hình cảm ứng"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inStock: true,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;specifications: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu: <span class="string">"Intel Core i7"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ram: <span class="string">"16GB"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;storage: <span class="string">"512GB SSD"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display: <span class="string">"13.4 inch"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> &lt;ProductDetail {...product} /&gt;;<br>
+                        }<br>
+                        <br>
+                        <span class="comment">// Destructuring chi tiết với giá trị mặc định</span><br>
+                        <span class="keyword">function</span> ProductDetail({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;price,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;description,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;inStock = false,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;specifications: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cpu = <span class="string">"Không xác định"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ram = <span class="string">"Không xác định"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;storage = <span class="string">"Không xác định"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display = <span class="string">"Không xác định"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;} = {}<br>
+                        }) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div style={{ padding: <span class="string">'20px'</span>, fontFamily: <span class="string">'Arial, sans-serif'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;{name}&lt;/h1&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p style={{ fontSize: <span class="string">'24px'</span>, color: <span class="string">'green'</span>, fontWeight: <span class="string">'bold'</span> }}&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{price.toLocaleString(<span class="string">'vi-VN'</span>)} VNĐ<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;{description}&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Tình trạng: {inStock ? <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span style={{color: <span class="string">'green'</span>}}&gt;Còn hàng&lt;/span&gt; : <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span style={{color: <span class="string">'red'</span>}}&gt;Hết hàng&lt;/span&gt;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/p&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3&gt;Thông số kỹ thuật:&lt;/h3&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;CPU: {cpu}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;RAM: {ram}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;Ổ cứng: {storage}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;li&gt;Màn hình: {display}&lt;/li&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ul&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN BEST PRACTICES -->
+                <section id="best-practices" class="section">
+                    <h2><i class="fas fa-star"></i> 13. Best Practices</h2>
+
+                    <h3>Định nghĩa:</h3>
+                    <p>Các nguyên tắc và hướng dẫn tốt nhất khi làm việc với props trong React.</p>
+
+                    <h3>Cú pháp:</h3>
+                    <p>Không có cú pháp cụ thể, mà là các nguyên tắc thiết kế.</p>
+
+                    <h3>Giải thích:</h3>
+                    <ul>
+                        <li>Đặt tên props rõ ràng, mô tả đúng mục đích</li>
+                        <li>Sử dụng default props cho giá trị mặc định</li>
+                        <li>Tránh truyền quá nhiều props (xem xét tách component)</li>
+                        <li>Sử dụng destructuring để code rõ ràng hơn</li>
+                    </ul>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Giáo trình React - Bài 3: Props &copy; GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click
+                    this.classList.add('active');
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

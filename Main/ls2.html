@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUỔI 2: JSX, COMPONENT TRONG REACT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+       <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+ @media (max-width: 1400px) {
+      .sidebar {
+            height: 78vh;
+      }
+ }
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-react"></i> BUỔI 2: JSX, COMPONENT TRONG REACT</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#intro" class="nav-link active"><i class="fas fa-home"></i> Giới thiệu</a></li>
+                    <li class="nav-item"><a href="#jsx-definition" class="nav-link"><i class="fab fa-js"></i> JSX trong React</a></li>
+                    <li class="nav-item"><a href="#jsx-rules" class="nav-link"><i class="fas fa-rules"></i> Quy tắc JSX</a></li>
+                    <li class="nav-item"><a href="#jsx-styling" class="nav-link"><i class="fas fa-paint-brush"></i> JSX với Styling</a></li>
+                    <li class="nav-item"><a href="#function-component" class="nav-link"><i class="fas fa-function"></i> Function Component</a></li>
+                    <li class="nav-item"><a href="#nested-component" class="nav-link"><i class="fas fa-layer-group"></i> Nested Component</a></li>
+                    <li class="nav-item"><a href="#class-component" class="nav-link"><i class="fas fa-code-branch"></i> Class Component</a></li>
+                    <li class="nav-item"><a href="#comparison" class="nav-link"><i class="fas fa-balance-scale"></i> So sánh Component</a></li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN GIỚI THIỆU -->
+                <section id="intro" class="section active">
+                    <h2><i class="fas fa-home"></i> GIỚI THIỆU VỀ JSX VÀ COMPONENT</h2>
+
+                    <h3>1. JSX trong React</h3>
+                    <p><strong>Định nghĩa</strong></p>
+                    <p>JSX (JavaScript XML) là cú pháp mở rộng của JavaScript.</p>
+                    <p>Cho phép viết code gần giống HTML trong file .js hoặc .jsx.</p>
+                    <p>JSX không phải HTML thật, khi chạy sẽ được React biên dịch thành React.createElement().</p>
+
+                    <h4>Mục đích</h4>
+                    <ul>
+                        <li>Viết giao diện UI trực quan hơn.</li>
+                        <li>Kết hợp HTML + JavaScript trong cùng một file.</li>
+                        <li>Dễ học, dễ đọc, dễ bảo trì.</li>
+                        <li>Giúp React quản lý DOM hiệu quả hơn.</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4><i class="fas fa-info-circle"></i> Lưu ý quan trọng</h4>
+                        <p>JSX là một trong những tính năng cốt lõi của React, giúp việc xây dựng giao diện trở nên trực quan và dễ dàng hơn. Hiểu rõ JSX và Component sẽ giúp bạn phát triển ứng dụng React hiệu quả.</p>
+                    </div>
+                </section>
+
+                <!-- PHẦN JSX TRONG REACT -->
+                <section id="jsx-definition" class="section">
+                    <h2><i class="fab fa-js"></i> JSX TRONG REACT</h2>
+
+                    <h3>1. JSX trong React</h3>
+                    <p><strong>Định nghĩa</strong></p>
+                    <p>JSX (JavaScript XML) là cú pháp mở rộng của JavaScript.</p>
+                    <p>Cho phép viết code gần giống HTML trong file .js hoặc .jsx.</p>
+                    <p>JSX không phải HTML thật, khi chạy sẽ được React biên dịch thành React.createElement().</p>
+
+                    <h4>Mục đích</h4>
+                    <ul>
+                        <li>Viết giao diện UI trực quan hơn.</li>
+                        <li>Kết hợp HTML + JavaScript trong cùng một file.</li>
+                        <li>Dễ học, dễ đọc, dễ bảo trì.</li>
+                        <li>Giúp React quản lý DOM hiệu quả hơn.</li>
+                    </ul>
+
+                    <h4>Cú pháp</h4>
+                    <p><strong>Không dùng JSX:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>WithoutJSX.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> element = React.createElement(<br>
+                        &nbsp;&nbsp;<span class="string">'h1'</span>,<br>
+                        &nbsp;&nbsp;{ className: <span class="string">'title'</span> },<br>
+                        &nbsp;&nbsp;<span class="string">'Hello React'</span><br>
+                        );
+                    </div>
+
+                    <p><strong>Dùng JSX:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>WithJSX.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> element = <span class="string">&lt;h1 className="title"&gt;Hello React&lt;/h1&gt;</span>;
+                    </div>
+
+                    <h4>Giải thích cú pháp</h4>
+                    <ul>
+                        <li><strong>&lt;h1&gt;</strong> → thẻ HTML, nhưng React sẽ chuyển sang React.createElement("h1", {...}).</li>
+                        <li><strong>className="title"</strong> → thay cho class trong HTML, vì JSX dùng camelCase.</li>
+                        <li><strong>"Hello React"</strong> → nội dung hiển thị trong thẻ.</li>
+                        <li><strong>{}</strong> → dùng để nhúng biểu thức JavaScript vào JSX.</li>
+                    </ul>
+
+                    <h4>Ví dụ</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h1&gt;Xin chào, tôi là React&lt;/h1&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <h4>Kết quả</h4>
+                    <div class="react-component-preview">
+                        <div class="preview-box">
+                            <h1>Xin chào, tôi là React</h1>
+                        </div>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm JSX</h4>
+                        <div class="input-group">
+                            <label for="jsxMessage">Nhập nội dung:</label>
+                            <input type="text" id="jsxMessage" value="Xin chào, tôi là React">
+                        </div>
+                        <button class="btn" onclick="testJSX()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="jsxResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="jsxResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN QUY TẮC JSX -->
+                <section id="jsx-rules" class="section">
+                    <h2><i class="fas fa-rules"></i> QUY TẮC JSX</h2>
+
+                    <h3>2. Quy tắc JSX</h3>
+                    <p><strong>Định nghĩa</strong></p>
+                    <p>JSX có một số quy tắc riêng để tránh lỗi khi biên dịch.</p>
+
+                    <h4>Mục đích</h4>
+                    <p>Đảm bảo code React chặt chẽ, rõ ràng, dễ bảo trì.</p>
+
+                    <h4>a) Phải có một thẻ cha bao bọc</h4>
+                    <p><strong>Cú pháp sai :</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>WrongSyntax.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;<span class="string">&lt;h1&gt;Tiêu đề&lt;/h1&gt;</span><br>
+                        &nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung&lt;/p&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>Cú pháp đúng :</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>CorrectSyntax.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h1&gt;Tiêu đề&lt;/h1&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>Có thể dùng &lt;&gt; &lt;/&gt; (Fragment) thay cho &lt;div&gt;.</strong></p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FragmentSyntax.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;<span class="string">&lt;&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h1&gt;Tiêu đề&lt;/h1&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;<span class="string">&lt;/&gt;</span><br>
+                        );
+                    </div>
+
+                    <h4>b) Thuộc tính viết theo camelCase</h4>
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>CamelCaseProps.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="string">&lt;div onClick={handleClick} className="box"&gt;&lt;/div&gt;</span>
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>class → className</li>
+                        <li>for → htmlFor</li>
+                        <li>onclick → onClick</li>
+                    </ul>
+
+                    <h4>c) Nhúng JavaScript vào JSX</h4>
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>EmbedJS.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="string">&lt;h2&gt;Xin chào, {name}&lt;/h2&gt;</span>
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <p>{} dùng để nhúng biểu thức JS: biến, hàm, toán tử.</p>
+
+                    <p><strong>Ví dụ:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>EmbedJSExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> name = <span class="string">"Minh"</span>;<br>
+                        <span class="keyword">const</span> age = 22;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;p&gt;{name} năm nay {age} tuổi&lt;/p&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <h4>d) Biểu thức điều kiện</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ConditionalJSX.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        {isLogin ? <span class="string">&lt;p&gt;Chào mừng&lt;/p&gt;</span> : <span class="string">&lt;button&gt;Đăng nhập&lt;/button&gt;</span>}
+                    </div>
+
+                    <p><strong>Giải thích cú pháp</strong></p>
+                    <ul>
+                        <li>condition: biểu thức logic, trả về true hoặc false.</li>
+                        <li>Nếu condition = true → React render JSX_if_true.</li>
+                        <li>Nếu condition = false → React render JSX_if_false.</li>
+                        <li>Dấu {} dùng để nhúng biểu thức JS vào JSX.</li>
+                    </ul>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm quy tắc JSX</h4>
+                        <div class="input-group">
+                            <label for="userName">Nhập tên:</label>
+                            <input type="text" id="userName" value="Minh">
+                        </div>
+                        <div class="input-group">
+                            <label for="userAge">Nhập tuổi:</label>
+                            <input type="number" id="userAge" value="22">
+                        </div>
+                        <div class="input-group">
+                            <label for="isLoggedIn">Trạng thái đăng nhập:</label>
+                            <select id="isLoggedIn">
+                                <option value="true">Đã đăng nhập</option>
+                                <option value="false">Chưa đăng nhập</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="testJSXRules()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="jsxRulesResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="jsxRulesResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN JSX VỚI STYLING -->
+                <section id="jsx-styling" class="section">
+                    <h2><i class="fas fa-paint-brush"></i> JSX VỚI STYLING</h2>
+
+                    <h3>3. JSX với Styling</h3>
+                    <p><strong>1. Định nghĩa</strong></p>
+                    <p>Styling trong JSX là cách định dạng giao diện cho component/HTML element.</p>
+                    <p>Có nhiều cách: CSS file, inline style, CSS Module, hoặc Styled Components.</p>
+
+                    <h4>2. Mục đích</h4>
+                    <ul>
+                        <li>Tạo giao diện đẹp mắt, trực quan.</li>
+                        <li>Dễ thay đổi dynamic style dựa trên trạng thái (JS logic).</li>
+                        <li>Cho phép tái sử dụng component với nhiều kiểu style khác nhau.</li>
+                    </ul>
+
+                    <h4>3. Các cách Styling trong JSX</h4>
+                    
+                    <h5>a) CSS file truyền thống</h5>
+                    <p><strong>Cú pháp nhúng file CSS:</strong></p>
+                    <p>Tạo file style.css trong dự án React</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>style.css</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        .box {<br>
+                        &nbsp;&nbsp;color: white;<br>
+                        &nbsp;&nbsp;background-color: green;<br>
+                        &nbsp;&nbsp;padding: 10px;<br>
+                        &nbsp;&nbsp;font-size: 18px;<br>
+                        }
+                    </div>
+
+                    <p><strong>Nhúng vào component:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> <span class="string">'./style.css'</span>; <span class="comment">// nhúng file CSS</span><br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;div className="box"&gt;Xin chào React&lt;/div&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>import './style.css' → Webpack/CRA sẽ bundle CSS vào project.</li>
+                        <li>className="box" → áp dụng style từ CSS</li>
+                    </ul>
+
+                    <h5>b) Inline style</h5>
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>InlineStyle.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="string">&lt;div style={{ color: 'red', fontSize: '24px', padding: '10px' }}&gt; Hello React &lt;/div&gt;</span>
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>style nhận object JS.</li>
+                        <li>Key viết camelCase (fontSize, backgroundColor).</li>
+                        <li>Value là string hoặc số (px mặc định).</li>
+                    </ul>
+
+                    <p><strong>Kết quả:</strong></p>
+                    <p>Text màu đỏ, cỡ chữ 24px, padding 10px.</p>
+
+                    <h5>c) Dynamic style (theo biến hoặc state)</h5>
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DynamicStyle.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> isError = <span class="keyword">true</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> styleObj = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: isError ? <span class="string">'red'</span> : <span class="string">'green'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight: <span class="string">'bold'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;p style={styleObj}&gt;Thông báo trạng thái&lt;/p&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>isError → điều kiện thay đổi màu text.</li>
+                        <li>Có thể kết hợp nhiều logic JS để tạo style động.</li>
+                    </ul>
+
+                    <p><strong>Kết quả:</strong></p>
+                    <ul>
+                        <li>isError = true → text đỏ.</li>
+                        <li>isError = false → text xanh.</li>
+                    </ul>
+
+                    <h5>d) CSS Module (tách scope style)</h5>
+                    <p>Tạo file App.module.css:</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.module.css</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        .box {<br>
+                        &nbsp;&nbsp;color: white;<br>
+                        &nbsp;&nbsp;background-color: blue;<br>
+                        &nbsp;&nbsp;padding: 10px;<br>
+                        }
+                    </div>
+
+                    <p><strong>Nhúng vào component:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> styles <span class="keyword">from</span> <span class="string">'./App.module.css'</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;div className={styles.box}&gt;CSS Module&lt;/div&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>import styles from './App.module.css' → biến styles chứa mapping class.</li>
+                        <li>styles.box → class box đã được scope riêng, tránh trùng tên.</li>
+                    </ul>
+
+                    <p><strong>Kết quả:</strong></p>
+                    <p>Text màu trắng, nền xanh, padding 10px, chỉ áp dụng trong component này.</p>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Styling</h4>
+                        <div class="input-group">
+                            <label for="styleType">Chọn kiểu style:</label>
+                            <select id="styleType">
+                                <option value="inline">Inline Style</option>
+                                <option value="dynamic">Dynamic Style (theo biến)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="dynamicCondition">Giá trị điều kiện (cho dynamic style):</label>
+                            <select id="dynamicCondition">
+                                <option value="true">True (màu đỏ)</option>
+                                <option value="false">False (màu xanh)</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="testStyling()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="stylingResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="stylingResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN FUNCTION COMPONENT -->
+                <section id="function-component" class="section">
+                    <h2><i class="fas fa-function"></i> FUNCTION COMPONENT</h2>
+
+                    <h3>4. Function Component</h3>
+                    <p><strong>Định nghĩa</strong></p>
+                    <p>Function Component là component được viết bằng hàm JavaScript, trả về JSX để hiển thị UI.</p>
+                    <p>Component này nhận props từ cha, có thể có state (khi dùng Hook).</p>
+                    <p>Là cách viết component phổ biến nhất hiện nay trong React.</p>
+
+                    <h4>Mục đích</h4>
+                    <ul>
+                        <li>Dùng để chia nhỏ UI thành các khối tái sử dụng nhiều lần.</li>
+                        <li>Dễ viết, dễ đọc hơn Class Component.</li>
+                    </ul>
+
+                    <h4>Cú pháp</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FunctionComponent.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ComponentName</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;JSX /&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích cú pháp</strong></p>
+                    <ul>
+                        <li>function ComponentName() → định nghĩa component.</li>
+                        <li>return &lt;JSX /&gt; → JSX sẽ được render ra giao diện.</li>
+                        <li>Tên component phải viết hoa chữ cái đầu.</li>
+                    </ul>
+
+                    <h4>Ví dụ</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Welcome.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Welcome</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h1&gt;Hello, I am a Function Component&lt;/h1&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Function Component</h4>
+                        <div class="input-group">
+                            <label for="componentName">Nhập tên component:</label>
+                            <input type="text" id="componentName" value="Welcome">
+                        </div>
+                        <div class="input-group">
+                            <label for="componentMessage">Nhập nội dung:</label>
+                            <input type="text" id="componentMessage" value="Hello, I am a Function Component">
+                        </div>
+                        <button class="btn" onclick="testFunctionComponent()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="functionComponentResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="functionComponentResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN NESTED COMPONENT -->
+                <section id="nested-component" class="section">
+                    <h2><i class="fas fa-layer-group"></i> NESTED COMPONENT</h2>
+
+                    <h3>5. Nested Component (Component lồng nhau)</h3>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>NestedComponent.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Header /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung chính&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Footer /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Nested Component</h4>
+                        <button class="btn" onclick="testNestedComponent()">
+                            <i class="fas fa-play"></i> Hiển thị cấu trúc
+                        </button>
+                        <div class="result" id="nestedComponentResult">
+                            <strong>Cấu trúc Nested Component:</strong>
+                            <div class="result-content" id="nestedComponentResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN CLASS COMPONENT -->
+                <section id="class-component" class="section">
+                    <h2><i class="fas fa-code-branch"></i> CLASS COMPONENT</h2>
+
+                    <h3>5. Class Component</h3>
+                    <p><strong>Định nghĩa</strong></p>
+                    <p>Component viết bằng class, kế thừa từ React.Component.</p>
+                    <p>Trước đây dùng để quản lý state và lifecycle.</p>
+
+                    <h4>Mục đích</h4>
+                    <p>Dùng khi cần state và lifecycle methods (trước Hook).</p>
+
+                    <h4>5.3 Cú pháp</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ClassComponent.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React, { Component } <span class="keyword">from</span> <span class="string">"react"</span>;<br>
+                        <br>
+                        <span class="keyword">class</span> <span class="class-name">Welcome</span> <span class="keyword">extends</span> Component {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">render</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h1&gt;Hello, {this.props.name}&lt;/h1&gt;</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích</strong></p>
+                    <ul>
+                        <li>class Welcome extends Component → kế thừa React.Component.</li>
+                        <li>render() → trả về JSX.</li>
+                        <li>this.props.name → truy cập props.</li>
+                    </ul>
+
+                    <h4>Ví dụ</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Student.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">class</span> <span class="class-name">Student</span> <span class="keyword">extends</span> Component {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">render</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;p&gt;Xin chào &lt;/p&gt;</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Class Component</h4>
+                        <div class="input-group">
+                            <label for="className">Nhập tên class:</label>
+                            <input type="text" id="className" value="Student">
+                        </div>
+                        <div class="input-group">
+                            <label for="classMessage">Nhập nội dung:</label>
+                            <input type="text" id="classMessage" value="Xin chào">
+                        </div>
+                        <button class="btn" onclick="testClassComponent()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="classComponentResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="classComponentResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN SO SÁNH COMPONENT -->
+                <section id="comparison" class="section">
+                    <h2><i class="fas fa-balance-scale"></i> SO SÁNH FUNCTION VS CLASS COMPONENT</h2>
+
+                    <h3>6. So sánh Function vs Class Component</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Function Component</th>
+                                    <th>Class Component</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cú pháp</strong></td>
+                                    <td>Ngắn gọn</td>
+                                    <td>Dài hơn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>State</strong></td>
+                                    <td>useState</td>
+                                    <td>this.state</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lifecycle</strong></td>
+                                    <td>useEffect</td>
+                                    <td>componentDidMount, componentDidUpdate</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Xu hướng</strong></td>
+                                    <td>Phổ biến</td>
+                                    <td>Ít dùng</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="success-box">
+                        <h4><i class="fas fa-check-circle"></i> Lời khuyên sử dụng:</h4>
+                        <ul>
+                            <li>Dùng <strong>Function Component</strong> cho hầu hết các trường hợp</li>
+                            <li>Dùng <strong>Hooks (useState, useEffect)</strong> để quản lý state và lifecycle</li>
+                            <li><strong>Class Component</strong> chỉ dùng khi cần bảo trì code cũ</li>
+                        </ul>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Giáo trình React - Buổi 2: JSX, Component &copy; GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click
+                    this.classList.add('active');
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Thử nghiệm JSX
+        function testJSX() {
+            const message = document.getElementById('jsxMessage').value || 'Xin chào, tôi là React';
+
+            const result = document.getElementById('jsxResult');
+            const output = document.getElementById('jsxResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== JSX DEMO ===\n\n`;
+            outputText += `// Code JSX:\n`;
+            outputText += `<h1>${message}</h1>\n\n`;
+            outputText += `// Kết quả:\n`;
+            outputText += `${message}\n\n`;
+            outputText += `// Sau khi biên dịch:\n`;
+            outputText += `React.createElement("h1", {}, "${message}")`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm quy tắc JSX
+        function testJSXRules() {
+            const name = document.getElementById('userName').value || 'Minh';
+            const age = parseInt(document.getElementById('userAge').value) || 22;
+            const isLoggedIn = document.getElementById('isLoggedIn').value === 'true';
+
+            const result = document.getElementById('jsxRulesResult');
+            const output = document.getElementById('jsxRulesResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== QUY TẮC JSX DEMO ===\n\n`;
+            outputText += `// 1. Nhúng biến vào JSX:\n`;
+            outputText += `<p>${name} năm nay ${age} tuổi</p>\n`;
+            outputText += `Kết quả: ${name} năm nay ${age} tuổi\n\n`;
+            
+            outputText += `// 2. Biểu thức điều kiện:\n`;
+            outputText += `{isLogin ? <p>Chào mừng</p> : <button>Đăng nhập</button>}\n`;
+            outputText += `isLoggedIn = ${isLoggedIn}\n`;
+            if (isLoggedIn) {
+                outputText += `Kết quả: <p>Chào mừng</p>\n`;
+            } else {
+                outputText += `Kết quả: <button>Đăng nhập</button>\n`;
+            }
+            
+            outputText += `\n// 3. Cú pháp đúng - có thẻ cha bao bọc:\n`;
+            outputText += `<div>\n  <h1>Tiêu đề</h1>\n  <p>Nội dung</p>\n</div>`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Styling
+        function testStyling() {
+            const styleType = document.getElementById('styleType').value;
+            const dynamicCondition = document.getElementById('dynamicCondition').value === 'true';
+
+            const result = document.getElementById('stylingResult');
+            const output = document.getElementById('stylingResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== STYLING DEMO ===\n\n`;
+
+            if (styleType === 'inline') {
+                outputText += `// Inline Style:\n`;
+                outputText += `<div style={{ color: 'red', fontSize: '24px', padding: '10px' }}>\n`;
+                outputText += `  Hello React\n`;
+                outputText += `</div>\n\n`;
+                outputText += `Kết quả: Text màu đỏ, cỡ chữ 24px, padding 10px.`;
+            } else {
+                outputText += `// Dynamic Style:\n`;
+                outputText += `const isError = ${dynamicCondition};\n`;
+                outputText += `const styleObj = {\n`;
+                outputText += `  color: isError ? 'red' : 'green',\n`;
+                outputText += `  fontWeight: 'bold'\n`;
+                outputText += `};\n\n`;
+                outputText += `<p style={styleObj}>Thông báo trạng thái</p>\n\n`;
+                outputText += `isError = ${dynamicCondition} → `;
+                if (dynamicCondition) {
+                    outputText += `text đỏ.`;
+                } else {
+                    outputText += `text xanh.`;
+                }
+            }
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Function Component
+        function testFunctionComponent() {
+            const name = document.getElementById('componentName').value || 'Welcome';
+            const message = document.getElementById('componentMessage').value || 'Hello, I am a Function Component';
+
+            const result = document.getElementById('functionComponentResult');
+            const output = document.getElementById('functionComponentResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== FUNCTION COMPONENT DEMO ===\n\n`;
+            outputText += `// Định nghĩa component:\n`;
+            outputText += `function ${name}() {\n`;
+            outputText += `  return <h1>${message}</h1>;\n`;
+            outputText += `}\n\n`;
+            outputText += `// Sử dụng component:\n`;
+            outputText += `<${name} />\n\n`;
+            outputText += `// Kết quả:\n`;
+            outputText += `${message}`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Nested Component
+        function testNestedComponent() {
+            const result = document.getElementById('nestedComponentResult');
+            const output = document.getElementById('nestedComponentResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== CẤU TRÚC NESTED COMPONENT ===\n\n`;
+            outputText += `<App>\n`;
+            outputText += `  ├── <Header />\n`;
+            outputText += `  │     └── Hiển thị: <header>Logo + Menu</header>\n`;
+            outputText += `  ├── <p>Nội dung chính</p>\n`;
+            outputText += `  │     └── Hiển thị: Nội dung chính\n`;
+            outputText += `  └── <Footer />\n`;
+            outputText += `        └── Hiển thị: <footer>Copyright 2024</footer>\n`;
+            outputText += `</App>\n\n`;
+            outputText += `// Component lồng nhau giúp tái sử dụng code và cấu trúc rõ ràng.`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Class Component
+        function testClassComponent() {
+            const className = document.getElementById('className').value || 'Student';
+            const message = document.getElementById('classMessage').value || 'Xin chào';
+
+            const result = document.getElementById('classComponentResult');
+            const output = document.getElementById('classComponentResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== CLASS COMPONENT DEMO ===\n\n`;
+            outputText += `import React, { Component } from "react";\n\n`;
+            outputText += `// Định nghĩa class component:\n`;
+            outputText += `class ${className} extends Component {\n`;
+            outputText += `  render() {\n`;
+            outputText += `    return <p>${message} </p>;\n`;
+            outputText += `  }\n`;
+            outputText += `}\n\n`;
+            outputText += `// Sử dụng component:\n`;
+            outputText += `<${className} />\n\n`;
+            outputText += `// Kết quả:\n`;
+            outputText += `${message} `;
+
+            output.textContent = outputText;
+        }
+    </script>
+</body>
+
+</html>

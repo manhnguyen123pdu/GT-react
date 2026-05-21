@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 1: GIỚI THIỆU VỀ REACT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+ @media (max-width: 1400px) {
+      .sidebar {
+            height: 78vh;
+      }
+ }
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-react"></i> BÀI 1: GIỚI THIỆU VỀ REACT</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#gioi-thieu" class="nav-link active"><i class="fas fa-home"></i>  Giới thiệu về React</a></li>
+                    <li class="nav-item"><a href="#cai-dat" class="nav-link"><i class="fas fa-download"></i> Cài đặt React</a></li>
+                    <li class="nav-item"><a href="#cau-truc-thu-muc" class="nav-link"><i class="fas fa-folder-open"></i> Cấu trúc thư mục</a></li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN GIỚI THIỆU -->
+                <section id="gioi-thieu" class="section active">
+                    <h2><i class="fab fa-react"></i> I. GIỚI THIỆU VỀ REACT</h2>
+                    
+                    <div id="dinh-nghia">
+                        <h3>1. Định nghĩa:</h3>
+                        <p><strong>React</strong> là một thư viện JavaScript dùng để xây dựng giao diện người dùng (UI). Nó tập trung vào việc tạo ra các component độc lập và tái sử dụng được, phù hợp với các ứng dụng web hiện đại.</p>
+                        
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <strong>Được phát triển bởi:</strong>
+                                <span>Facebook</span>
+                            </div>
+                            <div class="feature-card">
+                                <strong>Ngày ra mắt:</strong>
+                                <span>2013</span>
+                            </div>
+                            <div class="feature-card">
+                                <strong>Loại:</strong>
+                                <span>Thư viện JavaScript phía client</span>
+                            </div>
+                            <div class="feature-card">
+                                <strong>Cú pháp nổi bật:</strong>
+                                <span>JSX (JavaScript + XML)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="so-sanh">
+                        <h3>2. So sánh với các framework khác:</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>React</th>
+                                        <th>Angular</th>
+                                        <th>Vue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Loại</strong></td>
+                                        <td>Thư viện</td>
+                                        <td>Framework đầy đủ</td>
+                                        <td>Framework nhẹ</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Ngôn ngữ</strong></td>
+                                        <td>JavaScript/JSX</td>
+                                        <td>TypeScript</td>
+                                        <td>JavaScript</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>DOM</strong></td>
+                                        <td>Virtual DOM</td>
+                                        <td>Real DOM</td>
+                                        <td>Virtual DOM</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Cấu trúc</strong></td>
+                                        <td>Component-based</td>
+                                        <td>Module-based</td>
+                                        <td>Component-based</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="muc-tieu">
+                        <h3>3. Mục tiêu của React</h3>
+                        <p><strong>React ra đời để giải quyết vấn đề:</strong></p>
+                        <ul>
+                            <li>Ứng dụng ngày càng phức tạp, khó bảo trì</li>
+                            <li>DOM thật cập nhật chậm → cần giải pháp hiệu quả hơn</li>
+                            <li>Giao diện thay đổi liên tục → cần cơ chế xử lý hiệu suất cao</li>
+                        </ul>
+                        <p><strong>Vì vậy React giúp:</strong></p>
+                        <ul>
+                            <li>Tăng hiệu suất xử lý giao diện</li>
+                            <li>Tái sử dụng code dễ dàng hơn</li>
+                            <li>Tách UI thành các thành phần riêng biệt và độc lập</li>
+                        </ul>
+                    </div>
+
+                    <div id="dac-diem">
+                        <h3>4. Đặc điểm nổi bật của React</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tính năng</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Component-Based</strong></td>
+                                        <td>Giao diện được chia thành các "component" độc lập, tái sử dụng.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Virtual DOM</strong></td>
+                                        <td>So sánh và cập nhật DOM hiệu quả hơn.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>JSX (JavaScript XML)</strong></td>
+                                        <td>Kết hợp JavaScript với HTML trong cùng một cú pháp.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>One-Way Data Binding</strong></td>
+                                        <td>Dữ liệu truyền từ cha → con theo một chiều duy nhất.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Reusable UI Components</strong></td>
+                                        <td>Tái sử dụng component để giảm trùng lặp code.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="cong-nghe">
+                        <h3>5. Các công nghệ/thư viện đi kèm React</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Công nghệ</th>
+                                        <th>Vai trò</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>React Router</strong></td>
+                                        <td>Điều hướng giữa các trang trong SPA</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Redux / Context API</strong></td>
+                                        <td>Quản lý trạng thái (state management)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Next.js</strong></td>
+                                        <td>Framework hỗ trợ SSR (Server-Side Rendering)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Axios / Fetch</strong></td>
+                                        <td>Gọi API</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="hoat-dong">
+                        <h3>6. React hoạt động như thế nào?</h3>
+                        <ul>
+                            <li>Bạn viết giao diện bằng JSX → React dịch sang JS thuần.</li>
+                            <li>React sử dụng Virtual DOM để theo dõi sự thay đổi.</li>
+                            <li>Khi có thay đổi, React chỉ cập nhật phần bị thay đổi, không phải toàn bộ trang.</li>
+                            <li>Điều này giúp cải thiện hiệu suất đáng kể so với DOM truyền thống.</li>
+                        </ul>
+                    </div>
+
+                    <div id="ung-dung">
+                        <h3>7. Ứng dụng thực tế của React</h3>
+                        <ul>
+                            <li>Facebook, Instagram</li>
+                            <li>Netflix</li>
+                            <li>Airbnb</li>
+                            <li>Uber</li>
+                            <li>Shopee Web App, Zalo Web…</li>
+                        </ul>
+                    </div>
+
+                    <div id="uu-nhuoc">
+                        <h3>8. Ưu điểm và Nhược điểm của React</h3>
+                        
+                        <div class="success-box">
+                            <h4><i class="fas fa-check-circle"></i> Ưu điểm:</h4>
+                            <ul>
+                                <li>Dễ học, cú pháp rõ ràng</li>
+                                <li>Component hóa giúp dễ bảo trì</li>
+                                <li>Cộng đồng mạnh, nhiều thư viện hỗ trợ</li>
+                                <li>Hiệu năng cao</li>
+                            </ul>
+                        </div>
+
+                        <div class="note">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Nhược điểm:</h4>
+                            <ul>
+                                <li>JSX có thể gây khó hiểu với người mới</li>
+                                <li>Cần cấu hình build (Webpack, Babel)</li>
+                                <li>Nhanh thay đổi → cần cập nhật kiến thức thường xuyên</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN CÀI ĐẶT REACT -->
+                <section id="cai-dat" class="section">
+                    <h2><i class="fas fa-download"></i> II. CÀI ĐẶT REACT.JS CHI TIẾT TỪ A → Z</h2>
+
+                    <h3>1. Yêu cầu trước khi cài đặt</h3>
+                    <p><strong>Cài Node.js và npm</strong> React cần môi trường Node.js để hoạt động và dùng npm để cài đặt thư viện.</p>
+                    <ul>
+                        <li>Truy cập trang: <a href="https://nodejs.org" target="_blank">https://nodejs.org</a></li>
+                        <li>Tải phiên bản LTS (khuyên dùng)</li>
+                        <li>Sau khi cài, kiểm tra bằng Terminal hoặc CMD:</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Kiểm tra phiên bản</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        node -v       <span class="comment"># kiểm tra phiên bản Node.js</span><br>
+                        npm -v        <span class="comment"># kiểm tra phiên bản npm</span>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Kiểm tra môi trường Node.js</h4>
+                        <button class="btn" onclick="checkNodeVersion()">
+                            <i class="fab fa-node"></i> Kiểm tra Node.js
+                        </button>
+                        <div class="result" id="nodeResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="nodeResultContent"></div>
+                        </div>
+                    </div>
+
+                    <h3>2. Tạo dự án React dùng Vite</h3>
+                    
+                    <h4>Bước 1: Tạo dự án bằng Vite</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Tạo dự án</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm create vite@latest ten-du-an
+                    </div>
+
+                    <p><strong>Sau đó chọn các tùy chọn:</strong></p>
+                    <ul>
+                        <li>Select a framework: » React</li>
+                        <li>Select a variant: » JavaScript (hoặc TypeScript nếu muốn)</li>
+                    </ul>
+
+                    <h4>Bước 2: Cài đặt thư viện</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cài thư viện</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        cd ten-du-an<br>
+                        npm install
+                    </div>
+
+                    <h4>Bước 3: Chạy dự án</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Chạy dự án</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm run dev
+                    </div>
+
+                    <p><strong>Kết quả:</strong> bạn sẽ thấy dòng như sau:</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Kết quả chạy thành công</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        VITE v4.0  ready in 300ms<br>
+                        Local:   http://localhost:5173
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Mô phỏng tạo dự án React</h4>
+                        <div class="input-group">
+                            <label for="projectName">Nhập tên dự án:</label>
+                            <input type="text" id="projectName" value="my-react-app" placeholder="ten-du-an">
+                        </div>
+                        <button class="btn" onclick="simulateCreateProject()">
+                            <i class="fas fa-play"></i> Mô phỏng tạo dự án
+                        </button>
+                        <div class="result" id="projectResult">
+                            <strong>Kết quả mô phỏng:</strong>
+                            <div class="result-content" id="projectResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN CẤU TRÚC THƯ MỤC -->
+                <section id="cau-truc-thu-muc" class="section">
+                    <h2><i class="fas fa-folder-open"></i> CẤU TRÚC THƯ MỤC TRONG VITE REACT</h2>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cấu trúc thư mục</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        my-vite-react-app/<br>
+                        ├── node_modules/<br>
+                        ├── public/<br>
+                        ├── src/<br>
+                        │   ├── App.jsx<br>
+                        │   ├── main.jsx<br>
+                        │   └── ...<br>
+                        ├── .gitignore<br>
+                        ├── index.html<br>
+                        ├── package.json<br>
+                        ├── vite.config.js<br>
+                        ├── README.md
+                    </div>
+
+                    <h3>CHI TIẾT TỪNG MỤC</h3>
+
+                    <h4>node_modules/</h4>
+                    <ul>
+                        <li>Chứa tất cả các thư viện (modules) mà dự án sử dụng.</li>
+                        <li>Không chỉnh sửa gì trong đây.</li>
+                        <li>Tự động tạo sau khi chạy npm install.</li>
+                        <li>Rất nặng (~200MB), KHÔNG upload lên Git (đã bị ignore bởi .gitignore)</li>
+                    </ul>
+
+                    <h4>public/ (tùy chọn, có thể tạo nếu cần)</h4>
+                    <ul>
+                        <li>Trong Vite, tất cả file tĩnh như ảnh, favicon, font... nên để trong public/</li>
+                        <li>Các file ở đây sẽ được serve trực tiếp ở http://localhost:5173</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Ví dụ cấu trúc public/</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        public/<br>
+                        ├── logo.png
+                    </div>
+
+                    <h4>src/ — Thư mục quan trọng nhất</h4>
+                    <p>Đây là nơi bạn viết toàn bộ mã React. Mặc định có 2 file chính:</p>
+
+                    <h5>App.jsx</h5>
+                    <ul>
+                        <li>Là component gốc của ứng dụng.</li>
+                        <li>Bạn xây toàn bộ giao diện trong đây hoặc chia thành các component con.</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h1&gt;Hello React + Vite!&lt;/h1&gt;</span>;<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">export default</span> App;
+                    </div>
+
+                    <h5>main.jsx</h5>
+                    <ul>
+                        <li>Entry point: nơi React bắt đầu chạy ứng dụng</li>
+                        <li>Nối giữa React và index.html</li>
+                        <li>Dùng ReactDOM.createRoot() để render component App vào DOM</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span class="string">'react'</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span class="string">'react-dom/client'</span>;<br>
+                        <span class="keyword">import</span> App <span class="keyword">from</span> <span class="string">'./App'</span>;<br>
+                        <span class="keyword">import</span> <span class="string">'./index.css'</span>; <span class="comment">// nếu có</span><br>
+                        <br>
+                        ReactDOM.createRoot(<span class="keyword">document</span>.getElementById(<span class="string">'root'</span>)).render(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;React.StrictMode&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;App /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/React.StrictMode&gt;</span><br>
+                        );
+                    </div>
+
+                    <h5>Các thư mục có thể tạo thêm:</h5>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Cấu trúc mở rộng</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── components/     <span class="comment"># Các component nhỏ</span><br>
+                        ├── pages/          <span class="comment"># Các trang lớn như Home, About...</span><br>
+                        ├── hooks/          <span class="comment"># Custom hooks</span><br>
+                        ├── styles/         <span class="comment"># CSS / SCSS riêng</span><br>
+                        ├── services/       <span class="comment"># Gọi API (axios, fetch...)</span><br>
+                        ├── assets/         <span class="comment"># Ảnh, font, video...</span>
+                    </div>
+
+                    <h4>4. .gitignore</h4>
+                    <ul>
+                        <li>Liệt kê các file hoặc thư mục mà Git sẽ không theo dõi</li>
+                        <li>Mặc định đã có node_modules, .env, dist…</li>
+                    </ul>
+
+                    <h4>5. index.html</h4>
+                    <ul>
+                        <li>Là file HTML gốc của ứng dụng</li>
+                        <li>Chứa 1 thẻ duy nhất nơi React sẽ "gắn" giao diện vào:</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>index.html</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        &lt;body&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;div id=<span class="string">"root"</span>&gt;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&lt;script type=<span class="string">"module"</span> src=<span class="string">"/src/main.jsx"</span>&gt;&lt;/script&gt;<br>
+                        &lt;/body&gt;
+                    </div>
+
+                    <h4>6. package.json</h4>
+                    <ul>
+                        <li>File cấu hình npm</li>
+                        <li>Quản lý thư viện, script, tên dự án, phiên bản...</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>package.json</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"name"</span>: <span class="string">"my-vite-react-app"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"version"</span>: <span class="string">"0.0.1"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"scripts"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"dev"</span>: <span class="string">"vite"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"build"</span>: <span class="string">"vite build"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"preview"</span>: <span class="string">"vite preview"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"dependencies"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"react"</span>: <span class="string">"^18.2.0"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"react-dom"</span>: <span class="string">"^18.2.0"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"devDependencies"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"vite"</span>: <span class="string">"^5.0.0"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <h4>7. vite.config.js</h4>
+                    <ul>
+                        <li>File cấu hình cho Vite</li>
+                        <li>Dùng để tùy chỉnh alias, plugin, proxy API, cấu hình build...</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>vite.config.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { defineConfig } <span class="keyword">from</span> <span class="string">'vite'</span><br>
+                        <span class="keyword">import</span> react <span class="keyword">from</span> <span class="string">'@vitejs/plugin-react'</span><br>
+                        <br>
+                        <span class="keyword">export default</span> defineConfig({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;plugins: [react()],<br>
+                        })
+                    </div>
+
+                    <h4>8. README.md</h4>
+                    <ul>
+                        <li>Mô tả dự án (dành cho GitHub)</li>
+                        <li>Ghi chú cách cài đặt, chạy, đóng góp...</li>
+                    </ul>
+
+                    <h4>9. dist/ (tạo sau khi build)</h4>
+                    <ul>
+                        <li>Sau khi chạy npm run build, thư mục dist/ chứa toàn bộ mã đã đóng gói</li>
+                        <li>Dùng để deploy lên hosting hoặc server</li>
+                    </ul>
+
+                    <h4>10. Ví dụ nhanh: Sửa nội dung trong App.jsx</h4>
+                    <p>Mở src/App.jsx và sửa như sau:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Chào mừng đến với React + Vite!&lt;/h1&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">export default</span> App;
+                    </div>
+
+                    <p>Trình duyệt sẽ cập nhật ngay lập tức mà không cần reload.</p>
+
+                    <h3>Tổng kết các bước:</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bước</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1</strong></td>
+                                    <td>npm create vite@latest my-app</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2</strong></td>
+                                    <td>Chọn React + JS</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>3</strong></td>
+                                    <td>cd my-app && npm install</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>4</strong></td>
+                                    <td>npm run dev</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>5</strong></td>
+                                    <td>Truy cập http://localhost:5173</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm App.jsx</h4>
+                        <button class="btn" onclick="testAppJsx()">
+                            <i class="fas fa-play"></i> Hiển thị App.jsx mẫu
+                        </button>
+                        <div class="result" id="appJsxResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="appJsxResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p> Bài 1: Giới thiệu về React - GV: Nguyễn Đình Mạnh &copy;</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click
+                    this.classList.add('active');
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Kiểm tra Node.js version (mô phỏng)
+        function checkNodeVersion() {
+            const result = document.getElementById('nodeResult');
+            const output = document.getElementById('nodeResultContent');
+
+            result.classList.add('active');
+
+            // Mô phỏng kết quả kiểm tra
+            const nodeVersion = 'v18.18.0';
+            const npmVersion = '9.8.1';
+
+            output.textContent = `node -v → ${nodeVersion}\nnpm -v → ${npmVersion}`;
+        }
+
+        // Mô phỏng tạo dự án
+        function simulateCreateProject() {
+            const projectName = document.getElementById('projectName').value || 'my-react-app';
+            
+            const result = document.getElementById('projectResult');
+            const output = document.getElementById('projectResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `$ npm create vite@latest ${projectName}\n`;
+            outputText += `? Select a framework: » React\n`;
+            outputText += `? Select a variant: » JavaScript\n\n`;
+            outputText += `$ cd ${projectName}\n`;
+            outputText += `$ npm install\n`;
+            outputText += `added 150 packages in 5s\n\n`;
+            outputText += `$ npm run dev\n`;
+            outputText += `> ${projectName}@0.0.0 dev\n`;
+            outputText += `> vite\n\n`;
+            outputText += `VITE v4.5.0 ready in 300ms\n`;
+            outputText += `Local: http://localhost:5173\n`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm App.jsx
+        function testAppJsx() {
+            const result = document.getElementById('appJsxResult');
+            const output = document.getElementById('appJsxResultContent');
+
+            result.classList.add('active');
+
+            const appJsxCode = `function App() {\n  return (\n    <div>\n      <h1>Chào mừng đến với React + Vite!</h1>\n    </div>\n  );\n}\n\nexport default App;`;
+
+            output.textContent = appJsxCode;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,2965 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 4: STATE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+          <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+ @media (max-width: 1400px) {
+      .sidebar {
+            height: 78vh;
+      }
+ }
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-react"></i> BÀI 4: STATE</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+               <li class="nav-item">
+    <a href="#part1" class="nav-link active">
+        <i class="fas fa-info-circle"></i> Tổng quan
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part2" class="nav-link">
+        <i class="fas fa-hook"></i> Hook
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part3" class="nav-link">
+        <i class="fas fa-code"></i> Usestate
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part4" class="nav-link">
+        <i class="fas fa-cogs"></i> Cơ chế
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part5" class="nav-link">
+        <i class="fas fa-database"></i> Giá trị khởi tạo
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part6" class="nav-link">
+        <i class="fas fa-edit"></i> Setter function
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part7" class="nav-link">
+        <i class="fas fa-lock"></i> Immutability
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part8" class="nav-link">
+        <i class="fas fa-tags"></i> Kiểu dữ liệu
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part9" class="nav-link">
+        <i class="fas fa-layer-group"></i> Nhiều state
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part10" class="nav-link">
+        <i class="fas fa-tachometer-alt"></i> Batch updates
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part11" class="nav-link">
+        <i class="fas fa-closure"></i> Closure
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part12" class="nav-link">
+        <i class="fas fa-exclamation-triangle"></i> Lỗi thường gặp
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="#part13" class="nav-link">
+        <i class="fas fa-check-double"></i> Tổng kết
+    </a>
+</li>
+
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN I: TỔNG QUAN VỀ STATE VÀ HOOK -->
+                <section id="part1" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> PHẦN I: TỔNG QUAN VỀ STATE VÀ HOOK</h2>
+
+                    <h3>1.1 STATE LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>State (trạng thái) là dữ liệu do component tự quản lý, có thể thay đổi theo thời gian và quyết định giao diện hiển thị của component.</p>
+
+                    <p><strong>Bản chất của State:</strong></p>
+                    <ul>
+                        <li>State là "bộ nhớ" của component</li>
+                        <li>State lưu trữ thông tin có thể thay đổi</li>
+                        <li>State là "nguồn sự thật duy nhất" cho dữ liệu trong component</li>
+                    </ul>
+
+                    <p><strong>Ba đặc tính quan trọng của State:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Đặc tính</th>
+                                    <th>Giải thích</th>
+                                    <th>Ví dụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Tính nội bộ (Local)</strong></td>
+                                    <td>State chỉ tồn tại trong phạm vi component đó, không thể truy cập từ bên ngoài</td>
+                                    <td>Component A có state count, component B không thể đọc được</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tính động (Dynamic)</strong></td>
+                                    <td>State có thể thay đổi giá trị khi có tương tác hoặc sự kiện</td>
+                                    <td>Click button → state count tăng lên 1</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tính phản ứng (Reactive)</strong></td>
+                                    <td>Khi state thay đổi, component tự động render lại để cập nhật giao diện</td>
+                                    <td>State thay đổi → UI tự động cập nhật số mới</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>1.2 TẠI SAO CẦN STATE?</h3>
+                    <p><strong>Bài toán:</strong> Làm thế nào để UI tự động cập nhật khi dữ liệu thay đổi?</p>
+
+                    <p><strong>Vấn đề khi không có State:</strong></p>
+                    <ul>
+                        <li>Biến thường có thể thay đổi giá trị</li>
+                        <li>Nhưng UI không biết để thay đổi theo</li>
+                        <li>Dẫn đến dữ liệu và giao diện không đồng bộ</li>
+                    </ul>
+
+                    <p><strong>Giải pháp State mang lại:</strong></p>
+                    <ul>
+                        <li>State là "nguồn sự thật duy nhất" cho dữ liệu</li>
+                        <li>Khi state thay đổi, React tự động cập nhật UI</li>
+                        <li>Đảm bảo dữ liệu và giao diện luôn khớp nhau</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>StaticCounter.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Component KHÔNG có state - TĨNH</span><br>
+                        <span class="keyword">function</span> <span class="class-name">StaticCounter</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">let</span> count = 0; <span class="comment">// Biến thường</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;count = count + 1; <span class="comment">// Thay đổi biến nhưng UI không cập nhật</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(count); <span class="comment">// Vẫn tăng trong console</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Giá trị: {count}&lt;/p&gt;</span> <span class="comment">{/* Luôn hiển thị 0 */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={handleClick}&gt;Tăng&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }<br>
+                        <span class="comment">// KẾT LUẬN: UI không đồng bộ với dữ liệu → Cần State để giải quyết.</span>
+                    </div>
+
+                    <h3>1.3 PHÂN BIỆT STATE VỚI CÁC KHÁI NIỆM KHÁC</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Khái niệm</th>
+                                    <th>Đặc điểm</th>
+                                    <th>So sánh với State</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Biến thường</strong></td>
+                                    <td>- Thay đổi được<br>- Không gây re-render</td>
+                                    <td>State có thể thay đổi VÀ gây re-render</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Props</strong></td>
+                                    <td>- Từ component cha truyền xuống<br>- Chỉ đọc (read-only)</td>
+                                    <td>State do component tự quản lý, có thể thay đổi</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Local variable</strong></td>
+                                    <td>- Tồn tại trong function<br>- Mất khi function kết thúc</td>
+                                    <td>State được React lưu giữ giữa các lần render</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>1.4 LỊCH SỬ PHÁT TRIỂN</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Giai đoạn</th>
+                                    <th>Component</th>
+                                    <th>State Management</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Trước 16.8</td>
+                                    <td>Class Component</td>
+                                    <td>this.state, this.setState()</td>
+                                </tr>
+                                <tr>
+                                    <td>Trước 16.8</td>
+                                    <td>Function Component</td>
+                                    <td>Không có state (Stateless)</td>
+                                </tr>
+                                <tr>
+                                    <td>Sau 16.8</td>
+                                    <td>Function Component</td>
+                                    <td>useState, useReducer (Hooks)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PHẦN 2: HOOK TRONG REACT -->
+                <section id="part2" class="section">
+                    <h2><i class="fas fa-hook"></i> PHẦN 2: HOOK TRONG REACT</h2>
+
+                    <h3>2.1 HOOK LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Hook là các hàm đặc biệt do React cung cấp, cho phép function component "kết nối" (hook into) với các tính năng của React như state, lifecycle, context,...</p>
+
+                    <p><strong>Bản chất của Hook:</strong></p>
+                    <ul>
+                        <li>Là các hàm JavaScript thông thường</li>
+                        <li>Được React quản lý đặc biệt</li>
+                        <li>Có quyền truy cập vào "cơ chế bên trong" của React</li>
+                        <li>Tên bắt đầu bằng "use" (useState, useEffect, useContext,...)</li>
+                    </ul>
+
+                    <p><strong>Danh sách các Hook cơ bản:</strong></p>
+                    <ul>
+                        <li>useState: Quản lý state</li>
+                        <li>useEffect: Xử lý side effects</li>
+                        <li>useContext: Sử dụng Context</li>
+                        <li>useReducer: Quản lý state phức tạp</li>
+                        <li>useCallback: Tối ưu hóa hàm</li>
+                        <li>useMemo: Tối ưu hóa giá trị</li>
+                        <li>useRef: Tham chiếu đến DOM hoặc giá trị</li>
+                    </ul>
+
+                    <h3>2.2 TẠI SAO CẦN HOOK?</h3>
+                    <p><strong>Trước Hook (trước React 16.8):</strong></p>
+                    <ul>
+                        <li>Function component chỉ là component đơn giản, không có state</li>
+                        <li>Muốn có state phải dùng Class component</li>
+                        <li>Class component phức tạp, khó hiểu, dài dòng</li>
+                        <li>Khó tái sử dụng logic giữa các component</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ClassCounter.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Class component - Phức tạp, dài dòng</span><br>
+                        <span class="keyword">class</span> <span class="class-name">Counter</span> <span class="keyword">extends</span> React.Component {<br>
+                        &nbsp;&nbsp;<span class="keyword">constructor</span>(props) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">super</span>(props);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">this</span>.state = { count: 0 };<br>
+                        &nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;increase = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">this</span>.setState({ count: <span class="keyword">this</span>.state.count + 1 });<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">render</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={this.increase}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Count: {<span class="keyword">this</span>.state.count}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <p><strong>Sau Hook (từ React 16.8):</strong></p>
+                    <ul>
+                        <li>Function component có thể có state</li>
+                        <li>Code ngắn gọn, dễ hiểu hơn</li>
+                        <li>Tái sử dụng logic dễ dàng với Custom Hooks</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FunctionCounter.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Function component với Hook - Đơn giản, dễ hiểu</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={() =&gt; setCount(count + 1)}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Count: {count}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>2.3 NGUYÊN TẮC SỬ DỤNG HOOK</h3>
+                    <p><strong>Ba nguyên tắc bắt buộc:</strong></p>
+                    <ol>
+                        <li><strong>Chỉ gọi Hook ở cấp độ cao nhất</strong>
+                            <ul>
+                                <li>Không gọi trong vòng lặp, điều kiện, hoặc hàm lồng nhau</li>
+                                <li>Luôn gọi ở đầu component, trước bất kỳ return nào</li>
+                            </ul>
+                        </li>
+                        <li><strong>Chỉ gọi Hook từ function component</strong>
+                            <ul>
+                                <li>Không gọi từ hàm JavaScript thông thường</li>
+                                <li>Có thể gọi từ Custom Hooks</li>
+                            </ul>
+                        </li>
+                        <li><strong>Luôn gọi ở đầu component</strong>
+                            <ul>
+                                <li>Trước bất kỳ return nào</li>
+                                <li>Đảm bảo thứ tự gọi Hook không đổi giữa các lần render</li>
+                            </ul>
+                        </li>
+                    </ol>
+
+                    <p><strong>Giải thích nguyên tắc 1 - Tại sao không gọi trong điều kiện?</strong></p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>WrongHook.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Gọi Hook trong điều kiện</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>({ condition }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0); <span class="comment">// Lỗi!</span><br>
+                        &nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }<br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Luôn gọi ở đầu component</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>({ condition }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0); <span class="comment">// Luôn gọi</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý logic ở đây, không gọi Hook</span><br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <p><strong>Lý do:</strong></p>
+                    <ul>
+                        <li>React quản lý Hook theo thứ tự gọi (dựa trên linked list)</li>
+                        <li>Mỗi lần render, các Hook được gọi theo cùng một thứ tự</li>
+                        <li>Nếu thứ tự thay đổi, React sẽ không biết state nào thuộc về Hook nào</li>
+                    </ul>
+
+                    <h3>2.4 CÁCH REACT QUẢN LÝ HOOK</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>HookOrder.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Lần render 1          // Lần render 2</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [a, setA] = useState(0);  <span class="comment">// Hook #1 - a</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [b, setB] = useState(<span class="string">''</span>); <span class="comment">// Hook #2 - b</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [c, setC] = useState([]); <span class="comment">// Hook #3 - c</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// React lưu Hook theo thứ tự: [a, b, c]</span><br>
+                        &nbsp;&nbsp;<span class="comment">// Nếu gọi có điều kiện, thứ tự sẽ thay đổi</span><br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: USESTATE HOOK -->
+                <section id="part3" class="section">
+                    <h2><i class="fas fa-code"></i> PHẦN 3: USESTATE HOOK</h2>
+
+                    <h3>3.1 USESTATE LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>useState là một Hook cơ bản nhất trong React, cho phép thêm state vào function component.</p>
+
+                    <p><strong>Công dụng:</strong></p>
+                    <ul>
+                        <li>Khai báo biến state trong function component</li>
+                        <li>Cung cấp hàm để cập nhật state đó</li>
+                        <li>Đảm bảo component re-render khi state thay đổi</li>
+                    </ul>
+
+                    <h3>3.2 CÚ PHÁP CỦA USESTATE</h3>
+                    <p><strong>Cấu trúc:</strong></p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Syntax</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [state, setState] = useState(initialValue);
+                    </div>
+
+                    <p><strong>Giải thích từng thành phần:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thành phần</th>
+                                    <th>Kiểu dữ liệu</th>
+                                    <th>Vai trò</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>state</strong></td>
+                                    <td>Bất kỳ</td>
+                                    <td>Biến chứa giá trị hiện tại của state</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>setState</strong></td>
+                                    <td>Function</td>
+                                    <td>Hàm dùng để thay đổi giá trị state</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>initialValue</strong></td>
+                                    <td>Bất kỳ</td>
+                                    <td>Giá trị ban đầu được gán cho state</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p><strong>Quy tắc đặt tên:</strong></p>
+                    <ul>
+                        <li>Tên biến state: đặt tên theo ý nghĩa dữ liệu</li>
+                        <li>Tên hàm cập nhật: set + tên biến state (viết hoa chữ cái đầu)</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>NamingConvention.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Convention chuẩn: [tên, setTên]</span><br>
+                        <span class="keyword">const</span> [count, setCount] = useState(0)        <span class="comment">// number</span><br>
+                        <span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>)         <span class="comment">// string</span><br>
+                        <span class="keyword">const</span> [isActive, setIsActive] = useState(<span class="keyword">false</span>) <span class="comment">// boolean</span><br>
+                        <span class="keyword">const</span> [user, setUser] = useState(<span class="keyword">null</span>)       <span class="comment">// object</span><br>
+                        <span class="keyword">const</span> [items, setItems] = useState([])       <span class="comment">// array</span>
+                    </div>
+
+                    <h3>3.3 IMPORT VÀ SỬ DỤNG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Import.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Cách 1: Import cụ thể (thông dụng)</span><br>
+                        <span class="keyword">import</span> React, { useState } <span class="keyword">from</span> <span class="string">'react'</span>;<br>
+                        <br>
+                        <span class="comment">// Cách 2: Import toàn bộ</span><br>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span class="string">'react'</span>;<br>
+                        <span class="comment">// Sử dụng: React.useState()</span>
+                    </div>
+
+                    <h3>3.4 VÍ DỤ CƠ BẢN NHẤT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>BasicCounter.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React, { useState } <span class="keyword">from</span> <span class="string">'react'</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Bước 1: Khai báo state</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Bước 2: Định nghĩa hàm xử lý</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1); <span class="comment">// Cập nhật state</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// KHÔNG được: count = count + 1;</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Bước 3: Render UI</span><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={handleClick}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Đã click {count} lần<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>3.5 GIÁ TRỊ TRẢ VỀ CỦA USESTATE</h3>
+                    <p>useState trả về một mảng có 2 phần tử:</p>
+                    <ul>
+                        <li>Phần tử thứ nhất: Giá trị hiện tại của state</li>
+                        <li>Phần tử thứ hai: Hàm để cập nhật state</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ReturnValue.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Tương đương với:</span><br>
+                        <span class="keyword">const</span> stateArray = useState(0);<br>
+                        <span class="keyword">const</span> count = stateArray[0];<br>
+                        <span class="keyword">const</span> setCount = stateArray[1];
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Counter cơ bản</h4>
+                        <button class="btn" onclick="testBasicCounter()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="basicCounterResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="basicCounterResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: CƠ CHẾ HOẠT ĐỘNG CỦA USESTATE -->
+                <section id="part4" class="section">
+                    <h2><i class="fas fa-cogs"></i> PHẦN 4: CƠ CHẾ HOẠT ĐỘNG CỦA USESTATE</h2>
+
+                    <h3>4.1 QUY TRÌNH KHI COMPONENT MOUNT</h3>
+                    <p><strong>Khi component được mount (tạo ra) lần đầu tiên:</strong></p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>MountPhase.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Example</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// LẦN 1: Component mount</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="comment">// React tạo một "cell" nhớ riêng cho count</span><br>
+                        &nbsp;&nbsp;<span class="comment">// Gán giá trị 0 vào cell này</span><br>
+                        <br>
+                        &nbsp;&nbsp;console.log(<span class="string">'Render lần 1, count ='</span>, count); <span class="comment">// 0</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;button onClick={() =&gt; setCount(5)}&gt;Click&lt;/button&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Chi tiết quá trình:</strong></p>
+                    <ul>
+                        <li>React tạo một "node" trong linked list riêng cho component</li>
+                        <li>Gán vị trí đầu tiên cho useState đầu tiên</li>
+                        <li>Lưu giá trị 0 vào node đó</li>
+                        <li>Component render với count = 0</li>
+                    </ul>
+
+                    <h3>4.2 QUY TRÌNH KHI STATE THAY ĐỔI</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>UpdatePhase.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Example</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 1: Gọi setCount với giá trị mới</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(5);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 2: React ghi nhận state thay đổi</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 3: React lên lịch re-render</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Bước 4: Component chạy lại từ đầu</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Vẫn là giá trị cũ:'</span>, count); <span class="comment">// 0 (chưa kịp cập nhật)</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Lần render thứ 2</span><br>
+                        &nbsp;&nbsp;console.log(<span class="string">'Render lần 2, count ='</span>, count); <span class="comment">// 5</span><br>
+                        }
+                    </div>
+
+                    <p><strong>Chi tiết quá trình:</strong></p>
+                    <ul>
+                        <li><strong>Gọi setState:</strong> Người dùng click, gọi setCount(5)</li>
+                        <li><strong>React ghi nhận:</strong> React cập nhật giá trị trong node nhớ thành 5</li>
+                        <li><strong>Lên lịch re-render:</strong> React đánh dấu component cần render lại</li>
+                        <li><strong>Component re-render:</strong> React gọi lại function component</li>
+                        <li><strong>useState đọc giá trị:</strong> Đọc từ node nhớ, thấy giá trị 5</li>
+                        <li><strong>Render UI:</strong> Render với count = 5</li>
+                    </ul>
+
+                    <h3>4.3 TÍNH BẤT ĐỒNG BỘ CỦA SETSTATE</h3>
+                    <p><strong>Lý thuyết:</strong></p>
+                    <p>setState là bất đồng bộ (asynchronous) để tối ưu hiệu suất. React có thể gộp nhiều lần setState thành một lần re-render.</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>AsyncExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">AsyncExample</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Quan trọng: setState là bất đồng bộ</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Giá trị sau setState:'</span>, count); <span class="comment">// VẪN là giá trị cũ!</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Giải thích: setState chỉ "lên lịch" cập nhật</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Code chạy tiếp ngay lập tức, chưa đợi state thay đổi</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;button onClick={handleClick}&gt;Count: {count}&lt;/button&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Hậu quả của tính bất đồng bộ:</strong></p>
+                    <ul>
+                        <li>Không thể đọc giá trị state mới ngay sau setState</li>
+                        <li>Gọi setState nhiều lần có thể chỉ cập nhật một lần</li>
+                        <li>Cần functional update khi dựa vào giá trị cũ</li>
+                    </ul>
+
+                    <h3>4.4 REACT GHI NHỚ STATE NHƯ THẾ NÀO?</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>MultipleStates.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">MultipleStates</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// React quản lý state theo thứ tự gọi useState</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);      <span class="comment">// Cell #1</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [name, setName] = useState(<span class="string">'John'</span>);   <span class="comment">// Cell #2</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [todos, setTodos] = useState([]);     <span class="comment">// Cell #3</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Mỗi lần render, React đọc lần lượt từ cell #1, #2, #3</span><br>
+                        &nbsp;&nbsp;<span class="comment">// Đây là lý do KHÔNG được gọi useState trong điều kiện</span><br>
+                        }
+                    </div>
+
+                    <p><strong>Cấu trúc dữ liệu React dùng:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FiberNode.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        Fiber Node (cho component)<br>
+                          │<br>
+                          ├── memoizedState → Hook #1 (count=0)<br>
+                          │                    │<br>
+                          │                    └── next → Hook #2 (name='John')<br>
+                          │                                 │<br>
+                          │                                 └── next → Hook #3 (todos=[])<br>
+                          │                                              │<br>
+                          │                                              └── next → null<br>
+                          └── ...
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: GIÁ TRỊ KHỞI TẠO (INITIAL VALUE) -->
+                <section id="part5" class="section">
+                    <h2><i class="fas fa-database"></i> PHẦN 5: GIÁ TRỊ KHỞI TẠO (INITIAL VALUE)</h2>
+
+                    <h3>5.1 KHÁI NIỆM GIÁ TRỊ KHỞI TẠO</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Giá trị khởi tạo là giá trị được gán cho state khi component được mount (tạo ra) lần đầu tiên.</p>
+
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Chỉ được sử dụng một lần duy nhất</li>
+                        <li>Nếu component re-render, useState không dùng lại giá trị khởi tạo</li>
+                        <li>Có thể là bất kỳ kiểu dữ liệu nào</li>
+                    </ul>
+
+                    <h3>5.2 GIÁ TRỊ KHỞI TẠO TRỰC TIẾP (DIRECT INITIALIZATION)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DirectInit.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Giá trị đơn giản - dùng trực tiếp</span><br>
+                        <span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>);<br>
+                        <span class="keyword">const</span> [isActive, setIsActive] = useState(<span class="keyword">false</span>);<br>
+                        <span class="keyword">const</span> [user, setUser] = useState({ id: 1, name: <span class="string">'John'</span> });<br>
+                        <span class="keyword">const</span> [list, setList] = useState([1, 2, 3]);
+                    </div>
+
+                    <p><strong>Khi nào dùng:</strong></p>
+                    <ul>
+                        <li>Giá trị là số, chuỗi, boolean</li>
+                        <li>Mảng/object nhỏ, tĩnh</li>
+                        <li>Không cần tính toán phức tạp</li>
+                    </ul>
+
+                    <h3>5.3 LAZY INITIALIZATION (KHỞI TẠO TRỄ)</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Lazy initialization là kỹ thuật trì hoãn việc tính toán giá trị khởi tạo cho state bằng cách truyền một hàm vào useState thay vì truyền giá trị trực tiếp.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>LazyInit.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [state, setState] = useState(() => {<br>
+                        &nbsp;&nbsp;<span class="comment">// Tính toán phức tạp ở đây</span><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> initialValue;<br>
+                        });
+                    </div>
+
+                    <p><strong>Cơ chế hoạt động:</strong></p>
+                    <ul>
+                        <li>Hàm chỉ được gọi MỘT LẦN duy nhất khi component mount</li>
+                        <li>Kết quả trả về được dùng làm giá trị khởi tạo</li>
+                        <li>Khi re-render, React bỏ qua hàm, dùng giá trị đã lưu</li>
+                    </ul>
+
+                    <h3>5.4 KHI NÀO CẦN LAZY INITIALIZATION?</h3>
+                    <p><strong>Trường hợp bắt buộc dùng:</strong></p>
+
+                    <p><strong>Đọc dữ liệu từ localStorage/sessionStorage</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>LocalStorage.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [todos, setTodos] = useState(() => {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> saved = localStorage.getItem(<span class="string">'todos'</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> saved ? JSON.parse(saved) : [];<br>
+                        });
+                    </div>
+
+                    <p><strong>Tính toán phức tạp, tốn hiệu suất</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ComplexCalculation.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [bigData, setBigData] = useState(() => {<br>
+                        &nbsp;&nbsp;<span class="comment">// Tạo mảng 10000 phần tử - chỉ chạy 1 lần</span><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> Array.from({ length: 10000 }, (_, i) => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;id: i,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;value: <span class="string">`Item ${i}`</span><br>
+                        &nbsp;&nbsp;}));<br>
+                        });
+                    </div>
+
+                    <p><strong>Xử lý dữ liệu từ API (chỉ lấy 1 lần)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>APIInit.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [initialData, setInitialData] = useState(() => {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> expensiveCalculation(props.data);<br>
+                        });
+                    </div>
+
+                    <p><strong>Trường hợp không cần:</strong></p>
+                    <ul>
+                        <li>Số, chuỗi, boolean đơn giản</li>
+                        <li>Mảng/object nhỏ, tĩnh</li>
+                        <li>Dữ liệu có sẵn không cần xử lý</li>
+                    </ul>
+
+                    <h3>5.5 SO SÁNH DIRECT VS LAZY INIT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Comparison.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ KHÔNG lazy - Tính toán lại mỗi lần render</span><br>
+                        <span class="keyword">function</span> <span class="class-name">WithoutLazy</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Hàm này chạy mỗi lần component render</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> complexValue = expensiveComputation();<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [state, setState] = useState(complexValue);<br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }<br>
+                        <br>
+                        <span class="comment">// ✅ CÓ lazy - Chỉ tính 1 lần</span><br>
+                        <span class="keyword">function</span> <span class="class-name">WithLazy</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Hàm chỉ chạy 1 lần khi mount</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [state, setState] = useState(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> expensiveComputation(); <span class="comment">// Chạy 1 lần</span><br>
+                        &nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Lazy Initialization</h4>
+                        <button class="btn" onclick="testLazyInit()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="lazyInitResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="lazyInitResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: HÀM CẬP NHẬT STATE (SETTER FUNCTION) -->
+                <section id="part6" class="section">
+                    <h2><i class="fas fa-edit"></i> PHẦN 6: HÀM CẬP NHẬT STATE (SETTER FUNCTION)</h2>
+
+                    <h3>6.1 HÀM SETSTATE LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Hàm setState là hàm do useState trả về, dùng để thay đổi giá trị của state.</p>
+
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Là function</li>
+                        <li>Nhận tham số là giá trị mới hoặc function</li>
+                        <li>Kích hoạt re-render component</li>
+                        <li>Là bất đồng bộ (asynchronous)</li>
+                    </ul>
+
+                    <h3>6.2 CƠ CHẾ HOẠT ĐỘNG CỦA SETSTATE</h3>
+                    <p><strong>Khi gọi setState:</strong></p>
+                    <ul>
+                        <li>React nhận yêu cầu: Ghi nhận giá trị mới</li>
+                        <li>React lên lịch: Đánh dấu component cần re-render</li>
+                        <li>Component re-render: Chạy lại function component</li>
+                        <li>useState trả về: Giá trị mới nhất</li>
+                    </ul>
+
+                    <h3>6.3 HAI CÁCH DÙNG SETSTATE</h3>
+                    <p><strong>Cách 1: Truyền giá trị trực tiếp (Direct Update)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DirectUpdate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        setState(newValue);
+                    </div>
+
+                    <p><strong>Khi nào dùng:</strong></p>
+                    <ul>
+                        <li>Giá trị mới không phụ thuộc giá trị cũ</li>
+                        <li>Ví dụ: reset, set giá trị tuyệt đối</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DirectUpdateExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        setCount(5);           <span class="comment">// Đặt count = 5</span><br>
+                        setName(<span class="string">'John'</span>);       <span class="comment">// Đặt name = 'John'</span><br>
+                        setIsActive(<span class="keyword">true</span>);     <span class="comment">// Đặt isActive = true</span>
+                    </div>
+
+                    <p><strong>Cách 2: Truyền hàm (Functional Update)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FunctionalUpdate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        setState(prevValue => newValue);
+                    </div>
+
+                    <p><strong>Khi nào dùng:</strong></p>
+                    <ul>
+                        <li>Giá trị mới phụ thuộc giá trị cũ</li>
+                        <li>Gọi setState nhiều lần liên tiếp</li>
+                        <li>Trong closure (setTimeout, useEffect)</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>FunctionalUpdateExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        setCount(prev => prev + 1);     <span class="comment">// Tăng lên 1</span><br>
+                        setCount(prev => prev * 2);      <span class="comment">// Nhân đôi</span><br>
+                        setItems(prev => [...prev, newItem]); <span class="comment">// Thêm vào mảng</span>
+                    </div>
+
+                    <h3>6.4 KHI NÀO CẦN FUNCTIONAL UPDATE?</h3>
+                    <p><strong>Trường hợp 1: Gọi setState nhiều lần liên tiếp</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>MultipleUpdates.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">MultipleUpdates</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI - Chỉ tăng 1</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kết quả: count chỉ tăng 1</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Tăng 3</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kết quả: count tăng 3</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;button onClick={handleClick}&gt;Count: {count}&lt;/button&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Trường hợp 2: Trong closure (setTimeout, useEffect)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ClosureExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ClosureExample</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> timer = setInterval(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI - count luôn là giá trị tại thời điểm tạo timer</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Luôn dùng giá trị mới nhất</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}, 1000);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => clearInterval(timer);<br>
+                        &nbsp;&nbsp;}, []); <span class="comment">// Chạy 1 lần</span><br>
+                        }
+                    </div>
+
+                    <p><strong>Trường hợp 3: Khi state phụ thuộc vào state cũ</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DependentState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Toggle boolean</span><br>
+                        setIsActive(prev => !prev);<br>
+                        <br>
+                        <span class="comment">// Tăng/giảm</span><br>
+                        setQuantity(prev => prev + 1);<br>
+                        <br>
+                        <span class="comment">// Thêm vào mảng</span><br>
+                        setItems(prev => [...prev, newItem]);<br>
+                        <br>
+                        <span class="comment">// Cập nhật object dựa trên object cũ</span><br>
+                        setUser(prev => ({ ...prev, name: <span class="string">'New Name'</span> }));
+                    </div>
+
+                    <h3>6.5 SO SÁNH DIRECT VS FUNCTIONAL UPDATE</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Direct Update</th>
+                                    <th>Functional Update</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cú pháp</strong></td>
+                                    <td>setState(value)</td>
+                                    <td>setState(prev => newValue)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Giá trị dùng</strong></td>
+                                    <td>Giá trị tại thời điểm gọi</td>
+                                    <td>Giá trị mới nhất từ React</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Batch updates</strong></td>
+                                    <td>Chỉ cập nhật 1 lần</td>
+                                    <td>Cập nhật đúng số lần gọi</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Closure</strong></td>
+                                    <td>Bị ảnh hưởng bởi closure</td>
+                                    <td>Không bị ảnh hưởng</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Khi nào dùng</strong></td>
+                                    <td>Giá trị mới độc lập</td>
+                                    <td>Giá trị mới phụ thuộc giá trị cũ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Functional Update</h4>
+                        <button class="btn" onclick="testFunctionalUpdate()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="functionalUpdateResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="functionalUpdateResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: TÍNH BẤT BIẾN (IMMUTABILITY) -->
+                <section id="part7" class="section">
+                    <h2><i class="fas fa-lock"></i> PHẦN 7: TÍNH BẤT BIẾN (IMMUTABILITY)</h2>
+
+                    <h3>7.1 IMMUTABILITY LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Immutability (tính bất biến) là nguyên tắc không thay đổi trực tiếp dữ liệu gốc, mà luôn tạo ra bản sao mới khi cần thay đổi.</p>
+
+                    <p><strong>Khái niệm liên quan:</strong></p>
+                    <ul>
+                        <li>Mutable: Có thể thay đổi trực tiếp dữ liệu gốc</li>
+                        <li>Immutable: Không thể thay đổi trực tiếp, phải tạo bản sao</li>
+                    </ul>
+
+                    <h3>7.2 TẠI SAO REACT YÊU CẦU TÍNH BẤT BIẾN?</h3>
+                    <p><strong>Lý do 1: So sánh state để phát hiện thay đổi</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ImmutabilityReason1.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [user, setUser] = useState({ name: <span class="string">'John'</span> });<br>
+                        <br>
+                        <span class="comment">// ❌ SAI - Mutate trực tiếp</span><br>
+                        user.name = <span class="string">'Jane'</span>;        <span class="comment">// Object gốc bị thay đổi</span><br>
+                        setUser(user);             <span class="comment">// React so sánh: object cũ và mới cùng tham chiếu</span><br>
+                                                    <span class="comment">// → KHÔNG phát hiện thay đổi → KHÔNG re-render</span><br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Immutable update</span><br>
+                        setUser({ ...user, name: <span class="string">'Jane'</span> }); <span class="comment">// Tạo object mới</span><br>
+                        <span class="comment">// React so sánh: tham chiếu khác nhau → phát hiện thay đổi → re-render</span>
+                    </div>
+
+                    <p><strong>Lý do 2: Dễ dàng debug</strong></p>
+                    <ul>
+                        <li>Dữ liệu bất biến giúp dễ dàng theo dõi thay đổi</li>
+                        <li>Biết chính xác thời điểm dữ liệu thay đổi</li>
+                        <li>Time travel debugging (quay lại trạng thái cũ)</li>
+                    </ul>
+
+                    <p><strong>Lý do 3: Tối ưu hiệu suất</strong></p>
+                    <ul>
+                        <li>React có thể so sánh nhanh bằng tham chiếu (===)</li>
+                        <li>Không cần so sánh sâu (deep comparison) tốn kém</li>
+                    </ul>
+
+                    <h3>7.3 MUTABLE VS IMMUTABLE</h3>
+                    <p><strong>Mutable (Thay đổi trực tiếp - SAI)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>MutableExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Với mảng</span><br>
+                        <span class="keyword">const</span> arr = [1, 2, 3];<br>
+                        arr.push(4);        <span class="comment">// Mảng gốc thành [1,2,3,4]</span><br>
+                        arr[0] = 100;       <span class="comment">// Mảng gốc thành [100,2,3,4]</span><br>
+                        <br>
+                        <span class="comment">// Với object</span><br>
+                        <span class="keyword">const</span> obj = { a: 1, b: 2 };<br>
+                        obj.a = 100;        <span class="comment">// Object gốc thành { a:100, b:2 }</span><br>
+                        obj.c = 3;          <span class="comment">// Thêm thuộc tính mới</span>
+                    </div>
+
+                    <p><strong>Immutable (Tạo bản sao - ĐÚNG)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ImmutableExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// Với mảng</span><br>
+                        <span class="keyword">const</span> arr = [1, 2, 3];<br>
+                        <span class="keyword">const</span> newArr = [...arr, 4];              <span class="comment">// Tạo mảng mới [1,2,3,4]</span><br>
+                        <span class="keyword">const</span> anotherArr = arr.map(x => x * 2);   <span class="comment">// Tạo mảng mới [2,4,6]</span><br>
+                        <span class="comment">// Mảng gốc arr vẫn là [1,2,3]</span><br>
+                        <br>
+                        <span class="comment">// Với object</span><br>
+                        <span class="keyword">const</span> obj = { a: 1, b: 2 };<br>
+                        <span class="keyword">const</span> newObj = { ...obj, a: 100 };        <span class="comment">// Tạo object mới { a:100, b:2 }</span><br>
+                        <span class="keyword">const</span> anotherObj = { ...obj, c: 3 };       <span class="comment">// Tạo object mới { a:1, b:2, c:3 }</span>
+                    </div>
+
+                    <h3>7.4 CÁC KIỂU DỮ LIỆU VÀ TÍNH BẤT BIẾN</h3>
+                    <p><strong>Kiểu nguyên thủy (Primitive):</strong></p>
+                    <ul>
+                        <li>Number, String, Boolean, null, undefined</li>
+                        <li>Tự động bất biến (immutable by nature)</li>
+                        <li>Gán giá trị mới luôn tạo vùng nhớ mới</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>PrimitiveTypes.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">let</span> a = 5;<br>
+                        <span class="keyword">let</span> b = a;    <span class="comment">// b copy giá trị 5</span><br>
+                        a = 10;       <span class="comment">// a thay đổi, b vẫn là 5 (độc lập)</span>
+                    </div>
+
+                    <p><strong>Kiểu tham chiếu (Reference):</strong></p>
+                    <ul>
+                        <li>Object, Array, Function</li>
+                        <li>Có thể mutate trực tiếp</li>
+                        <li>Cần copy trước khi thay đổi</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ReferenceTypes.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> obj1 = { x: 1 };<br>
+                        <span class="keyword">const</span> obj2 = obj1;    <span class="comment">// obj2 tham chiếu đến cùng object</span><br>
+                        obj2.x = 2;           <span class="comment">// obj1.x cũng thành 2 (cùng tham chiếu)</span>
+                    </div>
+
+                    <h3>7.5 CÁC PATTERN IMMUTABLE VỚI MẢNG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ImmutableArray.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [items, setItems] = useState([1, 2, 3]);<br>
+                        <br>
+                        <span class="comment">// 1. THÊM phần tử</span><br>
+                        setItems([...items, 4]);                    <span class="comment">// Thêm cuối: [1,2,3,4]</span><br>
+                        setItems([0, ...items]);                     <span class="comment">// Thêm đầu: [0,1,2,3]</span><br>
+                        setItems([...items.slice(0,2), 99, ...items.slice(2)]); <span class="comment">// Thêm giữa</span><br>
+                        <br>
+                        <span class="comment">// 2. XÓA phần tử</span><br>
+                        setItems(items.filter((_, i) => i !== 1));   <span class="comment">// Xóa vị trí 1</span><br>
+                        setItems(items.filter(item => item !== 2));  <span class="comment">// Xóa phần tử có giá trị 2</span><br>
+                        <br>
+                        <span class="comment">// 3. SỬA phần tử</span><br>
+                        setItems(items.map((item, i) => <br>
+                        &nbsp;&nbsp;i === 1 ? 99 : item                         <span class="comment">// Sửa vị trí 1 thành 99</span><br>
+                        ));<br>
+                        <br>
+                        <span class="comment">// 4. SẮP XẾP</span><br>
+                        setItems([...items].sort());                  <span class="comment">// Copy rồi mới sort</span>
+                    </div>
+
+                    <h3>7.6 CÁC PATTERN IMMUTABLE VỚI OBJECT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ImmutableObject.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> [user, setUser] = useState({<br>
+                        &nbsp;&nbsp;name: <span class="string">'John'</span>,<br>
+                        &nbsp;&nbsp;age: 25,<br>
+                        &nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;city: <span class="string">'Hanoi'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;district: <span class="string">'Cau Giay'</span><br>
+                        &nbsp;&nbsp;}<br>
+                        });<br>
+                        <br>
+                        <span class="comment">// 1. Cập nhật thuộc tính cấp 1</span><br>
+                        setUser({ ...user, age: 26 });<br>
+                        <br>
+                        <span class="comment">// 2. Cập nhật thuộc tính lồng nhau (cấp 2)</span><br>
+                        setUser({<br>
+                        &nbsp;&nbsp;...user,<br>
+                        &nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;...user.address,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;city: <span class="string">'HCM'</span><br>
+                        &nbsp;&nbsp;}<br>
+                        });<br>
+                        <br>
+                        <span class="comment">// 3. Thêm thuộc tính mới</span><br>
+                        setUser({ ...user, email: <span class="string">'john@email.com'</span> });<br>
+                        <br>
+                        <span class="comment">// 4. Xóa thuộc tính</span><br>
+                        <span class="keyword">const</span> { age, ...userWithoutAge } = user;<br>
+                        setUser(userWithoutAge);
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Lưu ý quan trọng</h4>
+                        <p>Không bao giờ thay đổi trực tiếp state (mutate). Luôn tạo bản sao mới trước khi cập nhật!</p>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Thử nghiệm Immutability</h4>
+                        <button class="btn" onclick="testImmutability()">
+                            <i class="fas fa-play"></i> Chạy ví dụ
+                        </button>
+                        <div class="result" id="immutabilityResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="immutabilityResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 8: CÁC KIỂU DỮ LIỆU VỚI USESTATE -->
+                <section id="part8" class="section">
+                    <h2><i class="fas fa-tags"></i> PHẦN 8: CÁC KIỂU DỮ LIỆU VỚI USESTATE</h2>
+
+                    <h3>8.1 STATE VỚI KIỂU NGUYÊN THỦY</h3>
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Number, String, Boolean, null, undefined</li>
+                        <li>Không cần copy khi cập nhật</li>
+                        <li>Gán giá trị mới là tự động tạo bản sao</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>PrimitiveTypes.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">PrimitiveTypes</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Number</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [age, setAge] = useState(25);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [price, setPrice] = useState(99.99);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [quantity, setQuantity] = useState(1);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// String</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [email, setEmail] = useState(<span class="string">'user@example.com'</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [message, setMessage] = useState(<span class="string">'Xin chào'</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Boolean</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [isLoggedIn, setIsLoggedIn] = useState(<span class="keyword">false</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [isLoading, setIsLoading] = useState(<span class="keyword">true</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [showModal, setShowModal] = useState(<span class="keyword">false</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// null/undefined</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [data, setData] = useState(<span class="keyword">null</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [selected, setSelected] = useState(<span class="keyword">undefined</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Cập nhật - đơn giản, không cần copy</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateAge = () => setAge(age + 1);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> toggleLogin = () => setIsLoggedIn(!isLoggedIn);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Tuổi: {age}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={updateAge}&gt;Tăng tuổi&lt;/button&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Trạng thái: {isLoggedIn ? 'Đã đăng nhập' : 'Chưa đăng nhập'}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={toggleLogin}&gt;Toggle&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>8.2 STATE VỚI KIỂU MẢNG</h3>
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Là kiểu tham chiếu</li>
+                        <li>Có thể bị mutate bằng push, pop, splice,...</li>
+                        <li>Cần copy trước khi thay đổi</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ArrayState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ArrayState</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [todos, setTodos] = useState([<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 1, text: <span class="string">'Học React'</span>, completed: <span class="keyword">false</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;{ id: 2, text: <span class="string">'Làm bài tập'</span>, completed: <span class="keyword">true</span> }<br>
+                        &nbsp;&nbsp;]);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// THÊM phần tử</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> addTodo = (text) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> newTodo = {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id: Date.now(),<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;completed: <span class="keyword">false</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos([...todos, newTodo]); <span class="comment">// Thêm vào cuối</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// setTodos([newTodo, ...todos]); // Thêm vào đầu</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// XÓA phần tử</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> deleteTodo = (id) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos.filter(todo => todo.id !== id));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// CẬP NHẬT phần tử</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> toggleTodo = (id) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos.map(todo => <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todo.id === id <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? { ...todo, completed: !todo.completed } <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: todo<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// SẮP XẾP</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> sortTodos = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos([...todos].sort((a, b) => <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a.text.localeCompare(b.text)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// LỌC</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> showCompleted = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos.filter(todo => todo.completed));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;ul&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todos.map(todo => (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;li key={todo.id}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"checkbox"</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;checked={todo.completed}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={() =&gt; toggleTodo(todo.id)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;span style={{textDecoration: todo.completed ? 'line-through' : 'none'}}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{todo.text}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/span&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={() =&gt; deleteTodo(todo.id)}&gt;Xóa&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/li&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/ul&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>8.3 STATE VỚI KIỂU OBJECT</h3>
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Là kiểu tham chiếu</li>
+                        <li>Có thể mutate bằng cách gán thuộc tính</li>
+                        <li>Cần copy trước khi thay đổi</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ObjectState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ObjectState</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] = useState({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;id: 1,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'Nguyễn Văn A'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">'a@example.com'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;city: <span class="string">'Hà Nội'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;district: <span class="string">'Cầu Giấy'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;street: <span class="string">'123 Đường ABC'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;settings: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;theme: <span class="string">'dark'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifications: <span class="keyword">true</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;language: <span class="string">'vi'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Cập nhật thuộc tính cấp 1</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateName = (newName) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({ ...user, name: newName });<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Cập nhật thuộc tính lồng nhau (nested)</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateCity = (newCity) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user.address,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;city: newCity<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Cập nhật nhiều thuộc tính</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateSettings = (newSettings) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;settings: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user.settings,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...newSettings<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Xóa thuộc tính</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> removeEmail = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { email, ...userWithoutEmail } = user;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser(userWithoutEmail);<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;{user.name}&lt;/h3&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Email: {user.email}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Thành phố: {user.address.city}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={() =&gt; updateCity('TP. Hồ Chí Minh')}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Chuyển vào SG<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>8.4 STATE VỚI OBJECT LỒNG NHAU (NESTED OBJECT)</h3>
+                    <p><strong>Nguyên tắc copy cho nested object:</strong></p>
+                    <ul>
+                        <li>Copy nông (shallow copy) không đủ</li>
+                        <li>Cần copy tất cả các cấp</li>
+                        <li>Dùng spread operator cho từng cấp</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>NestedObject.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// State với object 3 cấp</span><br>
+                        <span class="keyword">const</span> [data, setData] = useState({<br>
+                        &nbsp;&nbsp;level1: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;level2: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;level3: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value: <span class="string">'deep value'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;}<br>
+                        });<br>
+                        <br>
+                        <span class="comment">// Cập nhật giá trị sâu nhất - cần copy cả 3 cấp</span><br>
+                        setData({<br>
+                        &nbsp;&nbsp;...data,<br>
+                        &nbsp;&nbsp;level1: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;...data.level1,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;level2: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...data.level1.level2,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;level3: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...data.level1.level2.level3,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value: <span class="string">'new value'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;}<br>
+                        });
+                    </div>
+                </section>
+
+                <!-- PHẦN 9: NHIỀU STATE TRONG MỘT COMPONENT -->
+                <section id="part9" class="section">
+                    <h2><i class="fas fa-layer-group"></i> PHẦN 9: NHIỀU STATE TRONG MỘT COMPONENT</h2>
+
+                    <h3>9.1 KHÁI NIỆM MULTIPLE STATES</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Multiple states là việc sử dụng nhiều useState trong cùng một component để quản lý các dữ liệu khác nhau.</p>
+
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Mỗi state độc lập về dữ liệu</li>
+                        <li>Mỗi state có setter riêng</li>
+                        <li>React quản lý theo thứ tự khai báo</li>
+                    </ul>
+
+                    <h3>9.2 CÁCH DÙNG NHIỀU USESTATE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>MultipleUseState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ProfileForm</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Mỗi state riêng biệt</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [email, setEmail] = useState(<span class="string">''</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [age, setAge] = useState(<span class="string">''</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [isSubscribed, setIsSubscribed] = useState(<span class="keyword">false</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [errors, setErrors] = useState({});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Dễ đọc, dễ quản lý</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleSubmit = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!name) setErrors({ ...errors, name: <span class="string">'Tên không được để trống'</span> });<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!email) setErrors({ ...errors, email: <span class="string">'Email không được để trống'</span> });<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={name} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={e =&gt; setName(e.target.value)} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tên"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={email} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={e =&gt; setEmail(e.target.value)} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"number"</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={age} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={e =&gt; setAge(e.target.value)} <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tuổi"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"checkbox"</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;checked={isSubscribed}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={e =&gt; setIsSubscribed(e.target.checked)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nhận thông báo<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>9.3 KHI NÀO NÊN DÙNG NHIỀU STATE?</h3>
+                    <p><strong>Nên tách state khi:</strong></p>
+                    <ul>
+                        <li>Các dữ liệu không liên quan đến nhau</li>
+                        <li>Ví dụ: isLoading và posts không liên quan</li>
+                        <li>Mỗi dữ liệu thay đổi độc lập</li>
+                        <li>Ví dụ: searchTerm thay đổi không ảnh hưởng selectedCategory</li>
+                        <li>Dễ đọc và maintain hơn</li>
+                        <li>Mỗi state có tên rõ ràng, setter riêng</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>SeparateState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// NÊN TÁCH - Các state không liên quan</span><br>
+                        <span class="keyword">const</span> [posts, setPosts] = useState([]);<br>
+                        <span class="keyword">const</span> [isLoading, setIsLoading] = useState(<span class="keyword">false</span>);<br>
+                        <span class="keyword">const</span> [error, setError] = useState(<span class="keyword">null</span>);<br>
+                        <span class="keyword">const</span> [searchTerm, setSearchTerm] = useState(<span class="string">''</span>);<br>
+                        <span class="keyword">const</span> [selectedCategory, setSelectedCategory] = useState(<span class="string">'all'</span>);
+                    </div>
+
+                    <h3>9.4 KHI NÀO NÊN GỘP STATE?</h3>
+                    <p><strong>Nên gộp state khi:</strong></p>
+                    <ul>
+                        <li>Các dữ liệu liên quan chặt chẽ</li>
+                        <li>Ví dụ: các field của form</li>
+                        <li>Luôn cập nhật cùng nhau</li>
+                        <li>Ví dụ: user info (name, email, age thay đổi cùng lúc)</li>
+                        <li>Là thuộc tính của cùng một đối tượng</li>
+                        <li>Ví dụ: pagination (page, limit, total)</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>GroupedState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// NÊN GỘP - Các state liên quan</span><br>
+                        <span class="keyword">const</span> [formData, setFormData] = useState({<br>
+                        &nbsp;&nbsp;username: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;password: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;confirmPassword: <span class="string">''</span><br>
+                        });<br>
+                        <br>
+                        <span class="keyword">const</span> [user, setUser] = useState({<br>
+                        &nbsp;&nbsp;id: <span class="keyword">null</span>,<br>
+                        &nbsp;&nbsp;name: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;settings: {}<br>
+                        });<br>
+                        <br>
+                        <span class="keyword">const</span> [pagination, setPagination] = useState({<br>
+                        &nbsp;&nbsp;page: 1,<br>
+                        &nbsp;&nbsp;limit: 10,<br>
+                        &nbsp;&nbsp;total: 0,<br>
+                        &nbsp;&nbsp;hasMore: <span class="keyword">true</span><br>
+                        });
+                    </div>
+
+                    <h3>9.5 STATE OBJECT GỘP - CÁCH DÙNG</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>GroupedObjectState.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ProfileFormWithObject</span>() {<br>
+                        &nbsp;&nbsp;<span class="comment">// Gộp các state liên quan vào một object</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [formData, setFormData] = useState({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;age: <span class="string">''</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;isSubscribed: <span class="keyword">false</span><br>
+                        &nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [errors, setErrors] = useState({});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Handler tổng quát cho tất cả inputs</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleChange = (e) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { name, value, type, checked } = e.target;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setFormData(prev => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...prev,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[name]: type === <span class="string">'checkbox'</span> ? checked : value<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"name"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.name}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tên"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.email}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Email"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"age"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"number"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={formData.age}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tuổi"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;input</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="string">"isSubscribed"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span class="string">"checkbox"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;checked={formData.isSubscribed}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleChange}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">/&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nhận thông báo<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/label&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>9.6 SO SÁNH TÁCH STATE VS GỘP STATE</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Tách state (Multiple)</th>
+                                    <th>Gộp state (Object)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Khai báo</strong></td>
+                                    <td>Nhiều useState</td>
+                                    <td>Một useState với object</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cập nhật</strong></td>
+                                    <td>Set từng cái riêng</td>
+                                    <td>Set một lần cả object</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Performance</strong></td>
+                                    <td>Chỉ re-render khi state liên quan thay đổi</td>
+                                    <td>Re-render khi bất kỳ thuộc tính nào thay đổi</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Độ phức tạp</strong></td>
+                                    <td>Dễ với state đơn giản, độc lập</td>
+                                    <td>Dễ với state có nhiều thuộc tính liên quan</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Code length</strong></td>
+                                    <td>Dài hơn</td>
+                                    <td>Ngắn hơn, gọn hơn</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Handler</strong></td>
+                                    <td>Nhiều handler riêng</td>
+                                    <td>Một handler tổng quát</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PHẦN 10: BATCH UPDATES -->
+                <section id="part10" class="section">
+                    <h2><i class="fas fa-tachometer-alt"></i> PHẦN 10: BATCH UPDATES</h2>
+
+                    <h3>10.1 BATCH UPDATES LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Batch updates là cơ chế React gộp nhiều lần gọi setState thành một lần re-render duy nhất để tối ưu hiệu suất.</p>
+
+                    <p><strong>Lý do:</strong></p>
+                    <ul>
+                        <li>Mỗi lần re-render tốn kém</li>
+                        <li>Gộp nhiều thay đổi → chỉ render 1 lần</li>
+                        <li>Tránh render không cần thiết</li>
+                    </ul>
+
+                    <h3>10.2 BATCH UPDATES TRONG EVENT HANDLERS</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>BatchUpdate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">BatchUpdate</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [flag, setFlag] = useState(<span class="keyword">false</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// React 18+ tự động batch trong event handlers</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(c => c + 1);  <span class="comment">// Lần 1</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setFlag(f => !f);       <span class="comment">// Lần 2</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Chỉ re-render 1 lần duy nhất!</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cả hai state được cập nhật cùng lúc</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;console.log(<span class="string">'Render!'</span>); <span class="comment">// Chỉ log 1 lần</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Count: {count}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Flag: {flag.toString()}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={handleClick}&gt;Update Both&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>10.3 BATCH UPDATES TRONG ASYNC CODE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>AsyncBatchUpdate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">AsyncBatchUpdate</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [flag, setFlag] = useState(<span class="keyword">false</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleAsync = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Trong async functions trước React 18</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;fetch(<span class="string">'api/data'</span>).then(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(c => c + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setFlag(f => !f);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Re-render 2 lần riêng biệt!</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// React 18+ tự động batch cả async</span><br>
+                        &nbsp;&nbsp;<span class="comment">// React 17 và cũ hơn: không batch trong async</span><br>
+                        }
+                    </div>
+
+                    <h3>10.4 CÁCH REACT BATCH UPDATES</h3>
+                    <p><strong>Cơ chế:</strong></p>
+                    <ul>
+                        <li>React đợi tất cả code trong event handler chạy xong</li>
+                        <li>Gộp tất cả setState lại</li>
+                        <li>Tính toán state mới</li>
+                        <li>Re-render một lần với state mới nhất</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>BatchMechanism.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Example</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [a, setA] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [b, setB] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// React không render ngay sau mỗi setState</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setA(prev => prev + 1);  <span class="comment">// Chờ</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setB(prev => prev + 1);  <span class="comment">// Chờ</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kết thúc handler → render 1 lần với a=1, b=1</span><br>
+                        &nbsp;&nbsp;};<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 11: CLOSURE VÀ STATE -->
+                <section id="part11" class="section">
+                    <h2><i class="fas fa-closure"></i> PHẦN 11: CLOSURE VÀ STATE</h2>
+
+                    <h3>11.1 CLOSURE LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Closure là hiện tượng một hàm có thể "ghi nhớ" và truy cập được các biến từ phạm vi (scope) nơi nó được tạo ra, ngay cả khi hàm đó được thực thi ở phạm vi khác.</p>
+
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Hàm "nhớ" giá trị tại thời điểm tạo</li>
+                        <li>Giá trị không thay đổi theo thời gian thực</li>
+                        <li>Tạo ra các bản sao của biến</li>
+                    </ul>
+
+                    <h3>11.2 VÍ DỤ VỀ CLOSURE TRONG JAVASCRIPT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ClosureExample.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">createCounter</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">let</span> count = 0;<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">function</span>() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;count++;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> count;<br>
+                        &nbsp;&nbsp;};<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">const</span> counter = createCounter();<br>
+                        console.log(counter()); <span class="comment">// 1</span><br>
+                        console.log(counter()); <span class="comment">// 2</span><br>
+                        <span class="comment">// Hàm inner vẫn "nhớ" biến count từ phạm vi ngoài</span>
+                    </div>
+
+                    <h3>11.3 CLOSURE VỚI STATE TRONG REACT</h3>
+                    <p><strong>Vấn đề:</strong></p>
+                    <p>Khi tạo event handler, setTimeout, useEffect với dependency array rỗng, các hàm này "bắt" (capture) giá trị state tại thời điểm chúng được tạo.</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ClosureProblem.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ClosureProblem</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Problem 1: setTimeout với closure</span><br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> timer = setTimeout(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count after 3s:'</span>, count); <span class="comment">// Luôn là giá trị tại thời điểm tạo timer</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}, 3000);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => clearTimeout(timer);<br>
+                        &nbsp;&nbsp;}, []); <span class="comment">// [] - chỉ chạy 1 lần</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Problem 2: Event listener với closure</span><br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> handler = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count:'</span>, count); <span class="comment">// Luôn là giá trị tại thời điểm gắn listener</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;window.addEventListener(<span class="string">'click'</span>, handler);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => window.removeEventListener(<span class="string">'click'</span>, handler);<br>
+                        &nbsp;&nbsp;}, []); <span class="comment">// [] - chỉ chạy 1 lần</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;button onClick={handleClick}&gt;Count: {count}&lt;/button&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <h3>11.4 GIẢI PHÁP CHO CLOSURE VỚI STATE</h3>
+                    <p><strong>Cách 1: Functional update (cho setState)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution1.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Solution1</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> timer = setInterval(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ Dùng functional update - không bị closure ảnh hưởng</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}, 1000);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => clearInterval(timer);<br>
+                        &nbsp;&nbsp;}, []); <span class="comment">// [] - vẫn an toàn vì dùng functional update</span><br>
+                        }
+                    </div>
+
+                    <p><strong>Cách 2: Cập nhật dependency array</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution2.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Solution2</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> timer = setInterval(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ Dùng count từ dependency</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count:'</span>, count);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}, 1000);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => clearInterval(timer);<br>
+                        &nbsp;&nbsp;}, [count]); <span class="comment">// Chạy lại khi count thay đổi</span><br>
+                        }
+                    </div>
+
+                    <p><strong>Cách 3: Dùng useRef (sẽ học sau)</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Solution3.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Solution3</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> countRef = useRef(count);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Cập nhật ref mỗi khi count thay đổi</span><br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;countRef.current = count;<br>
+                        &nbsp;&nbsp;}, [count]);<br>
+                        <br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> timer = setInterval(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ Luôn đọc giá trị mới nhất từ ref</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count:'</span>, countRef.current);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}, 1000);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> () => clearInterval(timer);<br>
+                        &nbsp;&nbsp;}, []); <span class="comment">// [] - vẫn an toàn</span><br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 12: CÁC LỖI THƯỜNG GẶP -->
+                <section id="part12" class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> PHẦN 12: CÁC LỖI THƯỜNG GẶP</h2>
+
+                    <h3>12.1 LỖI 1: QUÊN IMPORT USESTATE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error1.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0); <span class="comment">// Lỗi: useState is not defined</span><br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }<br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG</span><br>
+                        <span class="keyword">import</span> React, { useState } <span class="keyword">from</span> <span class="string">'react'</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.2 LỖI 2: GỌI USESTATE TRONG ĐIỀU KIỆN</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error2.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment">// ❌ SAI - Không được gọi trong điều kiện</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>({ condition }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0); <span class="comment">// Lỗi!</span><br>
+                        &nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>); <span class="comment">// OK</span><br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }<br>
+                        <br>
+                        <span class="comment">// ✅ ĐÚNG - Luôn gọi ở đầu component</span><br>
+                        <span class="keyword">function</span> <span class="class-name">Component</span>({ condition }) {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);  <span class="comment">// Luôn gọi</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [name, setName] = useState(<span class="string">''</span>);   <span class="comment">// Luôn gọi</span><br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (condition) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xử lý logic ở đây, không gọi Hook</span><br>
+                        &nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.3 LỖI 3: THAY ĐỔI TRỰC TIẾP STATE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error3.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">TodoList</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [todos, setTodos] = useState([<span class="string">'Học React'</span>]);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> addTodo = (newTodo) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;todos.push(newTodo);      <span class="comment">// Mutate trực tiếp</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos);          <span class="comment">// Không re-render!</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos([...todos, newTodo]); <span class="comment">// Tạo mảng mới</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateTodo = (index, newText) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;todos[index] = newText;   <span class="comment">// Mutate trực tiếp</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos);          <span class="comment">// Không re-render!</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setTodos(todos.map((todo, i) => <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i === index ? newText : todo<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;));<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.4 LỖI 4: QUÊN SPREAD OPERATOR KHI COPY OBJECT</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error4.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">UserProfile</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] = useState({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'John'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;age: 25,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;email: <span class="string">'john@email.com'</span><br>
+                        &nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateAge = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI - Mất các thuộc tính khác</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({ age: 26 }); <span class="comment">// user chỉ còn { age: 26 }</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Giữ lại các thuộc tính khác</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({ ...user, age: 26 });<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.5 LỖI 5: SỬ DỤNG STATE CŨ TRONG SETSTATE NHIỀU LẦN</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error5.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI - Chỉ tăng 1</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kết quả: count chỉ tăng 1</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Tăng 3</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(prev => prev + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Kết quả: count tăng 3</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.6 LỖI 6: ĐỌC STATE NGAY SAU SETSTATE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error6.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">ReadAfterSet</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [count, setCount] = useState(0);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleClick = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setCount(count + 1);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count mới:'</span>, count); <span class="comment">// ❌ Vẫn là giá trị cũ!</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Dùng useEffect để theo dõi thay đổi</span><br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'Count đã thay đổi:'</span>, count); <span class="comment">// Chạy sau khi state cập nhật</span><br>
+                        &nbsp;&nbsp;}, [count]);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// ...</span><br>
+                        }
+                    </div>
+
+                    <h3>12.7 LỖI 7: CẬP NHẬT STATE OBJECT LỒNG NHAU SAI</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Error7.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">function</span> <span class="class-name">NestedObjectState</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] = useState({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'John'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;city: <span class="string">'Hanoi'</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;district: <span class="string">'Cau Giay'</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> updateCity = (newCity) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ SAI - Mất các thuộc tính khác của address</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;address: { city: newCity } <span class="comment">// Mất district</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ ĐÚNG - Copy cả address cũ</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setUser({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;address: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...user.address,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;city: newCity<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        }
+                    </div>
+
+                    <div class="warning-box">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Tổng hợp các lỗi thường gặp</h4>
+                        <ul>
+                            <li>Quên import useState</li>
+                            <li>Gọi useState trong điều kiện, vòng lặp</li>
+                            <li>Thay đổi trực tiếp state (mutate)</li>
+                            <li>Quên spread operator khi copy object/array</li>
+                            <li>Sử dụng state cũ trong nhiều lần setState</li>
+                            <li>Đọc state ngay sau khi setState</li>
+                            <li>Cập nhật nested object sai cách</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- PHẦN 13: TỔNG KẾT LÝ THUYẾT -->
+                <section id="part13" class="section">
+                    <h2><i class="fas fa-check-double"></i> PHẦN 13: TỔNG KẾT LÝ THUYẾT</h2>
+
+                    <h3>13.1 NHỮNG KHÁI NIỆM CỐT LÕI</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Khái niệm</th>
+                                    <th>Định nghĩa ngắn gọn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>State</strong></td>
+                                    <td>Dữ liệu nội bộ của component, thay đổi được, kích hoạt re-render</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hook</strong></td>
+                                    <td>Hàm đặc biệt cho phép function component dùng tính năng React</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useState</strong></td>
+                                    <td>Hook để thêm state vào function component</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>setState</strong></td>
+                                    <td>Hàm cập nhật state, bất đồng bộ, kích hoạt re-render</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Immutability</strong></td>
+                                    <td>Nguyên tắc không thay đổi trực tiếp dữ liệu, phải copy</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Re-render</strong></td>
+                                    <td>Quá trình chạy lại component khi state/props thay đổi</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Closure</strong></td>
+                                    <td>Hàm "nhớ" biến tại thời điểm tạo</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Batch Update</strong></td>
+                                    <td>React gộp nhiều setState thành một lần render</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lazy Initialization</strong></td>
+                                    <td>Chỉ tính giá trị khởi tạo một lần khi mount</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Functional Update</strong></td>
+                                    <td>setState(prev => newValue) dùng khi phụ thuộc giá trị cũ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>13.2 NGUYÊN TẮC VÀNG KHI DÙNG USESTATE</h3>
+                    <div class="summary-box">
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 1: Vị trí</h4>
+                        <p>Luôn gọi useState ở đầu component, không trong điều kiện hay vòng lặp.</p>
+
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 2: Cập nhật</h4>
+                        <p>Luôn dùng setState để cập nhật, không thay đổi trực tiếp.</p>
+
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 3: Bất biến</h4>
+                        <p>Với mảng/object, luôn copy trước khi thay đổi.</p>
+
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 4: Functional update</h4>
+                        <p>Dùng setState(prev => ...) khi giá trị mới phụ thuộc giá trị cũ.</p>
+
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 5: Bất đồng bộ</h4>
+                        <p>Không đọc state ngay sau setState, giá trị chưa kịp thay đổi.</p>
+
+                        <h4><i class="fas fa-gem"></i> Nguyên tắc 6: Tách state hợp lý</h4>
+                        <p>Tách khi không liên quan, gộp khi là cùng một đối tượng.</p>
+                    </div>
+
+                    <h3>13.3 CHECKLIST KHI DÙNG USESTATE</h3>
+                    <div class="success-box">
+                        <ul>
+                            <li>✅ Đã import useState từ React?</li>
+                            <li>✅ Đã đặt tên state theo convention [value, setValue]?</li>
+                            <li>✅ Có gọi useState ở đầu component không?</li>
+                            <li>✅ Có gọi useState trong điều kiện/vòng lặp không?</li>
+                            <li>✅ Với mảng/object, có copy trước khi setState không?</li>
+                            <li>✅ Khi cập nhật dựa trên giá trị cũ, có dùng functional update không?</li>
+                            <li>✅ Có hiểu setState là bất đồng bộ không?</li>
+                            <li>✅ Có bị lỗi closure không? Cần functional update không?</li>
+                            <li>✅ Nên tách state hay gộp state cho hợp lý?</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-section">
+                        <h4><i class="fas fa-play-circle"></i> Tổng kết kiến thức</h4>
+                        <button class="btn" onclick="testSummary()">
+                            <i class="fas fa-play"></i> Xem tổng kết
+                        </button>
+                        <div class="result" id="summaryResult">
+                            <strong>Kết quả:</strong>
+                            <div class="result-content" id="summaryResultContent"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p> Bài 4:Hook useState &copy; GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click
+                    this.classList.add('active');
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Thử nghiệm Basic Counter
+        function testBasicCounter() {
+            const result = document.getElementById('basicCounterResult');
+            const output = document.getElementById('basicCounterResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== COUNTER CƠ BẢN ===\n\n`;
+            outputText += `import React, { useState } from 'react';\n\n`;
+            outputText += `function Counter() {\n`;
+            outputText += `  const [count, setCount] = useState(0);\n\n`;
+            outputText += `  const handleClick = () => {\n`;
+            outputText += `    setCount(count + 1);\n`;
+            outputText += `  };\n\n`;
+            outputText += `  return (\n`;
+            outputText += `    <button onClick={handleClick}>\n`;
+            outputText += `      Đã click {count} lần\n`;
+            outputText += `    </button>\n`;
+            outputText += `  );\n`;
+            outputText += `}\n\n`;
+            outputText += `Giải thích:\n`;
+            outputText += `- useState(0): khởi tạo count = 0\n`;
+            outputText += `- setCount(count + 1): cập nhật state\n`;
+            outputText += `- Khi count thay đổi, component re-render\n`;
+            outputText += `- UI tự động cập nhật số lần click`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Lazy Initialization
+        function testLazyInit() {
+            const result = document.getElementById('lazyInitResult');
+            const output = document.getElementById('lazyInitResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== LAZY INITIALIZATION DEMO ===\n\n`;
+            outputText += `// KHÔNG dùng lazy initialization\n`;
+            outputText += `const [state, setState] = useState(expensiveComputation());\n`;
+            outputText += `// expensiveComputation() chạy MỖI LẦN render\n\n`;
+            
+            outputText += `// CÓ dùng lazy initialization\n`;
+            outputText += `const [state, setState] = useState(() => {\n`;
+            outputText += `  return expensiveComputation(); // Chạy 1 LẦN duy nhất khi mount\n`;
+            outputText += `});\n\n`;
+            
+            outputText += `Ví dụ thực tế:\n`;
+            outputText += `// Đọc từ localStorage\n`;
+            outputText += `const [todos, setTodos] = useState(() => {\n`;
+            outputText += `  const saved = localStorage.getItem('todos');\n`;
+            outputText += `  return saved ? JSON.parse(saved) : [];\n`;
+            outputText += `});\n\n`;
+            
+            outputText += `// Tạo mảng lớn\n`;
+            outputText += `const [bigData, setBigData] = useState(() => {\n`;
+            outputText += `  return Array.from({ length: 10000 }, (_, i) => i);\n`;
+            outputText += `});\n\n`;
+            
+            outputText += `Khi nào dùng:\n`;
+            outputText += `- Đọc dữ liệu từ localStorage/sessionStorage\n`;
+            outputText += `- Tính toán phức tạp, tốn hiệu suất\n`;
+            outputText += `- Xử lý dữ liệu từ API (chỉ lấy 1 lần)`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Functional Update
+        function testFunctionalUpdate() {
+            const result = document.getElementById('functionalUpdateResult');
+            const output = document.getElementById('functionalUpdateResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== FUNCTIONAL UPDATE DEMO ===\n\n`;
+            outputText += `// Cách 1: Direct update\n`;
+            outputText += `setCount(count + 1);\n`;
+            outputText += `setCount(count + 1);\n`;
+            outputText += `setCount(count + 1);\n`;
+            outputText += `// Kết quả: count chỉ tăng 1\n\n`;
+            
+            outputText += `// Cách 2: Functional update\n`;
+            outputText += `setCount(prev => prev + 1);\n`;
+            outputText += `setCount(prev => prev + 1);\n`;
+            outputText += `setCount(prev => prev + 1);\n`;
+            outputText += `// Kết quả: count tăng 3\n\n`;
+            
+            outputText += `Giải thích:\n`;
+            outputText += `- Direct update: dùng giá trị count tại thời điểm gọi\n`;
+            outputText += `- Functional update: React gọi hàm với giá trị prev mới nhất\n\n`;
+            
+            outputText += `Các trường hợp cần functional update:\n`;
+            outputText += `1. Gọi setState nhiều lần liên tiếp\n`;
+            outputText += `2. Trong closure (setTimeout, useEffect)\n`;
+            outputText += `3. Khi state mới phụ thuộc state cũ\n\n`;
+            
+            outputText += `Ví dụ:\n`;
+            outputText += `setIsActive(prev => !prev); // Toggle\n`;
+            outputText += `setQuantity(prev => prev + 1); // Tăng\n`;
+            outputText += `setItems(prev => [...prev, newItem]); // Thêm mảng\n`;
+            outputText += `setUser(prev => ({ ...prev, name: 'New' })); // Cập nhật object`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Immutability
+        function testImmutability() {
+            const result = document.getElementById('immutabilityResult');
+            const output = document.getElementById('immutabilityResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== IMMUTABILITY DEMO ===\n\n`;
+            outputText += `❌ MUTABLE - THAY ĐỔI TRỰC TIẾP (SAI)\n`;
+            outputText += `const [user, setUser] = useState({ name: 'John', age: 25 });\n`;
+            outputText += `user.age = 26; // Mutate trực tiếp\n`;
+            outputText += `setUser(user); // React không phát hiện thay đổi → KHÔNG re-render\n\n`;
+            
+            outputText += `✅ IMMUTABLE - TẠO BẢN SAO (ĐÚNG)\n`;
+            outputText += `setUser({ ...user, age: 26 }); // Tạo object mới\n`;
+            outputText += `// React phát hiện thay đổi → re-render\n\n`;
+            
+            outputText += `Các pattern immutable với mảng:\n`;
+            outputText += `// Thêm: [...items, newItem]\n`;
+            outputText += `// Xóa: items.filter(item => item !== id)\n`;
+            outputText += `// Sửa: items.map(item => item.id === id ? newItem : item)\n`;
+            outputText += `// Sắp xếp: [...items].sort()\n\n`;
+            
+            outputText += `Các pattern immutable với object:\n`;
+            outputText += `// Thêm/Sửa: { ...obj, newProp: value }\n`;
+            outputText += `// Xóa: const { prop, ...rest } = obj; setState(rest)\n`;
+            outputText += `// Nested: { ...obj, nested: { ...obj.nested, prop: value } }\n\n`;
+            
+            outputText += `Tại sao React yêu cầu immutability?\n`;
+            outputText += `1. So sánh state bằng tham chiếu (===) nhanh hơn so sánh sâu\n`;
+            outputText += `2. Dễ dàng debug (biết chính xác thời điểm thay đổi)\n`;
+            outputText += `3. Tối ưu hiệu suất (tránh re-render không cần thiết)`;
+
+            output.textContent = outputText;
+        }
+
+        // Thử nghiệm Summary
+        function testSummary() {
+            const result = document.getElementById('summaryResult');
+            const output = document.getElementById('summaryResultContent');
+
+            result.classList.add('active');
+
+            let outputText = `=== TỔNG KẾT KIẾN THỨC USESTATE ===\n\n`;
+            outputText += `📌 STATE:\n`;
+            outputText += `- Là dữ liệu nội bộ của component\n`;
+            outputText += `- Có thể thay đổi được\n`;
+            outputText += `- Khi thay đổi → component re-render\n\n`;
+            
+            outputText += `📌 USESTATE SYNTAX:\n`;
+            outputText += `const [state, setState] = useState(initialValue);\n\n`;
+            
+            outputText += `📌 CÁC KIỂU DỮ LIỆU:\n`;
+            outputText += `- Primitive: number, string, boolean → cập nhật trực tiếp\n`;
+            outputText += `- Reference: array, object → cần copy trước khi cập nhật\n\n`;
+            
+            outputText += `📌 CÁC NGUYÊN TẮC VÀNG:\n`;
+            outputText += `1. Luôn gọi useState ở đầu component\n`;
+            outputText += `2. Luôn dùng setState để cập nhật, không mutate trực tiếp\n`;
+            outputText += `3. Với mảng/object, luôn tạo bản sao mới\n`;
+            outputText += `4. Dùng functional update khi state mới phụ thuộc state cũ\n`;
+            outputText += `5. setState là bất đồng bộ, không đọc ngay sau khi set\n`;
+            outputText += `6. Tách state hợp lý (liên quan thì gộp, không liên quan thì tách)\n\n`;
+            
+            outputText += `📌 CÁC LỖI THƯỜNG GẶP CẦN TRÁNH:\n`;
+            outputText += `- Quên import useState\n`;
+            outputText += `- Gọi useState trong điều kiện/vòng lặp\n`;
+            outputText += `- Mutate trực tiếp state\n`;
+            outputText += `- Quên spread operator khi copy object/array\n`;
+            outputText += `- Dùng state cũ trong nhiều lần setState liên tiếp\n`;
+            outputText += `- Đọc state ngay sau setState\n`;
+            outputText += `- Cập nhật nested object sai cách\n\n`;
+            
+            outputText += `📌 CÂU NÓI NHỚ:\n`;
+            outputText += `"State là trái tim của component, useState là nhịp đập, immutability là sự sống!"`;
+
+            output.textContent = outputText;
+        }
+    </script>
+</body>
+
+</html>

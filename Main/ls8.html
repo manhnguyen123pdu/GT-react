@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 11: REACT ROUTER DOM </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-route"></i> BÀI 11: REACT ROUTER DOM</h1>
+            <!-- <p>Quản lý Điều hướng và Routing trong React</p> -->
+            <!-- <p style="font-size: 1rem; margin-top: 10px; color: #61dafb;">Sau khi login → lưu trạng thái → vào được Dashboard.</p> -->
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#part1" class="nav-link active">
+                            <i class="fas fa-info-circle"></i> Tổng quan
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part2" class="nav-link">
+                            <i class="fas fa-download"></i> Cài đặt
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part3" class="nav-link">
+                            <i class="fas fa-code-branch"></i> Hai cách tiếp cận
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part4" class="nav-link">
+                            <i class="fas fa-link"></i> Component & hook
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part5" class="nav-link">
+                            <i class="fas fa-dynamic"></i> Dynamic routes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part6" class="nav-link">
+                            <i class="fas fa-layer-group"></i> Nested routes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part7" class="nav-link">
+                            <i class="fas fa-search"></i> Query string
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part8" class="nav-link">
+                            <i class="fas fa-redirect"></i> Navigate component
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part9" class="nav-link">
+                            <i class="fas fa-shield-alt"></i> Protected routes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#part10" class="nav-link">
+                            <i class="fas fa-check-double"></i> Tổng kết
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: TỔNG QUAN VỀ ROUTING TRONG REACT -->
+                <section id="part1" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> PHẦN 1: TỔNG QUAN VỀ ROUTING TRONG REACT</h2>
+
+                    <h3>1.1 ROUTING LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Routing là cơ chế điều hướng giữa các trang/views khác nhau trong ứng dụng dựa trên URL. Trong
+                        React, routing cho phép tạo các Single Page Application (SPA) với nhiều "trang" ảo.</p>
+
+                    <p><strong>Khái niệm quan trọng:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thuật ngữ</th>
+                                    <th>Định nghĩa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Route</strong></td>
+                                    <td>Một đường dẫn URL cụ thể tương ứng với một component</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Router</strong></td>
+                                    <td>Hệ thống quản lý và điều hướng giữa các routes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Link</strong></td>
+                                    <td>Component dùng để điều hướng (không reload trang)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>SPA</strong></td>
+                                    <td>Single Page Application - Ứng dụng chỉ tải một trang HTML duy nhất</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>1.2 TẠI SAO CẦN ROUTER TRONG REACT?</h3>
+                    <p><strong>So sánh Website truyền thống vs SPA với Router:</strong></p>
+
+                    <h5>Website truyền thống - Mỗi trang là một file HTML riêng</h5>
+                    <ul>
+                        <li>/about.html -> Tải lại toàn bộ trang</li>
+                        <li>/contact.html -> Tải lại toàn bộ trang</li>
+                    </ul>
+                        <p>->Mỗi lần chuyển trang: reload toàn bộ, chậm, trải nghiệm kém</p>
+                    <h5>SPA với React Router - Chỉ có 1 file HTML</h5>
+                    <ul>
+                        <li>/about -> Chỉ render component About, không reload</li>
+                        <li>/contact -> Chỉ render component Contact, không reload</li>
+                        
+                    </ul><p>->Mỗi lần chuyển trang: mượt mà, nhanh, giống app native</p>
+
+                    <p><strong>Lợi ích của React Router:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Lợi ích</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Không reload trang</strong></td>
+                                    <td>Chuyển trang mượt mà, giữ nguyên trạng thái</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Bookmark được</strong></td>
+                                    <td>Mỗi route có URL riêng, có thể lưu và chia sẻ</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>SEO tốt hơn</strong></td>
+                                    <td>Mỗi route là một "trang" riêng cho Google</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phân chia code dễ</strong></td>
+                                    <td>Code splitting theo route</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Quản lý lịch sử</strong></td>
+                                    <td>Back/forward hoạt động bình thường</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>1.3 REACT ROUTER DOM LÀ GÌ?</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>React Router DOM là thư viện định tuyến chính thức cho React, cho phép tạo ứng dụng nhiều trang
+                        trong kiến trúc SPA (Single Page Application).</p>
+
+                    <p><strong>Đặc điểm:</strong></p>
+                    <ul>
+                        <li>Là thư viện phổ biến nhất cho routing trong React</li>
+                        <li>Tích hợp sâu với React, sử dụng component-based</li>
+                        <li>Hỗ trợ dynamic routing, nested routes, protected routes</li>
+                        <li>Quản lý lịch sử trình duyệt tự động</li>
+                    </ul>
+
+                    <p><strong>Lịch sử phiên bản:</strong></p>
+                    <ul>
+                        <li>v5 trở xuống: Dùng BrowserRouter, Switch, Route</li>
+                        <li>v6.4+: Dùng createBrowserRouter, RouterProvider (khuyến nghị mới)</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 2: CÀI ĐẶT VÀ THIẾT LẬP CƠ BẢN -->
+                <section id="part2" class="section">
+                    <h2><i class="fas fa-download"></i> PHẦN 2: CÀI ĐẶT VÀ THIẾT LẬP CƠ BẢN</h2>
+
+                    <h3>2.1 CÀI ĐẶT THƯ VIỆN</h3>
+                    <p><strong>Yêu cầu:</strong></p>
+                    <ul>
+                        <li>React version 16.8 trở lên (hỗ trợ Hooks)</li>
+                        <li>Node.js và npm/yarn</li>
+                    </ul>
+
+                    <p><strong>Cú pháp cài đặt:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>terminal</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="comment"># Sử dụng npm</span><br>
+                        npm install react-router-dom<br>
+                        <br>
+                        <span class="comment"># Sử dụng yarn</span><br>
+                        yarn add react-router-dom
+                    </div>
+
+                    <p><strong>Kiểm tra cài đặt:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>package.json</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        {<br>
+                        &nbsp;&nbsp;<span class="string">"dependencies"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"react-router-dom"</span>: <span
+                            class="string">"^6.22.0"</span> <span class="comment">// Phiên bản mới nhất</span><br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+
+                    <h3>2.2 CÁC THÀNH PHẦN CHÍNH CỦA REACT ROUTER</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thành phần</th>
+                                    <th>Vai trò</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>createBrowserRouter</strong></td>
+                                    <td>Hàm tạo router với cấu hình routes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>RouterProvider</strong></td>
+                                    <td>Component cung cấp router cho toàn app</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Link</strong></td>
+                                    <td>Component điều hướng (thay thế thẻ &lt;a&gt;)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>NavLink</strong></td>
+                                    <td>Link có thêm class active khi khớp route</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Outlet</strong></td>
+                                    <td>Nơi render các route con (nested routes)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useNavigate</strong></td>
+                                    <td>Hook để điều hướng bằng code</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useParams</strong></td>
+                                    <td>Hook lấy tham số từ URL</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useLocation</strong></td>
+                                    <td>Hook lấy thông tin URL hiện tại</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>2.3 CẤU TRÚC THƯ MỤC KHUYẾN NGHỊ</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx # Entry point - khởi tạo router<br>
+                        ├── App.jsx # Layout chính<br>
+                        ├── pages/ # Các trang chính<br>
+                        │ ├── Home.jsx<br>
+                        │ ├── About.jsx<br>
+                        │ └── Contact.jsx<br>
+                        ├── layouts/ # Layout components<br>
+                        │ └── RootLayout.jsx<br>
+                        ├── components/ # Components dùng chung<br>
+                        │ └── Navbar.jsx<br>
+                        └── routes/ # Cấu hình routes<br>
+                        └── index.jsx
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: HAI CÁCH TIẾP CẬN ROUTING -->
+                <section id="part3" class="section">
+                    <h2><i class="fas fa-code-branch"></i> PHẦN 3: HAI CÁCH TIẾP CẬN ROUTING TRONG REACT ROUTER</h2>
+
+                    <h3>3.1 TỔNG QUAN HAI CÁCH</h3>
+                    <p><strong>React Router cung cấp hai cách tiếp cận chính để định nghĩa routing:</strong></p>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Đặc điểm</th>
+                                    <th>Cách 1: createBrowserRouter (v6.4+)</th>
+                                    <th>Cách 2: BrowserRouter (cổ điển)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cách dùng</strong></td>
+                                    <td>Khai báo tập trung trong object</td>
+                                    <td>Khai báo rải rác với component</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Nơi khai báo</strong></td>
+                                    <td>main.jsx (hoặc file routes riêng)</td>
+                                    <td>App.jsx</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Data APIs</strong></td>
+                                    <td>✅ Hỗ trợ (loaders, actions)</td>
+                                    <td>❌ Không hỗ trợ</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Khuyến nghị</strong></td>
+                                    <td>✅ Chính thức khuyến nghị từ v6.4</td>
+                                    <td>Dùng cho dự án cũ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>3.2 CÁCH 1: CREATEBROWSERROUTER + ROUTERPROVIDER (KHUYẾN NGHỊ)</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Đây là cách tiếp cận mới được giới thiệu từ React Router v6.4, cho phép khai báo tất cả routes
+                        tập trung trong một cấu hình object.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Syntax.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;Home /&gt;</span>,<br>
+                        &nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/about"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;About /&gt;</span>,<br>
+                        &nbsp;&nbsp;},<br>
+                        ]);<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;RouterProvider
+                            router={router} /&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Ví dụ đầy đủ - Cấu trúc file:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx # Khởi tạo router<br>
+                        └── demo_router/<br>
+                        ├── Page1.jsx<br>
+                        └── Page2.jsx
+                    </div>
+
+                    <p><strong>main.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> App <span class="keyword">from</span> <span
+                            class="string">"./App"</span>;<br>
+                        <span class="keyword">import</span> Page1 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Page1"</span>;<br>
+                        <span class="keyword">import</span> Page2 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Page2"</span>;<br>
+                        <br>
+                        <span class="comment">// Định nghĩa tất cả routes trong một mảng</span><br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{ <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/"</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;App /&gt;</span> <br>
+                        &nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;{ <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/page1"</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;Page1 /&gt;</span> <br>
+                        &nbsp;&nbsp;},<br>
+                        &nbsp;&nbsp;{ <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/page2"</span>, <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;Page2 /&gt;</span> <br>
+                        &nbsp;&nbsp;}<br>
+                        ]);<br>
+                        <br>
+                        <span class="comment">// Render toàn bộ ứng dụng với RouterProvider</span><br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>App.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h1&gt;Đây là trang
+                            Home&lt;/h1&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Page1.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Page1.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Page1</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h2&gt;Đây là Page
+                            1&lt;/h2&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Page2.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Page2.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Page2</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h2&gt;Đây là Page
+                            2&lt;/h2&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>Khi vào http://localhost:5173/ → hiển thị App</li>
+                        <li>Khi vào http://localhost:5173/page1 → hiển thị Page1</li>
+                        <li>Khi vào http://localhost:5173/page2 → hiển thị Page2</li>
+                    </ul>
+
+                    <h3>3.3 CÁCH 2: BROWSERROUTER + ROUTES + ROUTE (CỔ ĐIỂN)</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Đây là cách tiếp cận truyền thống, dùng các component để khai báo routes.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Syntax.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { BrowserRouter, Routes, Route } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;BrowserRouter&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Routes&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Route path="/"
+                            element={&lt;Home /&gt;} /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Route path="/about"
+                            element={&lt;About /&gt;} /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/Routes&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/BrowserRouter&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Ví dụ đầy đủ:</strong></p>
+                    <p><strong>main.js</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> App <span class="keyword">from</span> <span
+                            class="string">"./App"</span>;<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;React.StrictMode&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;App /&gt;</span><br>
+                        &nbsp;&nbsp;<span class="string">&lt;/React.StrictMode&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>App.js</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { BrowserRouter, Routes, Route } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> Home <span class="keyword">from</span> <span
+                            class="string">"./pages/Home"</span>;<br>
+                        <span class="keyword">import</span> About <span class="keyword">from</span> <span
+                            class="string">"./pages/About"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;BrowserRouter&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Routes&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Trang chủ
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Route path="/"
+                            element={&lt;Home /&gt;} /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Trang giới thiệu
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Route path="/about"
+                            element={&lt;About /&gt;} /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/Routes&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/BrowserRouter&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }<br>
+                        <br>
+                        <span class="keyword">export default</span> App;
+                    </div>
+
+                    <h3>3.4 SO SÁNH VÀ LỰA CHỌN</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Cách 1 (createBrowserRouter)</th>
+                                    <th>Cách 2 (BrowserRouter)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Độ phổ biến</strong></td>
+                                    <td>Mới, đang được khuyến nghị</td>
+                                    <td>Cũ, nhiều tài liệu</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cú pháp</strong></td>
+                                    <td>Khai báo object tập trung</td>
+                                    <td>Khai báo component phân tán</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tính năng mới</strong></td>
+                                    <td>Hỗ trợ đầy đủ</td>
+                                    <td>Hỗ trợ cơ bản</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Dễ đọc</strong></td>
+                                    <td>Rất dễ với route phức tạp</td>
+                                    <td>Dễ với route đơn giản</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Nên dùng khi</strong></td>
+                                    <td>Dự án mới, cần nested routes phức tạp</td>
+                                    <td>Dự án cũ, route đơn giản</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: CÁC COMPONENT VÀ HOOK CƠ BẢN -->
+                <section id="part4" class="section">
+                    <h2><i class="fas fa-link"></i> PHẦN 4: CÁC COMPONENT VÀ HOOK CƠ BẢN</h2>
+
+                    <h3>4.1 LINK COMPONENT - ĐIỀU HƯỚNG CƠ BẢN</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Link là component thay thế cho thẻ &lt;a&gt; trong HTML, giúp điều hướng giữa các routes mà không
+                        reload trang.</p>
+
+                    <p><strong>Tại sao không dùng thẻ &lt;a&gt;?</strong></p>
+                    <ul>
+                        <li>Thẻ &lt;a&gt; reload toàn bộ trang, mất state</li>
+                        <li>Link chỉ render lại component cần thiết</li>
+                        <li>Link giữ nguyên trạng thái ứng dụng</li>
+                    </ul>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Link.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Link } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="string">&lt;Link to="/path"&gt;Text hiển thị&lt;/Link&gt;</span><br>
+                        <span class="string">&lt;Link to="/path" state={{ data: "value" }}&gt;Có kèm
+                            state&lt;/Link&gt;</span>
+                    </div>
+
+                    <p><strong>Ví dụ minh họa:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Navbar.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Link } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">Navbar</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;nav&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Link to="/"&gt;Trang
+                            chủ&lt;/Link&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Link to="/about"&gt;Giới
+                            thiệu&lt;/Link&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Link to="/contact" state={{ from:
+                            "navbar" }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Liên hệ<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/Link&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/nav&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>4.2 NAVLINK COMPONENT - LINK CÓ ACTIVE STATE</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>NavLink là phiên bản đặc biệt của Link, tự động thêm class "active" khi đường dẫn hiện tại khớp
+                        với to.</p>
+
+                    <p><strong>Tại sao cần NavLink?</strong></p>
+                    <ul>
+                        <li>Tự động highlight menu hiện tại</li>
+                        <li>Không cần tự viết logic so sánh path</li>
+                        <li>Hỗ trợ nhiều kiểu active khác nhau</li>
+                    </ul>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>NavLink.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { NavLink } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="comment">// Cách 1: Dùng className với function</span><br>
+                        <span class="string">&lt;NavLink</span> <br>
+                        &nbsp;&nbsp;to=<span class="string">"/path"</span><br>
+                        &nbsp;&nbsp;className={({ isActive }) => isActive ? <span class="string">"active"</span> : <span
+                            class="string">""</span>}<br>
+                        <span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;Menu<br>
+                        <span class="string">&lt;/NavLink&gt;</span><br>
+                        <br>
+                        <span class="comment">// Cách 2: Dùng style với function</span><br>
+                        <span class="string">&lt;NavLink</span><br>
+                        &nbsp;&nbsp;to=<span class="string">"/path"</span><br>
+                        &nbsp;&nbsp;style={({ isActive }) => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;fontWeight: isActive ? <span class="string">"bold"</span> : <span
+                            class="string">"normal"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;color: isActive ? <span class="string">"red"</span> : <span
+                            class="string">"blue"</span><br>
+                        &nbsp;&nbsp;})}<br>
+                        <span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;Menu<br>
+                        <span class="string">&lt;/NavLink&gt;</span>
+                    </div>
+
+                    <p><strong>Ví dụ đầy đủ - Menu với active state:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        ├── App.jsx<br>
+                        └── demo_router/<br>
+                        ├── Home.jsx<br>
+                        ├── About.jsx<br>
+                        └── Contact.jsx
+                    </div>
+
+                    <p><strong>main.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> App <span class="keyword">from</span> <span
+                            class="string">"./App"</span>;<br>
+                        <span class="keyword">import</span> Home <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Home"</span>;<br>
+                        <span class="keyword">import</span> About <span class="keyword">from</span> <span
+                            class="string">"./demo_router/About"</span>;<br>
+                        <span class="keyword">import</span> Contact <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Contact"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;App /&gt;</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;children: [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ path: <span class="string">"/"</span>, element: <span
+                            class="string">&lt;Home /&gt;</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ path: <span class="string">"/about"</span>, element: <span
+                            class="string">&lt;About /&gt;</span> },<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ path: <span class="string">"/contact"</span>, element:
+                        <span class="string">&lt;Contact /&gt;</span> }<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;]<br>
+                        &nbsp;&nbsp;}<br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>App.jsx - Component chứa menu</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>App.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { NavLink, Outlet } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">App</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;nav style={{ padding: "20px",
+                            borderBottom: "1px solid #ccc" }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;NavLink</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to=<span class="string">"/"</span>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;className={({ isActive }) =>
+                        isActive ? <span class="string">"active"</span> : <span class="string">""</span>}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={({ isActive }) => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin: <span
+                            class="string">"0 10px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration: <span
+                            class="string">"none"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight: isActive ?
+                        <span class="string">"bold"</span> : <span class="string">"normal"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: isActive ? <span
+                            class="string">"#007bff"</span> : <span class="string">"#333"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Home<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/NavLink&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;NavLink</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to=<span
+                            class="string">"/about"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={({ isActive }) => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin: <span
+                            class="string">"0 10px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration: <span
+                            class="string">"none"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight: isActive ?
+                        <span class="string">"bold"</span> : <span class="string">"normal"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: isActive ? <span
+                            class="string">"#007bff"</span> : <span class="string">"#333"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;About<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/NavLink&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;NavLink</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to=<span
+                            class="string">"/contact"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={({ isActive }) => ({<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin: <span
+                            class="string">"0 10px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textDecoration: <span
+                            class="string">"none"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fontWeight: isActive ?
+                        <span class="string">"bold"</span> : <span class="string">"normal"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: isActive ? <span
+                            class="string">"#007bff"</span> : <span class="string">"#333"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Contact<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/NavLink&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/nav&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;hr /&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ padding: "20px"
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Outlet /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Home.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Home.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Home</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h2&gt;Đây là trang
+                            Home&lt;/h2&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>About.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>About.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">About</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h2&gt;Đây là trang
+                            About&lt;/h2&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Contact.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Contact.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Contact</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;h2&gt;Đây là trang
+                            Contact&lt;/h2&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>Khi đang ở /about, link About sẽ có màu xanh và chữ đậm</li>
+                        <li>Khi đang ở /contact, link Contact sẽ được highlight</li>
+                        <li>isActive là boolean cho biết route hiện tại có khớp không</li>
+                    </ul>
+
+                    <h3>4.3 USENAVIGATE HOOK - ĐIỀU HƯỚNG BẰNG CODE</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>useNavigate là hook cho phép điều hướng bằng JavaScript code, thường dùng sau khi xử lý form,
+                        login, hoặc trong event handlers.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>useNavigate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        <span class="comment">// Các cách dùng:</span><br>
+                        navigate(<span class="string">"/path"</span>); <span class="comment">// Chuyển đến
+                            path</span><br>
+                        navigate(<span class="string">"/path"</span>, { replace: <span class="keyword">true</span> });
+                        <span class="comment">// Thay thế lịch sử hiện tại</span><br>
+                        navigate(-1); <span class="comment">// Quay lại trang trước</span><br>
+                        navigate(1); <span class="comment">// Đi tới trang sau</span>
+                    </div>
+
+                    <p><strong>Ví dụ 1: Điều hướng sau khi submit form</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>LoginForm.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">LoginForm</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleSubmit = <span class="keyword">async</span>
+                        (e) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">try</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Gửi request đăng nhập</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">await</span> loginUser(formData);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Đăng nhập thành công, chuyển đến
+                            dashboard</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;navigate(<span class="string">"/dashboard"</span>, {
+                        replace: <span class="keyword">true</span> });<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">catch</span> (error) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error(<span class="string">"Login
+                            failed"</span>);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;form onSubmit={handleSubmit}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Form fields */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button type="submit"&gt;Đăng
+                            nhập&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/form&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Ví dụ 2: Nút quay lại</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>DetailPage.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">DetailPage</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Chi tiết sản
+                            phẩm&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={() =&gt;
+                            navigate(-1)}&gt;Quay lại&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={() =&gt;
+                            navigate("/products")}&gt;Về danh sách&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Ví dụ 3: Chuyển trang với state</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ProductList.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">ProductList</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleProductClick = (product) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;navigate(<span class="string">`/product/${product.id}`</span>, {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state: { product } <span class="comment">// Gửi kèm dữ
+                            liệu</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{products.map(product => (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={()
+                            =&gt; handleProductClick(product)}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Xem {product.name}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>4.4 USELOCATION HOOK - LẤY THÔNG TIN URL</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>useLocation là hook trả về object chứa thông tin về URL hiện tại, bao gồm pathname, search, hash,
+                        và state.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>useLocation.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useLocation } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> location = useLocation();<br>
+                        <span class="comment">// location = {</span><br>
+                        <span class="comment">// pathname: "/about",</span><br>
+                        <span class="comment">// search: "?id=123",</span><br>
+                        <span class="comment">// hash: "#section",</span><br>
+                        <span class="comment">// state: { from: "home" },</span><br>
+                        <span class="comment">// key: "default"</span><br>
+                        <span class="comment">// }</span>
+                    </div>
+
+                    <p><strong>Ví dụ 1: Đọc state được gửi từ navigate</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ProductDetail.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useLocation } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">ProductDetail</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> location = useLocation();<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> product = location.state?.product;<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (!product) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                            class="string">&lt;div&gt;Không có thông tin sản phẩm&lt;/div&gt;</span>;<br>
+                        &nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;h2&gt;{product.name}&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Giá:
+                            {product.price}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Ví dụ 2: Theo dõi đường dẫn hiện tại</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Breadcrumb.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useLocation } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">Breadcrumb</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> location = useLocation();<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> pathnames = location.pathname.split(<span
+                            class="string">"/"</span>).filter(x => x);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;a
+                            href="/"&gt;Home&lt;/a&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{pathnames.map((name, index) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> routeTo =
+                        <span class="string">`/${pathnames.slice(0, index + 1).join("/")}`</span>;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;span
+                            key={name}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{" > "}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;a href={routeTo}&gt;{name}&lt;/a&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;/span&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: DYNAMIC ROUTES (ROUTE CÓ THAM SỐ) -->
+                <section id="part5" class="section">
+                    <h2><i class="fas fa-dynamic"></i> PHẦN 5: DYNAMIC ROUTES (ROUTE CÓ THAM SỐ)</h2>
+
+                    <h3>5.1 ĐỊNH NGHĨA</h3>
+                    <p><strong>Dynamic Routes là gì?</strong></p>
+                    <p>Dynamic routes cho phép tạo các route có tham số động trên URL, thường dùng cho chi tiết sản
+                        phẩm, bài viết, profile người dùng.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Syntax.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        path: <span class="string">"/products/:id"</span> <span class="comment">// :id là tham số
+                            động</span><br>
+                        path: <span class="string">"/users/:userId/posts/:postId"</span> <span class="comment">// Nhiều
+                            tham số</span>
+                    </div>
+
+                    <p><strong>Ký hiệu:</strong></p>
+                    <ul>
+                        <li>: báo hiệu đây là tham số động</li>
+                        <li>Tên sau : là tên tham số (dùng để lấy giá trị)</li>
+                    </ul>
+
+                    <h3>5.2 USEPARAMS HOOK - LẤY GIÁ TRỊ THAM SỐ</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>useParams là hook dùng để lấy giá trị của các tham số động từ URL.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>useParams.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useParams } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> params = useParams();<br>
+                        <span class="comment">// Nếu URL là /products/123 -> params = { id: "123" }</span><br>
+                        <span class="comment">// Nếu URL là /users/5/posts/10 -> params = { userId: "5", postId: "10"
+                            }</span>
+                    </div>
+
+                    <h3>5.3 VÍ DỤ ĐẦY ĐỦ: ROUTE CÓ THAM SỐ</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        └── demo_router/<br>
+                        ├── Page2.jsx # Trang có nút điều hướng<br>
+                        └── Page3.jsx # Trang nhận tham số
+                    </div>
+
+                    <p><strong>main.jsx - Định nghĩa route động</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> Page2 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Page2"</span>;<br>
+                        <span class="keyword">import</span> Page3 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Page3"</span>;<br>
+                        <br>
+                        <span class="comment">// Định nghĩa route với tham số :id</span><br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/page2"</span>, element: <span
+                            class="string">&lt;Page2 /&gt;</span> },<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/page3/:id"</span>, element: <span
+                            class="string">&lt;Page3 /&gt;</span> } <span class="comment">// :id là tham số
+                            động</span><br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>Page2.jsx - Gửi tham số và state</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Page2.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">Page2</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleNavigate = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// navigate sang /page3/10 và gửi kèm
+                            state</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;navigate(<span class="string">"/page3/10"</span>, {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data: <span class="string">"Xin chào từ
+                            Page2"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timestamp: Date.now()<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Đây là Page
+                            2&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button
+                            onClick={handleNavigate}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sang Page 3 với id=10<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Page3.jsx - Nhận tham số và state</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Page3.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useParams, useLocation } <span class="keyword">from</span>
+                        <span class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">Page3</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="comment">// Lấy tham số từ URL</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> params = useParams();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Lấy state được gửi kèm</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> location = useLocation();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Đây là Page
+                            3&lt;/h2&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ marginTop: "20px",
+                            padding: "10px", backgroundColor: "#f0f0f0" }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;📌 Thông tin từ
+                            URL:&lt;/h3&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;&lt;strong&gt;ID
+                            từ params:&lt;/strong&gt; {params.id}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ marginTop: "20px",
+                            padding: "10px", backgroundColor: "#e3f2fd" }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;📦 Thông tin từ
+                            state:&lt;/h3&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;p&gt;&lt;strong&gt;Data:&lt;/strong&gt;
+                            {location.state?.data}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                            class="string">&lt;p&gt;&lt;strong&gt;Timestamp:&lt;/strong&gt;
+                            {location.state?.timestamp}&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích chi tiết:</strong></p>
+                    <ul>
+                        <li>Định nghĩa route: /page3/:id - :id là tham số động</li>
+                        <li>Điều hướng: navigate("/page3/10", { state: {...} }) - gửi id=10 và kèm state</li>
+                        <li>Lấy params: useParams().id = "10"</li>
+                        <li>Lấy state: location.state.data = "Xin chào từ Page2"</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 6: NESTED ROUTES (ROUTE LỒNG NHAU) -->
+                <section id="part6" class="section">
+                    <h2><i class="fas fa-layer-group"></i> PHẦN 6: NESTED ROUTES (ROUTE LỒNG NHAU)</h2>
+
+                    <h3>6.1 ĐỊNH NGHĨA</h3>
+                    <p><strong>Nested Routes là gì?</strong></p>
+                    <p>Nested routes cho phép tạo các route con bên trong route cha, giúp tổ chức giao diện theo bố cục
+                        phân cấp.</p>
+
+                    <p><strong>Khi nào cần nested routes:</strong></p>
+                    <ul>
+                        <li>Layout chung cho nhiều trang (header, footer, sidebar)</li>
+                        <li>Dashboard với nhiều tab con</li>
+                        <li>Trang chi tiết có nhiều phần (overview, comments, related)</li>
+                    </ul>
+
+                    <h3>6.2 OUTLET COMPONENT - NƠI HIỂN THỊ ROUTE CON</h3>
+                    <p><strong>Định nghĩa:</strong></p>
+                    <p>Outlet là component đánh dấu vị trí trong route cha mà các route con sẽ được render.</p>
+
+                    <p><strong>Cú pháp:</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Outlet.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Outlet } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">function</span> <span class="class-name">Parent</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Nội dung chung cho tất cả
+                            trang con&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Outlet /&gt;</span> <span
+                            class="comment">{/* Các route con sẽ render ở đây */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <h3>6.3 VÍ DỤ ĐẦY ĐỦ: NESTED ROUTES</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        └── demo_router/<br>
+                        ├── Page3.jsx # Route cha<br>
+                        ├── Child1.jsx # Route con 1<br>
+                        └── Child2.jsx # Route con 2
+                    </div>
+
+                    <p><strong>main.jsx - Định nghĩa nested routes</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> Page3 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Page3"</span>;<br>
+                        <span class="keyword">import</span> Child1 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Child1"</span>;<br>
+                        <span class="keyword">import</span> Child2 <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Child2"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/page3/:id"</span>, <span class="comment">//
+                            Route cha</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: <span class="string">&lt;Page3 /&gt;</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;children: [ <span class="comment">// Các route con</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ path: <span class="string">"child1"</span>, element: <span
+                            class="string">&lt;Child1 /&gt;</span> }, <span class="comment">//
+                            /page3/123/child1</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ path: <span class="string">"child2"</span>, element: <span
+                            class="string">&lt;Child2 /&gt;</span> } <span class="comment">//
+                            /page3/123/child2</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;]<br>
+                        &nbsp;&nbsp;}<br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>Page3.jsx - Route cha với Outlet</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Page3.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Outlet, useNavigate, useParams } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">Page3</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> params = useParams();<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ padding: "20px" }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;Đây là Page 3 với ID:
+                            {params.id}&lt;/h2&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ marginBottom: "20px"
+                            }}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button</span> <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={() =&gt; navigate(<span
+                            class="string">"child1"</span>)}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ marginRight: <span
+                            class="string">"10px"</span> }}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Go to Child1<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button onClick={()
+                            =&gt; navigate("child2")}&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Go to Child2<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Khu vực hiển thị route con
+                            */}</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">"20px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span class="string">"1px solid
+                            #ccc"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor: <span
+                            class="string">"#f9f9f9"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Outlet /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Child1.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Child1.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Child1</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;📄 Đây là Child
+                            1&lt;/h3&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung của trang con thứ
+                            nhất&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Child2.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Child2.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">Child2</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;📄 Đây là Child
+                            2&lt;/h3&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Nội dung của trang con thứ
+                            hai&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>Vào /page3/5 → hiển thị Page3, chưa có child</li>
+                        <li>Bấm "Go to Child1" → URL thành /page3/5/child1, hiển thị Child1 trong Outlet</li>
+                        <li>Bấm "Go to Child2" → URL thành /page3/5/child2, hiển thị Child2 trong Outlet</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 7: QUERY STRING VỚI USESEARCHPARAMS -->
+                <section id="part7" class="section">
+                    <h2><i class="fas fa-search"></i> PHẦN 7: QUERY STRING VỚI USESEARCHPARAMS</h2>
+
+                    <h3>7.1 ĐỊNH NGHĨA</h3>
+                    <p><strong>Query String là gì?</strong></p>
+                    <p>Query string là phần sau dấu ? trong URL, dùng để gửi dữ liệu dạng key=value.<br>
+                        Ví dụ: /search?q=react&page=2&sort=desc</p>
+
+                    <p><strong>useSearchParams là gì?</strong></p>
+                    <p>useSearchParams là hook dùng để đọc và thay đổi query string, tương tự useState nhưng đồng bộ với
+                        URL.</p>
+
+                    <h3>7.2 CÚ PHÁP</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>useSearchParams.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useSearchParams } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> [searchParams, setSearchParams] = useSearchParams();<br>
+                        <br>
+                        <span class="comment">// Đọc giá trị</span><br>
+                        <span class="keyword">const</span> keyword = searchParams.get(<span class="string">"q"</span>);
+                        <span class="comment">// "react"</span><br>
+                        <span class="keyword">const</span> page = searchParams.get(<span class="string">"page"</span>);
+                        <span class="comment">// "2"</span><br>
+                        <br>
+                        <span class="comment">// Kiểm tra có parameter không</span><br>
+                        <span class="keyword">const</span> hasQ = searchParams.has(<span class="string">"q"</span>);
+                        <span class="comment">// true</span><br>
+                        <br>
+                        <span class="comment">// Lấy tất cả values của một key</span><br>
+                        <span class="keyword">const</span> categories = searchParams.getAll(<span
+                            class="string">"cat"</span>); <span class="comment">// ["tech", "react"]</span><br>
+                        <br>
+                        <span class="comment">// Cập nhật query string</span><br>
+                        setSearchParams({ q: <span class="string">"new keyword"</span>, page: 1 });<br>
+                        <br>
+                        <span class="comment">// Thêm/sửa/xóa parameters</span><br>
+                        setSearchParams(prev => {<br>
+                        &nbsp;&nbsp;prev.set(<span class="string">"page"</span>, <span class="string">"3"</span>);<br>
+                        &nbsp;&nbsp;prev.delete(<span class="string">"sort"</span>);<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> prev;<br>
+                        });
+                    </div>
+
+                    <h3>7.3 VÍ DỤ ĐẦY ĐỦ: TRANG TÌM KIẾM</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        └── demo_router/<br>
+                        └── SearchPage.jsx
+                    </div>
+
+                    <p><strong>main.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> SearchPage <span class="keyword">from</span> <span
+                            class="string">"./demo_router/SearchPage"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/"</span>, element: <span
+                            class="string">&lt;SearchPage /&gt;</span> }<br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>SearchPage.jsx - Ứng dụng tìm kiếm</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>SearchPage.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useSearchParams } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> { useState, useEffect } <span class="keyword">from</span>
+                        <span class="string">"react"</span>;<br>
+                        <br>
+                        <span class="comment">// Dữ liệu mẫu</span><br>
+                        <span class="keyword">const</span> products = [<br>
+                        &nbsp;&nbsp;{ id: 1, name: <span class="string">"iPhone 14"</span>, category: <span
+                            class="string">"phone"</span>, price: 2000 },<br>
+                        &nbsp;&nbsp;{ id: 2, name: <span class="string">"Samsung Galaxy"</span>, category: <span
+                            class="string">"phone"</span>, price: 1500 },<br>
+                        &nbsp;&nbsp;{ id: 3, name: <span class="string">"MacBook Pro"</span>, category: <span
+                            class="string">"laptop"</span>, price: 3000 },<br>
+                        &nbsp;&nbsp;{ id: 4, name: <span class="string">"Dell XPS"</span>, category: <span
+                            class="string">"laptop"</span>, price: 2500 },<br>
+                        &nbsp;&nbsp;{ id: 5, name: <span class="string">"iPad Air"</span>, category: <span
+                            class="string">"tablet"</span>, price: 800 },<br>
+                        ];<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span
+                            class="class-name">SearchPage</span>() {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [searchParams, setSearchParams] =
+                        useSearchParams();<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> [filteredProducts, setFilteredProducts] =
+                        useState(products);<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Lấy giá trị từ URL</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> keyword = searchParams.get(<span
+                            class="string">"q"</span>) || <span class="string">""</span>;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> category = searchParams.get(<span
+                            class="string">"category"</span>) || <span class="string">"all"</span>;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> minPrice = searchParams.get(<span
+                            class="string">"minPrice"</span>) || <span class="string">""</span>;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> maxPrice = searchParams.get(<span
+                            class="string">"maxPrice"</span>) || <span class="string">""</span>;<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> sortBy = searchParams.get(<span
+                            class="string">"sort"</span>) || <span class="string">"name"</span>;<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Xử lý thay đổi input</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> handleInputChange = (e) => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> { name, value } = e.target;<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Cập nhật URL</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setSearchParams(prev => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (value) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prev.set(name, value);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} <span class="keyword">else</span> {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prev.delete(name);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> prev;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Xóa tất cả filters</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> clearFilters = () => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;setSearchParams({});<br>
+                        &nbsp;&nbsp;};<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Lọc sản phẩm dựa trên query params</span><br>
+                        &nbsp;&nbsp;useEffect(() => {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">let</span> result = [...products];<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lọc theo từ khóa</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (keyword) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = result.filter(p =&gt;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;p.name.toLowerCase().includes(keyword.toLowerCase())<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lọc theo category</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (category !== <span
+                            class="string">"all"</span>) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = result.filter(p =&gt; p.category === category);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Lọc theo giá</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (minPrice) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = result.filter(p =&gt; p.price >=
+                        Number(minPrice));<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (maxPrice) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = result.filter(p =&gt; p.price <=
+                            Number(maxPrice));<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Sắp xếp</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;result.sort((a, b) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (sortBy === <span
+                                class="string">"price-asc"</span>) <span class="keyword">return</span> a.price -
+                            b.price;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (sortBy === <span
+                                class="string">"price-desc"</span>) <span class="keyword">return</span> b.price -
+                            a.price;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>
+                            a.name.localeCompare(b.name);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;});<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;setFilteredProducts(result);<br>
+                            &nbsp;&nbsp;}, [keyword, category, minPrice, maxPrice, sortBy]);<br>
+                            <br>
+                            &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{ padding: "20px"
+                                }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;🔍 Tìm kiếm sản
+                                phẩm&lt;/h2&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Form tìm kiếm */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span
+                                class="string">"20px"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span class="string">"1px solid
+                                #ccc"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span
+                                class="string">"8px"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;marginBottom: <span
+                                class="string">"20px"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                marginBottom: "10px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span
+                                class="string">"text"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span
+                                class="string">"q"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={keyword}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleInputChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Nhập từ khóa..."</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ padding:
+                            <span class="string">"8px"</span>, width: <span class="string">"300px"</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                display: "flex", gap: "10px", flexWrap: "wrap" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;select</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span
+                                class="string">"category"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={category}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleInputChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ padding:
+                            <span class="string">"8px"</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="all"&gt;Tất cả danh mục&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="phone"&gt;Điện thoại&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="laptop"&gt;Laptop&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="tablet"&gt;Tablet&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/select&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span
+                                class="string">"number"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span
+                                class="string">"minPrice"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={minPrice}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleInputChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Giá từ"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ padding:
+                            <span class="string">"8px"</span>, width: <span class="string">"100px"</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;input</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type=<span
+                                class="string">"number"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span
+                                class="string">"maxPrice"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={maxPrice}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleInputChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span
+                                class="string">"Giá đến"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ padding:
+                            <span class="string">"8px"</span>, width: <span class="string">"100px"</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">/&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;select</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name=<span
+                                class="string">"sort"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value={sortBy}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onChange={handleInputChange}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{ padding:
+                            <span class="string">"8px"</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="name"&gt;Sắp xếp: Tên A-Z&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="price-asc"&gt;Sắp xếp: Giá tăng
+                                dần&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;option value="price-desc"&gt;Sắp xếp: Giá giảm
+                                dần&lt;/option&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/select&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button
+                                onClick={clearFilters} style={{ padding: "8px 16px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Xóa bộ lọc<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Hiển thị URL hiện
+                                tại */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                marginTop: "10px", fontSize: "12px", color: "#666" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;URL:
+                            ?{searchParams.toString()}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Kết quả tìm kiếm
+                                */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h3&gt;Kết quả
+                                ({filteredProducts.length} sản phẩm)&lt;/h3&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{filteredProducts.map(product =>
+                            (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div key={product.id} style={{</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding:
+                            <span class="string">"10px"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border:
+                            <span class="string">"1px solid #eee"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius:
+                            <span class="string">"4px"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h4&gt;{product.name}&lt;/h4&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;Danh mục: {product.category}&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;p&gt;Giá: ${product.price}&lt;/p&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;))}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;);<br>
+                            }
+                    </div>
+
+                    <p><strong>Giải thích:</strong></p>
+                    <ul>
+                        <li>Mỗi lần nhập liệu, setSearchParams cập nhật URL</li>
+                        <li>URL thay đổi → component re-render với giá trị mới</li>
+                        <li>useEffect lọc lại sản phẩm dựa trên URL mới</li>
+                        <li>Có thể bookmark URL để lưu bộ lọc</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 8: NAVIGATE COMPONENT - CHUYỂN TRANG TỰ ĐỘNG -->
+                <section id="part8" class="section">
+                    <h2><i class="fas fa-redirect"></i> PHẦN 8: NAVIGATE COMPONENT - CHUYỂN TRANG TỰ ĐỘNG</h2>
+
+                    <h3>8.1 ĐỊNH NGHĨA</h3>
+                    <p><strong>Navigate là gì?</strong></p>
+                    <p>Navigate là component dùng để chuyển hướng tự động ngay khi render, thường dùng cho redirect, bảo
+                        vệ route, hoặc điều hướng có điều kiện.</p>
+
+                    <h3>8.2 CÚ PHÁP</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Navigate.js</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Navigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="comment">// Chuyển hướng đến path</span><br>
+                        <span class="string">&lt;Navigate to="/path" /&gt;</span><br>
+                        <br>
+                        <span class="comment">// Thay thế lịch sử hiện tại (không tạo entry mới)</span><br>
+                        <span class="string">&lt;Navigate to="/path" replace /&gt;</span><br>
+                        <br>
+                        <span class="comment">// Có kèm state</span><br>
+                        <span class="string">&lt;Navigate to="/path" state={{ from: "login" }} /&gt;</span>
+                    </div>
+
+                    <h3>8.3 VÍ DỤ ĐẦY ĐỦ: REDIRECT TỪ TRANG CŨ</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        ├── demo_router/<br>
+                        │ ├── OldPage.jsx<br>
+                        │ └── NewPage.jsx
+                    </div>
+
+                    <p><strong>main.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> OldPage <span class="keyword">from</span> <span
+                            class="string">"./demo_router/OldPage"</span>;<br>
+                        <span class="keyword">import</span> NewPage <span class="keyword">from</span> <span
+                            class="string">"./demo_router/NewPage"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/old"</span>, element: <span
+                            class="string">&lt;OldPage /&gt;</span> },<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/new"</span>, element: <span
+                            class="string">&lt;NewPage /&gt;</span> }<br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>OldPage.jsx - Trang tự động redirect</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>OldPage.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Navigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">OldPage</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="comment">// Component này sẽ tự động chuyển hướng</span><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;Navigate to="/new"
+                            replace /&gt;</span>;<br>
+                        }
+                    </div>
+
+                    <p><strong>NewPage.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>NewPage.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">export default function</span> <span class="class-name">NewPage</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;🚀 Đây là trang
+                            mới&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Trang cũ /old đã được chuyển
+                            hướng tự động đến đây&lt;/p&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích quy trình:</strong></p>
+                    <ul>
+                        <li>Khi người dùng vào /old, component OldPage render</li>
+                        <li>OldPage render &lt;Navigate to="/new" replace /&gt;</li>
+                        <li>React Router tự động chuyển đến /new</li>
+                        <li>replace giúp không lưu /old trong lịch sử</li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 9: PROTECTED ROUTES (BẢO VỆ ROUTE) -->
+                <section id="part9" class="section">
+                    <h2><i class="fas fa-shield-alt"></i> PHẦN 9: PROTECTED ROUTES (BẢO VỆ ROUTE)</h2>
+
+                    <p style="background: #e3f2fd; padding: 10px; border-radius: 4px; font-weight: bold;">Sau khi login
+                        → lưu trạng thái → vào được Dashboard.</p>
+
+                    <h3>9.1 ĐỊNH NGHĨA</h3>
+                    <p><strong>Protected Routes là gì?</strong></p>
+                    <p>Protected routes là các route chỉ cho phép truy cập khi người dùng đã đăng nhập hoặc có quyền phù
+                        hợp. Nếu chưa đăng nhập, tự động chuyển về trang login.</p>
+
+                    <h3>9.2 CÁCH TẠO PROTECTED ROUTE</h3>
+                    <p><strong>Các thành phần cần có:</strong></p>
+                    <ul>
+                        <li>Component bảo vệ: Kiểm tra trạng thái login</li>
+                        <li>Trang login: Cho phép đăng nhập</li>
+                        <li>Trang protected: Chỉ hiển thị khi đã login</li>
+                    </ul>
+
+                    <h3>9.3 VÍ DỤ ĐẦY ĐỦ: PROTECTED ROUTE</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>folder-structure.txt</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        src/<br>
+                        ├── main.jsx<br>
+                        └── demo_router/<br>
+                        ├── ProtectedRoute.jsx # Component bảo vệ<br>
+                        ├── Login.jsx # Trang đăng nhập<br>
+                        └── Dashboard.jsx # Trang được bảo vệ
+                    </div>
+
+                    <p><strong>main.jsx - Định nghĩa routes</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                            class="string">"react"</span>;<br>
+                        <span class="keyword">import</span> ReactDOM <span class="keyword">from</span> <span
+                            class="string">"react-dom/client"</span>;<br>
+                        <span class="keyword">import</span> { createBrowserRouter, RouterProvider } <span
+                            class="keyword">from</span> <span class="string">"react-router-dom"</span>;<br>
+                        <span class="keyword">import</span> ProtectedRoute <span class="keyword">from</span> <span
+                            class="string">"./demo_router/ProtectedRoute"</span>;<br>
+                        <span class="keyword">import</span> Login <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Login"</span>;<br>
+                        <span class="keyword">import</span> Dashboard <span class="keyword">from</span> <span
+                            class="string">"./demo_router/Dashboard"</span>;<br>
+                        <br>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;<span class="comment">// Trang login - công khai</span><br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/login"</span>, element: <span
+                            class="string">&lt;Login /&gt;</span> },<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Trang dashboard - được bảo vệ</span><br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;path: <span class="string">"/dashboard"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;element: (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;ProtectedRoute&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Dashboard
+                            /&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/ProtectedRoute&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;)<br>
+                        &nbsp;&nbsp;}<br>
+                        ]);<br>
+                        <br>
+                        ReactDOM.createRoot(document.getElementById(<span class="string">"root"</span>)).render(<br>
+                        &nbsp;&nbsp;<span class="string">&lt;RouterProvider router={router} /&gt;</span><br>
+                        );
+                    </div>
+
+                    <p><strong>ProtectedRoute.jsx - Component bảo vệ</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>ProtectedRoute.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { Navigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span
+                            class="class-name">ProtectedRoute</span>({ children }) {<br>
+                        &nbsp;&nbsp;<span class="comment">// Kiểm tra trạng thái đăng nhập (từ localStorage, context,
+                            hoặc state)</span><br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> isLoggedIn = localStorage.getItem(<span
+                            class="string">"auth"</span>) === <span class="string">"true"</span>;<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Nếu chưa login, chuyển về trang login</span><br>
+                        &nbsp;&nbsp;<span class="keyword">if</span> (!isLoggedIn) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;Navigate
+                            to="/login" replace /&gt;</span>;<br>
+                        &nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="comment">// Nếu đã login, hiển thị component con</span><br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> children;<br>
+                        }
+                    </div>
+
+                    <p><strong>Login.jsx - Trang đăng nhập</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Login.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">Login</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">function</span> <span class="class-name">handleLogin</span>()
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Giả lập đăng nhập thành công</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;localStorage.setItem(<span class="string">"auth"</span>, <span
+                            class="string">"true"</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Chuyển đến dashboard</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;navigate(<span class="string">"/dashboard"</span>);<br>
+                        &nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maxWidth: <span class="string">"400px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;margin: <span class="string">"50px auto"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">"20px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span class="string">"1px solid #ccc"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span class="string">"8px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;textAlign: <span class="string">"center"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;🔐 Đăng
+                            nhập&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Bấm nút dưới đây để đăng nhập
+                            (demo)&lt;/p&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={handleLogin}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">"10px
+                            20px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor: <span
+                            class="string">"#007bff"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: <span
+                            class="string">"white"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span
+                            class="string">"none"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span
+                            class="string">"4px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor: <span
+                            class="string">"pointer"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Đăng nhập<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Dashboard.jsx - Trang được bảo vệ</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Dashboard.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">import</span> { useNavigate } <span class="keyword">from</span> <span
+                            class="string">"react-router-dom"</span>;<br>
+                        <br>
+                        <span class="keyword">export default function</span> <span class="class-name">Dashboard</span>()
+                        {<br>
+                        &nbsp;&nbsp;<span class="keyword">const</span> navigate = useNavigate();<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">function</span> <span class="class-name">handleLogout</span>()
+                        {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Xóa trạng thái đăng nhập</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;localStorage.removeItem(<span class="string">"auth"</span>);<br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Quay về trang login</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;navigate(<span class="string">"/login"</span>);<br>
+                        &nbsp;&nbsp;}<br>
+                        <br>
+                        &nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;h2&gt;📊 Xin chào, bạn đã đăng nhập
+                            thành công!&lt;/h2&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;p&gt;Đây là trang dashboard - chỉ
+                            hiển thị khi đã đăng nhập&lt;/p&gt;</span><br>
+                        <br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;button</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={handleLogout}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">"8px
+                            16px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backgroundColor: <span
+                            class="string">"#dc3545"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;color: <span
+                            class="string">"white"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;border: <span
+                            class="string">"none"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span
+                            class="string">"4px"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cursor: <span
+                            class="string">"pointer"</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Đăng xuất<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/button&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+
+                    <p><strong>Giải thích quy trình:</strong></p>
+                    <ul>
+                        <li>Lần đầu vào /dashboard:
+                            <ul>
+                                <li>ProtectedRoute kiểm tra localStorage.getItem("auth") → chưa có</li>
+                                <li>Chuyển hướng đến /login bằng &lt;Navigate /&gt;</li>
+                            </ul>
+                        </li>
+                        <li>Đăng nhập thành công:
+                            <ul>
+                                <li>Lưu auth = "true" vào localStorage</li>
+                                <li>navigate("/dashboard") chuyển đến dashboard</li>
+                            </ul>
+                        </li>
+                        <li>Vào lại /dashboard sau khi login:
+                            <ul>
+                                <li>ProtectedRoute kiểm tra thấy auth = "true"</li>
+                                <li>Cho phép hiển thị Dashboard</li>
+                            </ul>
+                        </li>
+                        <li>Đăng xuất:
+                            <ul>
+                                <li>Xóa localStorage</li>
+                                <li>Chuyển về /login</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- PHẦN 10: TỔNG KẾT LÝ THUYẾT -->
+                <section id="part10" class="section">
+                    <h2><i class="fas fa-check-double"></i> PHẦN 10: TỔNG KẾT LÝ THUYẾT</h2>
+
+                    <h3>10.1 TÓM TẮT CÁC THÀNH PHẦN</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thành phần</th>
+                                    <th>Mục đích</th>
+                                    <th>Ví dụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>createBrowserRouter</strong></td>
+                                    <td>Tạo router với cấu hình</td>
+                                    <td>createBrowserRouter([{ path: "/", element: &lt;Home /&gt; }])</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>RouterProvider</strong></td>
+                                    <td>Cung cấp router cho app</td>
+                                    <td>&lt;RouterProvider router={router} /&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Link</strong></td>
+                                    <td>Điều hướng cơ bản</td>
+                                    <td>&lt;Link to="/about"&gt;About&lt;/Link&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>NavLink</strong></td>
+                                    <td>Link có active state</td>
+                                    <td>&lt;NavLink to="/" className={({isActive}) => isActive ? "active" :
+                                        ""}&gt;Home&lt;/NavLink&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Outlet</strong></td>
+                                    <td>Render route con</td>
+                                    <td>&lt;Outlet /&gt; trong layout</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useNavigate</strong></td>
+                                    <td>Điều hướng bằng code</td>
+                                    <td>navigate("/path")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useParams</strong></td>
+                                    <td>Lấy tham số URL</td>
+                                    <td>const { id } = useParams()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useLocation</strong></td>
+                                    <td>Lấy thông tin URL</td>
+                                    <td>const location = useLocation()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>useSearchParams</strong></td>
+                                    <td>Làm việc với query string</td>
+                                    <td>const [params, setParams] = useSearchParams()</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Navigate</strong></td>
+                                    <td>Redirect tự động</td>
+                                    <td>&lt;Navigate to="/login" replace /&gt;</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>10.2 QUY TRÌNH XÂY DỰNG ROUTING</h3>
+                    <p><strong>Bước 1: Cài đặt</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>terminal</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        npm install react-router-dom
+                    </div>
+
+                    <p><strong>Bước 2: Định nghĩa routes trong main.jsx</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="keyword">const</span> router = createBrowserRouter([<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/"</span>, element: <span class="string">&lt;Home
+                            /&gt;</span> },<br>
+                        &nbsp;&nbsp;{ path: <span class="string">"/about"</span>, element: <span
+                            class="string">&lt;About /&gt;</span> }<br>
+                        ]);
+                    </div>
+
+                    <p><strong>Bước 3: Bọc ứng dụng với RouterProvider</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>main.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="string">&lt;RouterProvider router={router} /&gt;</span>
+                    </div>
+
+                    <p><strong>Bước 4: Tạo menu với NavLink</strong></p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>Navbar.jsx</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <span class="string">&lt;NavLink to="/" className={({isActive}) => isActive ? "active" :
+                            ""}&gt;</span><br>
+                        &nbsp;&nbsp;Home<br>
+                        <span class="string">&lt;/NavLink&gt;</span>
+                    </div>
+
+                    <h3>10.3 CHECKLIST KHI LÀM ROUTING</h3>
+                    <div class="success-box">
+                        <ul>
+                            <li>✅ Đã cài đặt react-router-dom?</li>
+                            <li>✅ Đã import đúng các thành phần cần dùng?</li>
+                            <li>✅ Route có tham số: đã dùng : và useParams?</li>
+                            <li>✅ Route lồng nhau: đã dùng children và Outlet?</li>
+                            <li>✅ Điều hướng bằng code: đã dùng useNavigate?</li>
+                            <li>✅ Query string: đã dùng useSearchParams?</li>
+                            <li>✅ Protected route: đã kiểm tra điều kiện?</li>
+                            <li>✅ Redirect: dùng Navigate component?</li>
+                        </ul>
+                    </div>
+
+                    <div class="summary-box">
+                        <h4><i class="fas fa-gem"></i> Ghi nhớ:</h4>
+                        <p>"Sau khi login → lưu trạng thái → vào được Dashboard." - Đây là mô hình Protected Route điển
+                            hình trong React Router.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Bài 11: React Router Dom &copy; GV: Nguyễn Đình Mạnh</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Xóa class active từ tất cả các link và section
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Thêm class active cho link được click
+                    this.classList.add('active');
+
+                    // Hiển thị section tương ứng
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

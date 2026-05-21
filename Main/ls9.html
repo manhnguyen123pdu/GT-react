@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 13: REDUX TOOLKIT - Quản lý State Toàn Cục trong React</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            height: 85vh;
+            overflow: scroll;
+            background: var(--light);
+            padding: 20px;
+            border-right: 3px solid var(--secondary);
+        }
+
+        .sidebar ul {
+            padding: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateX(5px);
+            border-color: var(--secondary);
+        }
+
+        .nav-link1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        h4 {
+            color: var(--info);
+            margin: 20px 0 10px;
+        }
+
+        h5 {
+            color: var(--dark);
+            margin: 15px 0 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            border: 2px solid #444;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .class-name {
+            color: #4ec9b0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+
+        .btn-run {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid var(--warning);
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1400px) {
+            .sidebar {
+                height: 78vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 3px solid var(--secondary);
+            }
+        }
+
+        .visual-array {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .array-index {
+            position: absolute;
+            top: -25px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .array-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .algorithm-steps {
+            background: #f0f7ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .algorithm-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .algorithm-steps li {
+            margin-bottom: 5px;
+        }
+
+        .method-demo {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+
+
+        .demo .wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .demo .array {
+            display: flex;
+        }
+
+        .demo .item {
+            width: 100px;
+            padding: 15px;
+            margin: 5px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .demo .active {
+            background: #ffcc00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo .arrow {
+            position: absolute;
+            top: -35px;
+            font-size: 28px;
+            transition: 0.4s;
+        }
+
+        .demo .index {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cubes"></i> BÀI 13: REDUX TOOLKIT</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#phan1" class="nav-link active">
+                            <i class="fas fa-info-circle"></i> Tổng quan về redux
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan2" class="nav-link">
+                            <i class="fas fa-toolbox"></i> Redux toolkit (RTK)
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan3" class="nav-link">
+                            <i class="fas fa-folder-tree"></i> Cấu trúc thư mục chuẩn
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan4" class="nav-link">
+                            <i class="fas fa-store"></i> Tạo store với configureStore
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan5" class="nav-link">
+                            <i class="fas fa-cut"></i> Tạo slice với createSlice
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan6" class="nav-link">
+                            <i class="fas fa-provider"></i> Provider cho ứng dụng
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan7" class="nav-link">
+                            <i class="fas fa-code"></i> Sử dụng trong component
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#phan8" class="nav-link">
+                            <i class="fas fa-flag-checkered"></i> Tổng kết lý thuyết
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <!-- PHẦN 1: TỔNG QUAN VỀ REDUX -->
+                <section id="phan1" class="section active">
+                    <h2><i class="fas fa-info-circle"></i> PHẦN 1: TỔNG QUAN VỀ REDUX</h2>
+
+                    <div id="phan1-1">
+                        <h3>1.1 REDUX LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> Redux là một thư viện quản lý state tập trung cho các ứng dụng
+                            JavaScript. Redux giúp quản lý state toàn cục (global state) cho phép chia sẻ dữ liệu giữa
+                            nhiều component mà không cần props chaining (truyền props qua nhiều cấp).</p>
+
+                        <h4>Vấn đề mà Redux giải quyết:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Props drilling</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Vấn đề: Props drilling - truyền props qua nhiều cấp</span><br>
+                            <span class="keyword">function</span> <span class="class-name">App</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> [user, setUser] = useState({
+                            name: <span class="string">'John'</span> });<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">&lt;Header
+                                user={user} /&gt;</span>;<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">Header</span>({ user }) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                                class="string">&lt;Navigation user={user} /&gt;</span>;<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">Navigation</span>({ user })
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                                class="string">&lt;UserMenu user={user} /&gt;</span>; <span class="comment">// Props
+                                truyền qua 3 cấp!</span><br>
+                            }<br>
+                            <br>
+                            <span class="keyword">function</span> <span class="class-name">UserMenu</span>({ user })
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                                class="string">&lt;div&gt;</span>{user.name}<span class="string">&lt;/div&gt;</span>;
+                            <span class="comment">// Cuối cùng mới dùng đến</span><br>
+                            }<br>
+                            <br>
+                            <span class="comment">// Với Redux: Bất kỳ component nào cũng có thể lấy user trực tiếp từ
+                                store</span><br>
+                            <span class="keyword">function</span> <span class="class-name">UserMenu</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> user = useSelector(state =>
+                            state.user); <span class="comment">// Lấy trực tiếp, không cần props</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span
+                                class="string">&lt;div&gt;</span>{user.name}<span
+                                class="string">&lt;/div&gt;</span>;<br>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="phan1-2">
+                        <h3>1.2 BA NGUYÊN TẮC CỐT LÕI CỦA REDUX</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nguyên tắc</th>
+                                        <th>Mô tả</th>
+                                        <th>Ý nghĩa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Single source of truth</strong></td>
+                                        <td>Toàn bộ state của ứng dụng được lưu trong một store duy nhất</td>
+                                        <td>Dễ debug, dễ theo dõi, dễ đồng bộ</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>State là read-only</strong></td>
+                                        <td>Không được thay đổi trực tiếp state, chỉ thay đổi qua action</td>
+                                        <td>Mọi thay đổi đều được ghi lại, dễ track history</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Thay đổi bằng pure function</strong></td>
+                                        <td>Reducer là hàm thuần túy (pure function) nhận state cũ và action, trả về
+                                            state mới</td>
+                                        <td>Có thể dự đoán được, dễ test, dễ debug</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan1-3">
+                        <h3>1.3 CÁC THÀNH PHẦN CHÍNH CỦA REDUX</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Redux components</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// 1. STORE - Kho chứa state tập trung</span><br>
+                            <span class="keyword">const</span> store = {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;counter: { value: 0 },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;user: { name: <span class="string">'John'</span>, loggedIn: <span
+                                class="keyword">false</span> },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;posts: { data: [], loading: <span class="keyword">false</span> }<br>
+                            };<br>
+                            <br>
+                            <span class="comment">// 2. ACTION - Mô tả sự kiện</span><br>
+                            <span class="keyword">const</span> incrementAction = { type: <span
+                                class="string">'counter/increment'</span> };<br>
+                            <span class="keyword">const</span> addUserAction = { type: <span
+                                class="string">'user/add'</span>, payload: { name: <span class="string">'Jane'</span> }
+                            };<br>
+                            <br>
+                            <span class="comment">// 3. REDUCER - Hàm xử lý thay đổi</span><br>
+                            <span class="keyword">function</span> <span class="class-name">counterReducer</span>(state =
+                            { value: 0 }, action) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">'counter/increment'</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { ...state, value: state.value + 1 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }<br>
+                            <br>
+                            <span class="comment">// 4. DISPATCH - Gửi action để thay đổi state</span><br>
+                            store.dispatch({ type: <span class="string">'counter/increment'</span> });<br>
+                            <br>
+                            <span class="comment">// 5. SUBSCRIBE - Theo dõi sự thay đổi</span><br>
+                            store.subscribe(() => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="string">'State changed:'</span>,
+                            store.getState());<br>
+                            });
+                        </div>
+                    </div>
+
+                    <div id="phan1-4">
+                        <h3>1.4 LUỒNG DỮ LIỆU TRONG REDUX</h3>
+
+                        <div style="display: flex;
+                        justify-content: center;" class="flow-diagram">
+                            <img style="width: 250px;" src="../img/redux.png" alt="">
+                        </div>
+
+                        <h4>Quy trình 5 bước:</h4>
+                        <ol>
+                            <li><strong>User click</strong> → Component gọi dispatch(action)</li>
+                            <li><strong>Action</strong> được gửi đến store</li>
+                            <li><strong>Reducer</strong> nhận state cũ + action → tính toán state mới</li>
+                            <li><strong>Store</strong> cập nhật state mới</li>
+                            <li><strong>Component</strong> nhận state mới qua useSelector và re-render</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- PHẦN 2: REDUX TOOLKIT -->
+                <section id="phan2" class="section">
+                    <h2><i class="fas fa-toolbox"></i> PHẦN 2: REDUX TOOLKIT (RTK)</h2>
+
+                    <div id="phan2-1">
+                        <h3>2.1 REDUX TOOLKIT LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> Redux Toolkit (RTK) là thư viện chính thức, được khuyến nghị để
+                            viết Redux logic. Nó cung cấp các công cụ giúp đơn giản hóa việc sử dụng Redux, giảm
+                            boilerplate code.</p>
+
+                        <h4>Vấn đề với Redux thuần:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Redux thuần vs Redux Toolkit</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// REDUX THUẦN - Phải viết nhiều code lặp lại</span><br>
+                            <span class="comment">// actions.js</span><br>
+                            <span class="keyword">export const</span> INCREMENT = <span
+                                class="string">'INCREMENT'</span>;<br>
+                            <span class="keyword">export const</span> increment = () => ({ type: INCREMENT });<br>
+                            <br>
+                            <span class="comment">// reducer.js</span><br>
+                            <span class="keyword">const</span> initialState = { value: 0 };<br>
+                            <span class="keyword">export default function</span> <span
+                                class="class-name">counterReducer</span>(state = initialState, action) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span>
+                            INCREMENT:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { ...state, value: state.value + 1 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }<br>
+                            <br>
+                            <span class="comment">// store.js</span><br>
+                            <span class="keyword">import</span> { createStore, combineReducers } <span
+                                class="keyword">from</span> <span class="string">'redux'</span>;<br>
+                            <span class="keyword">import</span> counterReducer <span class="keyword">from</span> <span
+                                class="string">'./reducer'</span>;<br>
+                            <span class="keyword">const</span> store = createStore(combineReducers({ counter:
+                            counterReducer }));<br>
+                            <br>
+                            <span class="comment">// REDUX TOOLKIT - Ngắn gọn hơn nhiều</span><br>
+                            <span class="keyword">import</span> { createSlice, configureStore } <span
+                                class="keyword">from</span> <span class="string">'@reduxjs/toolkit'</span>;<br>
+                            <br>
+                            <span class="keyword">const</span> counterSlice = createSlice({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'counter'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;initialState: { value: 0 },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducers: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;increment: (state) => { state.value += 1;
+                            }<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            });<br>
+                            <br>
+                            <span class="keyword">const</span> store = configureStore({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducer: { counter: counterSlice.reducer }<br>
+                            });
+                        </div>
+                    </div>
+
+                    <div id="phan2-2">
+                        <h3>2.2 LỢI ÍCH CỦA REDUX TOOLKIT</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Lợi ích</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Giảm boilerplate</strong></td>
+                                        <td>Không cần viết action types, action creators riêng</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Immer tích hợp</strong></td>
+                                        <td>Có thể viết code "mutating" nhưng vẫn immutable</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>DevTools tự động</strong></td>
+                                        <td>Tự động tích hợp Redux DevTools</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Middleware sẵn</strong></td>
+                                        <td>Tích hợp sẵn redux-thunk cho async logic</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Cấu trúc rõ ràng</strong></td>
+                                        <td>Slice giúp tổ chức code theo feature</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan2-3">
+                        <h3>2.3 CÀI ĐẶT</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cài đặt Redux Toolkit</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment"># Cài đặt Redux Toolkit và React-Redux</span><br>
+                            npm install @reduxjs/toolkit react-redux<br>
+                            <br>
+                            <span class="comment"># Hoặc dùng yarn</span><br>
+                            yarn add @reduxjs/toolkit react-redux
+                        </div>
+
+                        <h4>Kiểm tra package.json:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>package.json</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"dependencies"</span>: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">"@reduxjs/toolkit"</span>: <span class="string">"^2.0.0"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"react-redux"</span>:
+                            <span class="string">"^9.0.0"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 3: CẤU TRÚC THƯ MỤC CHUẨN -->
+                <section id="phan3" class="section">
+                    <h2><i class="fas fa-folder-tree"></i> PHẦN 3: CẤU TRÚC THƯ MỤC CHUẨN</h2>
+
+                    <div id="phan3-1">
+                        <h3>3.1 CẤU TRÚC FEATURE-BASED</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cấu trúc thư mục</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            src/<br>
+                            ├── app/ <span class="comment"># Cấu hình ứng dụng</span><br>
+                            │ └── store.jsx <span class="comment"># Store chính</span><br>
+                            ├── features/ <span class="comment"># Các tính năng (features)</span><br>
+                            │ ├── counter/ <span class="comment"># Feature: Counter</span><br>
+                            │ │ ├── counterSlice.jsx <span class="comment"># Slice (state + reducer +
+                                actions)</span><br>
+                            │ │ └── Counter.jsx <span class="comment"># Component</span><br>
+                            │ ├── user/ <span class="comment"># Feature: User</span><br>
+                            │ │ ├── userSlice.jsx<br>
+                            │ │ └── UserProfile.jsx<br>
+                            │ └── posts/ <span class="comment"># Feature: Posts</span><br>
+                            │ ├── postsSlice.jsx<br>
+                            │ └── PostsList.jsx<br>
+                            ├── App.jsx <span class="comment"># Root component</span><br>
+                            └── main.jsx <span class="comment"># Entry point</span>
+                        </div>
+                    </div>
+
+                    <div id="phan3-2">
+                        <h3>3.2 GIẢI THÍCH CẤU TRÚC</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thư mục</th>
+                                        <th>Vai trò</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>app/</strong></td>
+                                        <td>Chứa cấu hình store, nơi kết hợp tất cả slices</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>features/</strong></td>
+                                        <td>Mỗi feature là một module độc lập</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>counterSlice.jsx</strong></td>
+                                        <td>Định nghĩa state, reducer, actions cho feature</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Counter.jsx</strong></td>
+                                        <td>Component UI sử dụng slice tương ứng</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="info-box">
+                            <h4>Nguyên tắc tổ chức:</h4>
+                            <ul>
+                                <li>Mỗi feature tự quản lý state của riêng mình</li>
+                                <li>Component chỉ import slice của feature đó</li>
+                                <li>Dễ dàng thêm/xóa feature mà không ảnh hưởng phần khác</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 4: TẠO STORE VỚI CONFIGURESTORE -->
+                <section id="phan4" class="section">
+                    <h2><i class="fas fa-store"></i> PHẦN 4: TẠO STORE VỚI CONFIGURESTORE</h2>
+
+                    <div id="phan4-1">
+                        <h3>4.1 CONFIGURESTORE LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> configureStore là hàm từ Redux Toolkit dùng để tạo store, thay
+                            thế cho createStore của Redux thuần. Nó tự động tích hợp các tính năng quan trọng.</p>
+
+                        <h4>So sánh createStore vs configureStore:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>So sánh</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Redux thuần - Phải tự cấu hình nhiều thứ</span><br>
+                            <span class="keyword">import</span> { createStore, combineReducers, applyMiddleware } <span
+                                class="keyword">from</span> <span class="string">'redux'</span>;<br>
+                            <span class="keyword">import</span> thunk <span class="keyword">from</span> <span
+                                class="string">'redux-thunk'</span>;<br>
+                            <span class="keyword">import</span> { composeWithDevTools } <span
+                                class="keyword">from</span> <span class="string">'@redux-devtools/extension'</span>;<br>
+                            <br>
+                            <span class="keyword">const</span> rootReducer = combineReducers({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;counter: counterReducer<br>
+                            });<br>
+                            <br>
+                            <span class="keyword">const</span> store = createStore(<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;rootReducer,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;composeWithDevTools(applyMiddleware(thunk))<br>
+                            );<br>
+                            <br>
+                            <span class="comment">// Redux Toolkit - Tự động làm hết</span><br>
+                            <span class="keyword">import</span> { configureStore } <span class="keyword">from</span>
+                            <span class="string">'@reduxjs/toolkit'</span>;<br>
+                            <br>
+                            <span class="keyword">const</span> store = configureStore({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducer: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;counter: counterReducer<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            });
+                        </div>
+                    </div>
+
+                    <div id="phan4-2">
+                        <h3>4.2 TẠO STORE - store.jsx</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>src/app/store.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> { configureStore } <span class="keyword">from</span>
+                            <span class="string">'@reduxjs/toolkit'</span>;<br>
+                            <span class="keyword">import</span> counterReducer <span class="keyword">from</span> <span
+                                class="string">'../features/counter/counterSlice'</span>;<br>
+                            <span class="keyword">import</span> userReducer <span class="keyword">from</span> <span
+                                class="string">'../features/user/userSlice'</span>;<br>
+                            <br>
+                            <span class="comment">// Tạo store chính của ứng dụng</span><br>
+                            <span class="keyword">export const</span> store = configureStore({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducer: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Mỗi key là một
+                                slice state</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;counter: counterReducer, <span
+                                class="comment">// state.counter sẽ do counterReducer quản lý</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user: userReducer, <span class="comment">//
+                                state.user sẽ do userReducer quản lý</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Có thể thêm middleware, devTools,
+                                v.v.</span><br>
+                            });
+                        </div>
+                    </div>
+
+                    <div id="phan4-3">
+                        <h3>4.3 GIẢI THÍCH CHI TIẾT</h3>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-question-circle"></i> store.jsx là gì?</h4>
+                            <p>Là nơi duy nhất chứa state toàn cục (global state) của ứng dụng React. Khác với useState
+                                (quản lý local state trong 1 component), Redux store giúp:</p>
+                            <ul>
+                                <li>Các component khác nhau chia sẻ dữ liệu chung</li>
+                                <li>Có thể theo dõi, debug, quản lý dễ hơn (Redux DevTools)</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-cog"></i> configureStore làm gì?</h4>
+                            <ul>
+                                <li>Tự động tích hợp Redux DevTools</li>
+                                <li>Tự động thêm middleware cơ bản (thunk cho async)</li>
+                                <li>Tự động kiểm tra lỗi (immutability check, serializability check)</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-code-branch"></i> reducer: { counter: counterReducer }</h4>
+                            <p>Đây là nơi kết hợp nhiều slice reducer lại thành một store duy nhất. Sau này khi gọi
+                                useSelector(state => state.counter) sẽ lấy được state của counter.</p>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-export"></i> export const store</h4>
+                            <p>Export store để bọc toàn bộ ứng dụng bằng &lt;Provider store={store}&gt;. Nhờ đó, tất cả
+                                component con đều có thể dùng useSelector, useDispatch.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 5: TẠO SLICE VỚI CREATESLICE -->
+                <section id="phan5" class="section">
+                    <h2><i class="fas fa-cut"></i> PHẦN 5: TẠO SLICE VỚI CREATESLICE</h2>
+
+                    <div id="phan5-1">
+                        <h3>5.1 CREATESLICE LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> createSlice là hàm quan trọng nhất của Redux Toolkit, cho phép
+                            tạo một "slice" bao gồm:</p>
+                        <ul>
+                            <li><strong>name:</strong> Tên của slice (dùng làm prefix cho action types)</li>
+                            <li><strong>initialState:</strong> State khởi tạo</li>
+                            <li><strong>reducers:</strong> Các hàm xử lý state (tự động sinh actions tương ứng)</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan5-2">
+                        <h3>5.2 VÍ DỤ SLICE - counterSlice.jsx</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>src/features/counter/counterSlice.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> { createSlice } <span class="keyword">from</span> <span
+                                class="string">'@reduxjs/toolkit'</span>;<br>
+                            <br>
+                            <span class="comment">// 1. Định nghĩa initialState</span><br>
+                            <span class="keyword">const</span> initialState = {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;value: 0,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;status: <span class="string">'idle'</span>, <span class="comment">//
+                                'loading', 'succeeded', 'failed'</span><br>
+                            };<br>
+                            <br>
+                            <span class="comment">// 2. Tạo slice</span><br>
+                            <span class="keyword">const</span> counterSlice = createSlice({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'counter'</span>, <span
+                                class="comment">// Tên slice (prefix cho action type)</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;initialState, <span class="comment">// State khởi tạo</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducers: { <span class="comment">// Nơi định nghĩa các action +
+                                reducer</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;increment: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">// Cho phép viết "mutating" code nhờ Immer</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.value +=
+                            1;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decrement: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.value -=
+                            1;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;incrementByAmount: (state, action) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">// action.payload chứa dữ liệu được dispatch</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.value +=
+                            action.payload;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reset: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.value = 0;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.status = <span
+                                class="string">'idle'</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            });<br>
+                            <br>
+                            <span class="comment">// 3. Export actions (được tự động sinh từ reducers)</span><br>
+                            <span class="keyword">export const</span> { increment, decrement, incrementByAmount, reset }
+                            = counterSlice.actions;<br>
+                            <br>
+                            <span class="comment">// 4. Export reducer (để gắn vào store)</span><br>
+                            <span class="keyword">export default</span> counterSlice.reducer;
+                        </div>
+                    </div>
+
+                    <div id="phan5-3">
+                        <h3>5.3 GIẢI THÍCH CHI TIẾT</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thành phần</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>name</strong></td>
+                                        <td>Tên slice, dùng làm prefix cho action type (ví dụ: "counter/increment")</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>initialState</strong></td>
+                                        <td>Giá trị khởi tạo cho slice này</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>reducers</strong></td>
+                                        <td>Object chứa các hàm xử lý state, mỗi hàm tương ứng với một action</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4>Reducers là gì?</h4>
+                        <ul>
+                            <li>Là nơi định nghĩa cách thay đổi state</li>
+                            <li>Mỗi hàm = 1 action tương ứng:
+                                <ul>
+                                    <li>increment → dispatch(increment())</li>
+                                    <li>decrement → dispatch(decrement())</li>
+                                    <li>incrementByAmount → dispatch(incrementByAmount(5))</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <h4>counterSlice.actions</h4>
+                        <ul>
+                            <li>Redux Toolkit tự động sinh ra actions dựa trên tên reducer</li>
+                            <li>Ví dụ: increment sinh ra action { type: "counter/increment" }</li>
+                            <li>incrementByAmount sinh ra action { type: "counter/incrementByAmount", payload: 5 }</li>
+                        </ul>
+
+                        <h4>counterSlice.reducer</h4>
+                        <ul>
+                            <li>Đây chính là function reducer, được đưa vào store</li>
+                            <li>Khi dispatch action, reducer này sẽ được gọi</li>
+                        </ul>
+                    </div>
+
+                    <div id="phan5-4">
+                        <h3>5.4 MUTATING CODE NHỜ IMMER</h3>
+
+                        <h4>Vấn đề với Redux thuần:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Redux thuần</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Redux thuần - KHÔNG được mutate state</span><br>
+                            <span class="keyword">function</span> <span class="class-name">counterReducer</span>(state =
+                            { value: 0 }, action) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">switch</span> (action.type) {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">case</span> <span
+                                class="string">"INCREMENT"</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">// ❌ Không được viết: state.value += 1</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="comment">// ✅ Phải copy ra state mới</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> { ...state, value: state.value + 1 };<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">default</span>:<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="keyword">return</span> state;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                            }
+                        </div>
+
+                        <h4>Immer là gì?</h4>
+                        <ul>
+                            <li>Immer là thư viện cho phép viết code "mutating" nhưng vẫn đảm bảo tính bất biến</li>
+                            <li>Redux Toolkit tích hợp Immer bên trong</li>
+                        </ul>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Với Redux Toolkit</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Redux Toolkit - Được phép viết "mutating" code</span><br>
+                            increment: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Trông như mutate trực tiếp, nhưng Immer vẫn
+                                trả về state mới</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;state.value += 1; <span class="comment">// ✅ OK nhờ Immer</span><br>
+                            }<br>
+                            <br>
+                            <span class="comment">// Thực chất Immer làm:</span><br>
+                            <span class="comment">// 1. Copy state cũ thành bản nháp (draft)</span><br>
+                            <span class="comment">// 2. Thay đổi trên bản nháp</span><br>
+                            <span class="comment">// 3. Trả về bản nháp đã thay đổi</span>
+                        </div>
+
+                        <h4>Cách Immer hoạt động:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Immer transformation</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Code bạn viết:</span><br>
+                            increment: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;state.value += 1;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;state.status = <span class="string">'updated'</span>;<br>
+                            }<br>
+                            <br>
+                            <span class="comment">// Immer dịch thành:</span><br>
+                            increment: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> draft = { ...state }; <span
+                                class="comment">// Copy</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;draft.value += 1; <span class="comment">// Thay đổi copy</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;draft.status = <span class="string">'updated'</span>;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> draft; <span class="comment">//
+                                Trả về state mới</span><br>
+                            }
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 6: PROVIDER CHO ỨNG DỤNG -->
+                <section id="phan6" class="section">
+                    <h2><i class="fas fa-provider"></i> PHẦN 6: PROVIDER CHO ỨNG DỤNG</h2>
+
+                    <div id="phan6-1">
+                        <h3>6.1 PROVIDER LÀ GÌ?</h3>
+                        <p><strong>Định nghĩa:</strong> Provider là component từ thư viện react-redux dùng để "cung cấp"
+                            Redux store cho toàn bộ ứng dụng React. Tất cả component con bên trong Provider đều có thể
+                            truy cập store.</p>
+                    </div>
+
+                    <div id="phan6-2">
+                        <h3>6.2 CÚ PHÁP - main.jsx</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>src/main.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> { createRoot } <span class="keyword">from</span> <span
+                                class="string">'react-dom/client'</span>;<br>
+                            <span class="keyword">import</span> <span class="string">'./index.css'</span>;<br>
+                            <span class="keyword">import</span> App <span class="keyword">from</span> <span
+                                class="string">'./App.jsx'</span>;<br>
+                            <span class="keyword">import</span> { Provider } <span class="keyword">from</span> <span
+                                class="string">'react-redux'</span>;<br>
+                            <span class="keyword">import</span> { store } <span class="keyword">from</span> <span
+                                class="string">'./app/store.jsx'</span>;<br>
+                            <br>
+                            createRoot(document.getElementById(<span class="string">'root'</span>)).render(<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;Provider store={store}&gt;</span> <span
+                                class="comment">{/* Bọc toàn bộ app bằng Provider */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;App
+                                /&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/Provider&gt;</span><br>
+                            );
+                        </div>
+                    </div>
+
+                    <div id="phan6-3">
+                        <h3>6.3 GIẢI THÍCH</h3>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-question-circle"></i> Provider có vai trò gì?</h4>
+                            <ul>
+                                <li>Là cầu nối giữa Redux store và React components</li>
+                                <li>Sử dụng React Context để truyền store xuống mọi component</li>
+                                <li>Đảm bảo các hook như useSelector, useDispatch hoạt động</li>
+                            </ul>
+                        </div>
+
+                        <h4>Cách hoạt động:</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Provider internals</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Provider tạo context và truyền store xuống</span><br>
+                            <span class="string">&lt;Provider store={store}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">{/* Tất cả component con đều có thể dùng Redux
+                                */}</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;App /&gt;</span><br>
+                            <span class="string">&lt;/Provider&gt;</span><br>
+                            <br>
+                            <span class="comment">// Trong component con:</span><br>
+                            <span class="keyword">function</span> <span class="class-name">Counter</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// useSelector lấy state từ store thông qua
+                                context</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> count = useSelector(state =>
+                            state.counter.value);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// useDispatch lấy dispatch function từ
+                                store</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> dispatch = useDispatch();<br>
+                            }
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 7: SỬ DỤNG TRONG COMPONENT -->
+                <section id="phan7" class="section">
+                    <h2><i class="fas fa-code"></i> PHẦN 7: SỬ DỤNG TRONG COMPONENT</h2>
+
+                    <div id="phan7-1">
+                        <h3>7.1 CÁC HOOK CỦA REACT-REDUX</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Hook</th>
+                                        <th>Mục đích</th>
+                                        <th>Cú pháp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>useSelector</strong></td>
+                                        <td>Lấy dữ liệu từ store</td>
+                                        <td>const data = useSelector(selectorFunction)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>useDispatch</strong></td>
+                                        <td>Gửi action đến store</td>
+                                        <td>const dispatch = useDispatch()</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan7-2">
+                        <h3>7.2 VÍ DỤ COMPONENT - Counter.jsx</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>src/features/counter/Counter.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">import</span> React <span class="keyword">from</span> <span
+                                class="string">'react'</span>;<br>
+                            <span class="keyword">import</span> { useSelector, useDispatch } <span
+                                class="keyword">from</span> <span class="string">'react-redux'</span>;<br>
+                            <span class="keyword">import</span> { increment, decrement, incrementByAmount, reset } <span
+                                class="keyword">from</span> <span class="string">'./counterSlice'</span>;<br>
+                            <br>
+                            <span class="keyword">export default function</span> <span
+                                class="class-name">Counter</span>() {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 1. useSelector: Lấy state từ
+                                store</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> count = useSelector((state) =>
+                            state.counter.value);<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> status = useSelector((state) =>
+                            state.counter.status);<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 2. useDispatch: Lấy hàm dispatch</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> dispatch = useDispatch();<br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 3. Render UI với các action</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;div style={{
+                                padding: '20px', textAlign: 'center' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;h2&gt;</span>Counter với Redux Toolkit<span
+                                class="string">&lt;/h2&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ fontSize: '48px', margin: '20px' }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{count}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;div style={{ display: 'flex', gap: '10px', justifyContent: 'center'
+                                }}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch(increment())}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={buttonStyle}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+1<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch(decrement())}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={buttonStyle}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-1<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch(incrementByAmount(5))}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={buttonStyle}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+5<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;button</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onClick={()
+                            =&gt; dispatch(reset())}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;style={{
+                            ...buttonStyle, backgroundColor: <span class="string">'#dc3545'</span> }}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Reset<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/button&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+                                class="string">&lt;/div&gt;</span><br>
+                            <br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{status === <span
+                                class="string">'loading'</span> && <span class="string">&lt;p&gt;</span>Đang xử
+                            lý...<span class="string">&lt;/p&gt;</span>}<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;/div&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+                            }<br>
+                            <br>
+                            <span class="keyword">const</span> buttonStyle = {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;padding: <span class="string">'10px 20px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;fontSize: <span class="string">'16px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;backgroundColor: <span class="string">'#007bff'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;color: <span class="string">'white'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;border: <span class="string">'none'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;borderRadius: <span class="string">'4px'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;cursor: <span class="string">'pointer'</span><br>
+                            };
+                        </div>
+                    </div>
+
+                    <div id="phan7-3">
+                        <h3>7.3 GIẢI THÍCH CHI TIẾT</h3>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-import"></i> import { useSelector, useDispatch } from 'react-redux'
+                            </h4>
+                            <ul>
+                                <li><strong>useSelector:</strong> Hook của React-Redux, dùng để lấy dữ liệu từ store
+                                </li>
+                                <li><strong>useDispatch:</strong> Hook của React-Redux, dùng để gửi action đến store
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-import"></i> import { increment, decrement, incrementByAmount } from
+                                './counterSlice'</h4>
+                            <ul>
+                                <li>Các action creator được export từ counterSlice.jsx</li>
+                                <li>Khi gọi increment() trả về action { type: 'counter/increment' }</li>
+                                <li>Khi gọi incrementByAmount(5) trả về { type: 'counter/incrementByAmount', payload: 5
+                                    }</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-eye"></i> useSelector((state) => state.counter.value)</h4>
+                            <ul>
+                                <li><strong>state</strong> là toàn bộ state trong store</li>
+                                <li><strong>state.counter</strong> là state do counterReducer quản lý</li>
+                                <li><strong>.value</strong> là thuộc tính cụ thể trong initialState</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-box">
+                            <h4><i class="fas fa-paper-plane"></i> dispatch(increment())</h4>
+                            <ul>
+                                <li>dispatch gửi action đến store</li>
+                                <li>Store chuyển action + state cũ cho reducer</li>
+                                <li>Reducer tính toán state mới</li>
+                                <li>Store cập nhật state</li>
+                                <li>Component re-render với giá trị mới</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="phan7-4">
+                        <h3>7.4 LUỒNG DỮ LIỆU KHI CLICK</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Luồng dữ liệu</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="comment">// Khi user click nút +1:</span><br>
+                            &lt;button onClick={() =&gt; dispatch(increment())}&gt;+1&lt;/button&gt;<br>
+                            <br>
+                            <span class="comment">// 1. Gọi dispatch với action increment()</span><br>
+                            dispatch({ type: <span class="string">'counter/increment'</span> })<br>
+                            <br>
+                            <span class="comment">// 2. Store nhận action, gọi reducer:</span><br>
+                            counterReducer(state = { value: 0 }, { type: <span class="string">'counter/increment'</span>
+                            })<br>
+                            <br>
+                            <span class="comment">// 3. Reducer xử lý:</span><br>
+                            increment: (state) => {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;state.value += 1; <span class="comment">// state.value từ 0 -&gt;
+                                1</span><br>
+                            }<br>
+                            <br>
+                            <span class="comment">// 4. Store cập nhật state mới: { value: 1 }</span><br>
+                            <br>
+                            <span class="comment">// 5. Component nhận state mới qua useSelector:</span><br>
+                            <span class="keyword">const</span> count = useSelector(state => state.counter.value); <span
+                                class="comment">// 1</span><br>
+                            <br>
+                            <span class="comment">// 6. Component re-render với count = 1</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHẦN 8: TỔNG KẾT LÝ THUYẾT -->
+                <section id="phan8" class="section">
+                    <h2><i class="fas fa-flag-checkered"></i> PHẦN 8: TỔNG KẾT LÝ THUYẾT</h2>
+
+                    <div id="phan8-1">
+                        <h3>8.1 SO SÁNH REDUX THUẦN VS REDUX TOOLKIT</h3>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thành phần</th>
+                                        <th>Redux thuần</th>
+                                        <th>Redux Toolkit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Action types</strong></td>
+                                        <td>Phải tự định nghĩa constants</td>
+                                        <td>Tự động sinh từ slice name</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Action creators</strong></td>
+                                        <td>Phải tự viết hàm</td>
+                                        <td>Tự động sinh từ reducers</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Reducer</strong></td>
+                                        <td>Phải viết switch/case, copy state</td>
+                                        <td>Viết mutating code nhờ Immer</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Store</strong></td>
+                                        <td>configure thủ công</td>
+                                        <td>configureStore tự động</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Middleware</strong></td>
+                                        <td>Phải tự thêm</td>
+                                        <td>Tích hợp sẵn thunk</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>DevTools</strong></td>
+                                        <td>Phải tự cấu hình</td>
+                                        <td>Tự động tích hợp</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="phan8-2">
+                        <h3>8.2 QUY TRÌNH 5 BƯỚC SỬ DỤNG REDUX TOOLKIT</h3>
+
+                        <h4>Bước 1: Cài đặt</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Cài đặt</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            npm install @reduxjs/toolkit react-redux
+                        </div>
+
+                        <h4>Bước 2: Tạo slice</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>counterSlice.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> counterSlice = createSlice({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;name: <span class="string">'counter'</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;initialState: { value: 0 },<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducers: { increment: (state) => { state.value += 1 } }<br>
+                            });<br>
+                            <span class="keyword">export const</span> { increment } = counterSlice.actions;<br>
+                            <span class="keyword">export default</span> counterSlice.reducer;
+                        </div>
+
+                        <h4>Bước 3: Tạo store</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>store.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">export const</span> store = configureStore({<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;reducer: { counter: counterReducer }<br>
+                            });
+                        </div>
+
+                        <h4>Bước 4: Provider</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>main.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="string">&lt;Provider store={store}&gt;</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">&lt;App /&gt;</span><br>
+                            <span class="string">&lt;/Provider&gt;</span>
+                        </div>
+
+                        <h4>Bước 5: Sử dụng trong component</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Counter.jsx</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <span class="keyword">const</span> count = useSelector(state => state.counter.value);<br>
+                            <span class="keyword">const</span> dispatch = useDispatch();<br>
+                            dispatch(increment());
+                        </div>
+                    </div>
+
+                    <div id="phan8-3">
+                        <h3>8.3 CHECKLIST KHI DÙNG REDUX TOOLKIT</h3>
+
+                        <div class="success-box">
+                            <ul>
+                                <li>✅ Đã cài đặt @reduxjs/toolkit và react-redux?</li>
+                                <li>✅ Đã tạo slice với createSlice?</li>
+                                <li>✅ Đã export actions và reducer từ slice?</li>
+                                <li>✅ Đã tạo store với configureStore?</li>
+                                <li>✅ Đã bọc app bằng &lt;Provider store={store}&gt;?</li>
+                                <li>✅ Trong component: đã import useSelector và useDispatch?</li>
+                                <li>✅ Trong component: đã import actions từ slice?</li>
+                                <li>✅ Khi dispatch action có payload, đã truyền đúng?</li>
+                                <li>✅ Khi viết reducer, đã dùng mutating code (nhờ Immer)?</li>
+                                <li>✅ Tên reducer trong store có khớp với tên dùng trong useSelector?</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <p>Giáo trình React - Bài 13: Redux Toolkit &copy; Redux Toolkit + React-Redux</p>
+        </footer>
+    </div>
+
+    <script>
+        // Xử lý điều hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    this.classList.add('active');
+
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+
+        // Hàm copy code
+        function copyCode(button) {
+            const codeBlock = button.parentElement.parentElement;
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Đã copy!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>
